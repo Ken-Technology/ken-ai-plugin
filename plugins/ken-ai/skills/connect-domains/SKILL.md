@@ -30,7 +30,7 @@ Daily-send math:
 - Planning rate, which the plan sizes with: Google and Outlook (MICROSOFT) = 25/day each, Azure = 5/day. A mailbox's own sending ceiling is higher (50 for Google and Outlook, 30 for Azure and SMTP): see `infra-planning`.
 - Daily send is the plan limit: `kenMailboxSlots` does not cap mailbox count, so never clamp to it.
 
-The plan, not you, turns the goal into inboxes and domains per provider (`lines`). Do not work out counts by hand. The facts it works within: Google / Outlook take 1-5 inboxes per domain, Azure takes 1-50, every imported domain gets at least one mailbox, and an import takes at most 50 domains.
+The plan, not you, turns the goal into inboxes and domains per provider (`lines`). Do not work out counts by hand. The facts it works within: Google takes 1-5 inboxes per domain and Outlook 3-5 (Microsoft 365 needs at least 3), Azure takes 1-50, every imported domain gets at least one mailbox, and an import takes at most 50 domains.
 
 White-label child only: the parent's caps count every inbox and domain in the workspace, connected ones included (count with `inboxes(operation="list", client_id=...)` and `domains(operation="list", client_id=...)`; follow `cursor` while `pagination.hasMore` is true), so `current + cart` must stay within `caps.mailboxes` and `caps.domains`. Preview counts only one mailbox of daily per domain, so a cart that previews clean can still fail OverCapacity on import.
 
