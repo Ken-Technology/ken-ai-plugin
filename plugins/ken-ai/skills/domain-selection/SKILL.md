@@ -82,7 +82,7 @@ Each domain:
 
 - `name`, `platform` (`GOOGLE` | `MICROSOFT` | `AZURE`; a new order takes `GOOGLE` or `MICROSOFT`, rule 6)
 - `registrar_price_usd` from the search registrar quote
-- `mailboxes`: `{first_name, last_name, username, profile_picture_url?}`. Google/Microsoft 1-5, Azure 1-50, one platform per domain. Usernames: real name, `first.last` first, no role names
+- `mailboxes`: `{first_name, last_name, username, profile_picture_url?}`. Google 1-5, Microsoft 3-5 (Microsoft 365 needs at least 3; fewer is refused with `microsoft_min_inboxes`), Azure 1-50, one platform per domain. Usernames: real name, `first.last` first, no role names
 
 Forwarding URL defaults to the workspace website (add `https://` if missing). A Kenso brand site other than getken.ai (ken.so, getken.dev and the rest) is never a forwarding URL: Kenso's own workspaces use the cold root `https://getken.ai`, and the backend stores any other Kenso brand URL as `https://getken.ai`. The workspace owner email is the catch-all; checkout fails without it.
 
