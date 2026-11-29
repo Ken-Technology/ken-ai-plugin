@@ -248,7 +248,7 @@ Every write you make is recorded as an agent write through your client, with the
 
 ## Credits and errors
 
-Adding accounts, grading a touch, a hand-off brief and a signals scan (apart from its news search) are free. Research runs, mapping runs, touch plans, drafts and rewrites are charged, and an email find is charged per email found. `billing(operation="credit-rate-card-get")` has each price; never quote one from memory. Before research or mapping runs on more than a few accounts, tell the user what it costs.
+Adding accounts, grading a touch, a hand-off brief and a signals scan (apart from its news search) are free. Research runs, mapping runs, touch plans, drafts and rewrites are charged, and an email find is charged per email found. `billing(operation="credit-rate-card-get")` has each price; never quote one from memory. Before research or mapping runs on more than a few accounts, tell the user what it costs for that many accounts and what the workspace has. Read both first: the balance with `billing(operation="credits-get")` and the prices on the rate card. A run metered by its AI work has no fixed price there, so give the typical figure the card or your instructions give and call it an estimate. Never tell the user you cannot see the price before you have read them.
 
 The cost of each step and what each error code means (`domain_taken`, `pinned_by_user`, `account_merged`, `committee_run_active`, `guardrail_violation`, 402 and the rest) are in `references/credits-and-errors.md`. Open it with `load_skill("accounts", reference="references/credits-and-errors.md")` when a call fails.
 
