@@ -40,7 +40,7 @@ The lint accepts all 38 names, but the platform does not treat them all the same
 **Rejected by the sequence save** ("Unsupported lead variables"): a sequence that uses any of these fails to save.
 - `{lastJobTitle}`, `{lastJobDescription}`, `{employmentType}`, `{employmentLocation}`, `{skills}`, `{education}`
 - `{companyEmployeeCount}`, `{companySpecialities}`, `{companyCrunchbaseUrl}`
-- the legacy aliases `{name}`, `{companyName}`, `{role}`, `{website}`, `{city}`, `{state}`, `{country}`
+- the legacy aliases `{name}`, `{companyName}`, `{role}`, `{website}`, `{city}`, `{state}`
 
 **Saved, but often empty:** the sequence editor does not offer these. They fill from the contact record at send, and most contacts lack the field, so the merge comes out blank and leaves a broken sentence. The copy lint flags them as rendering blank.
 - `{fullName}`, `{location}`, `{headline}`, `{industry}`, `{summary}`
@@ -55,7 +55,7 @@ Put that kind of detail into an AI-variable prompt instead (knowledge-setup's `p
 | `{role}` | `{title}` |
 | `{website}` | `{companyDomain}` |
 | `{linkedinUrl}` | `{linkedInUrl}` (or leave it out) |
-| `{city}`, `{state}`, `{country}` | leave out; put location context in an AI-variable prompt |
+| `{city}`, `{state}` | leave out; put location context in an AI-variable prompt |
 
 ## Every lead variable
 
@@ -76,6 +76,7 @@ What each name holds, and its status at save and send.
 | `{profileUrl}` | Profile URL (same as `{linkedInUrl}`) | Fills; rarely useful |
 | `{email}` | The contact's verified email address | Fills; rarely useful |
 | `{summary}` | Profile summary or bio | Often empty |
+| `{country}` | The contact's own country field as stored: a name such as United Kingdom, or a code such as GB | Fills; empty when the contact has none, so give it a fallback: `{country|your region}` |
 | `{lastJobTitle}` | Previous job title | Save rejects |
 | `{lastJobDescription}` | Previous job description | Save rejects |
 | `{employmentType}` | Employment type | Save rejects |
