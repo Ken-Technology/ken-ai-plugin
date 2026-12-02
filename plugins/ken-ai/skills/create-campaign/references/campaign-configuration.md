@@ -248,6 +248,7 @@ Never change status through `campaigns(operation="update")`. Run a lifecycle cal
 |------|------|
 | Check launch readiness (read-only) | `campaign_flow(operation="get-launch-readiness", campaign_id=...)` |
 | Start enrichment / AI processing (Draft -> Building; spends credits) | `campaigns(operation="resume", campaign_id=...)` on the Draft campaign |
+| Qualify a Draft's leads before its start, keeping it Draft (spends credits) | `models(operation="ai-runs-create", campaign_id=..., flow="qualification", process_all=True)`: needs workflow 1, a qualification system prompt and no pause; run again while `models(operation="get-eligibility", campaign_id=...)` still counts qualification leads |
 | Start sending when Ready | `campaigns(operation="launch", campaign_id=...)` |
 | Pause / resume (sending, processing and AI workflows together) | `campaigns(operation="pause", campaign_id=...)` / `campaigns(operation="resume", campaign_id=...)` |
 | Archive (pause sending first) | `campaigns(operation="archive", campaign_id=...)` |
