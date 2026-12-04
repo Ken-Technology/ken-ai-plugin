@@ -35,7 +35,7 @@ The values behind campaign settings, prompts, segments, and sequences, with wher
 - Retired, not selectable for new campaigns: 2, 4, 6, 7
 
 ## Email Verification (`campaignEmailVerifications`)
-- 1 = MailTester
+- 1 = Kenso's own mailbox check (`kenso` in the canonical campaign's `email_verifiers`)
 - 5 = LeadMagicCatchAll
 - 7 = Findymail (catch-all check)
 - Retired, not selectable for new campaigns: 2, 3, 4, 6
