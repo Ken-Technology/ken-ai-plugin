@@ -27,7 +27,7 @@ Social data is switched on per workspace. If `social(operation="records")` is no
 
 Send exactly one of `contact_id`, `account_id` and `person_id`. It lists the records earlier reads linked to that record, newest first, and costs nothing. `kinds=["post"]` narrows to posts (`profile`, `company`, `channel`, `post`, `comment`, `job`, `review`, `event`, `ad`); `since` (an ISO-8601 instant) keeps the records read at or after it, not those posted after it, so check `postedAt` yourself; `limit` is 1 to 200, and `cursor` takes `pagination.nextCursor`.
 
-A record is `{platform, kind, url, handle, name, text, postedAt, metrics {followers, likes, comments, shares, views}, data, fetchedAt}`. `data` holds the platform's own fields, which vary by platform. When the records answer the question and `fetchedAt` is recent enough for it, answer from them and stop.
+A record is `{platform, kind, url, handle, name, text, postedAt, metrics {followers, likes, comments, shares, views}, fetchedAt}`. Its `data`, the platform's own fields (they vary by platform and often run to 10-25 KB a record), comes back only with `include_data=true` on `records` or `get`: ask for it only when the question needs a field the rest does not hold, such as a company's funding rounds. When the records answer the question and `fetchedAt` is recent enough for it, answer from them and stop.
 
 ## Step 2 - A name without a link: resolve it
 
