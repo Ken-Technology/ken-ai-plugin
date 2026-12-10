@@ -63,7 +63,7 @@ Load a skill with `kenso skill show` and its name, for example `kenso skill show
 | Review or order sending domains | `domain-selection` |
 | Inbox limits, display names, signatures, reply forwarding | `inbox-configuration` |
 | How many domains and inboxes I need | `infra-planning` |
-| Buy or change SMTP sending as emails a month, where the workspace has Sending volume | `sending-volume` |
+| Buy or change SMTP sending as emails a month, where the workspace has Sending volume | `sending-volume` through the MCP, `kenso-sending` with the CLI |
 | Set up a new workspace | `setup-workspace` |
 | Sign up from the agent, with no workspace yet | `onboarding-signup` |
 | Company, offer and voice files in Knowledge | `knowledge-setup` |
