@@ -27,7 +27,7 @@ Every order starts from the sending plan, so the app, `infra-planning` and this 
 3. A plan with the warning `senders_required` returns no `cart`: ask for sender names, save them with `domain_setup(operation="delivery-defaults-update", senders=[...])` when the person wants them as the default, and plan again with `senders`.
 4. Build the order from `cart` (section 6). Do not rebuild it by hand from the table in the plan.
 
-Order the mailbox types of deliverability rule 6, in the `deliverability-guard` skill's `rules.md` reference. SMTP inboxes cannot be ordered yet, so every new domain takes Google or Outlook mailboxes; plan as `infra-planning` says, with no Azure line. Azure is not offered for new orders.
+Order the mailbox types of deliverability rule 6, in the `deliverability-guard` skill's `rules.md` reference. Every domain ordered here takes Google or Outlook mailboxes; plan as `infra-planning` says, with no Azure line. Domains for SMTP sending are picked by Sending volume, where the workspace has it, not here (rule 5). Azure is not offered for new orders.
 
 ## 3. Naming rules (advice only)
 

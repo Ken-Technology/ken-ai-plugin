@@ -68,6 +68,7 @@ The server URL has not changed. Configs that already name the server `ken` keep 
 | `reply-handling` | Go through your replies: sort them by interest, draft answers from your templates and offer real meeting times. You approve every send. |
 | `report` | Write the weekly or monthly results report for a client or your own team, with a short cover email. |
 | `role-intake` | Turn a job link or a few answers into a saved role, then build a campaign that finds candidates for it. |
+| `sending-volume` | Buy or change SMTP sending as emails a month, follow its setup, and plan campaigns from what is ready. |
 | `setup-workspace` | Set up a workspace: company profile, logo, invites, blocklist and integrations links, then your first campaign. |
 | `signal-outreach` | Email companies when a signal fires (hiring, funding, new leaders), gated for free first, with copy about the plan behind it. |
 | `skill-editor` | View, edit, switch on or off and restore the skills in Knowledge > Skills, Kenso's defaults included. |
