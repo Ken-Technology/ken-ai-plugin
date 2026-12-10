@@ -67,6 +67,7 @@ A domain the person owns holds up to 5 sending domains like any other, and costs
 | `conflict` | Read `error.message`. "still being confirmed": nothing was charged; wait a minute and call `set` again with the same arguments, no new yes needed. "being set up": nothing was charged, and calling again does not help; the person contacts Kenso support to change the volume. "set nothing up": the card was charged while the volume changed and Kenso refunds it; quote again and get a new yes. |
 | `plan_limit_reached` | A Free or trial workspace needs a paid plan first. Do what `error.refusal` says: the person picks a paid plan at https://app.ken.so/<workspace id>/settings/billing. |
 | `volume_step`, `volume_below_minimum` | Say `error.hint` and offer the number it suggests, in steps of 1,000. |
+| `volume_above_self_serve_max` | More than 1,000,000 emails a month is set up with the Kenso team. Say `error.hint`, and offer `error.max`, the most this workspace can set itself. |
 | `domain_unavailable` | The name in `error.details[].domainName` cannot be bought. Pick another, or leave `domains.buy` out and Kenso suggests names. |
 | `domain_in_use` | Connect that domain with `"dns": "records"` (Own domains). |
 | `service_unavailable` | The domain search did not answer. Try the quote again in a few minutes. |
