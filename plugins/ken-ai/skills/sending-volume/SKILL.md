@@ -41,12 +41,12 @@ sending_volume(operation="set", emails_per_month=30000, confirm_charge=True, ide
 
 6. Follow setup with `sending_volume(operation="get")`. Setup takes from minutes to a day, mostly DNS. Promise no time beyond that.
 
-Setting the number the workspace already has changes nothing, so a repeated `set` is safe. Lowering or cancelling (a volume of 0) takes effect on the next charge date: `get` shows it as `nextEmailsPerMonth` and `nextChangeOn`, and until then the volume and its daily limit stay. On a purchase still waiting for payment, 0 ends it at once and its payment link stops working. The person can also change or cancel the volume on the Sending tab of the Email Delivery page.
+Setting the number the workspace already has changes nothing, so a repeated `set` is safe, unless `get` shows a `domain_refused` entry: then that `set`, with another domain the person owns or a name Kenso buys, sets up the sending domains the refused domain was to carry and charges only a bought domain. Lowering or cancelling (a volume of 0) takes effect on the next charge date: `get` shows it as `nextEmailsPerMonth` and `nextChangeOn`, and until then the volume and its daily limit stay. On a purchase still waiting for payment, 0 ends it at once and its payment link stops working. The person can also change or cancel the volume on the Sending tab of the Email Delivery page.
 
 ## Reading `get`
 
 - `status`: `none` (nothing bought), `awaiting_payment` (a checkout link is open), `setting_up`, `needs_person` (the person has a step; see `waiting`), `ready`, `unpaid` (the monthly payment failed; campaigns on the volume hold until it is paid).
-- `waiting[]`: one entry per thing the person must do. Say its `tell` sentence as written. A `nameservers` entry lists the nameservers to set; a `dns_records` entry lists each record to add and whether it is live yet.
+- `waiting[]`: one entry per thing the person must do. Say its `tell` sentence as written. A `nameservers` entry lists the nameservers to set; a `dns_records` entry lists each record to add and whether it is live yet; a `domain_refused` entry (no `domainId`) is a domain the person owns that could not be connected after payment: quote and `set` the same number with another own domain or a bought one.
 - `readyEmailsPerDay` is what can go out today; `leftToday` is what is left of it. Plan campaigns from these (rule 5).
 - A sending domain's `state`: `setting_up`, `needs_person`, `delayed` (Kenso is still working on it), `ramping`, `sending`, `slowed` (Kenso lowered it to protect it, rule 6), `parked` (outside a lowered volume).
 - `next` is the next thing to do, when there is one. It says so when a campaign with a saved inbox list will not pick up the new mailboxes by itself.
