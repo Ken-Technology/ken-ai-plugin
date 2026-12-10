@@ -13,7 +13,8 @@ Preview and import need Delivery edit access (owners, admins and editors by defa
 
 Imported domains get Kenso inboxes, so import is paid like any Kenso inbox. Credit plans pay in credits: a monthly price per Google / Outlook inbox and per Azure domain (up to 50 inboxes), at the workspace's rate card. Basic, Growth and Pro pay a monthly add-on per inbox and per Azure domain on the plan's subscription, not credits. There is no registration charge. Exempt workspaces (VIP) have mailboxes on the plan.
 
-Import onto the mailbox types of deliverability rule 6, in the `deliverability-guard` skill's `rules.md` reference. SMTP inboxes cannot be ordered yet, so an import takes Google or Outlook mailboxes; Azure is not offered for new inboxes, and the plan you size with carries no Azure line (`infra-planning`).
+Import onto the mailbox types of deliverability rule 6, in the `deliverability-guard` skill's `rules.md` reference. An import takes Google or Outlook mailboxes: SMTP sending is bought as Sending volume, which connects the person's own domain itself, where the workspace has it (rule 5). Azure is not offered for new inboxes, and the plan you size with carries no Azure line (`infra-planning`).
+To put SMTP sending on a domain the person owns, load the `sending-volume` skill when the `sending_volume` tool is listed for you.
 
 ## 1. Plan and capacity
 

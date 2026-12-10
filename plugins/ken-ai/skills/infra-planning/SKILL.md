@@ -7,7 +7,8 @@ description: Use when sizing sending domains and inboxes against daily send and 
 
 Size sending infrastructure with the sending plan: the Kenso app and this skill read the same numbers from one calculation. Never invent domains or inboxes that are not already in Kenso. Never say domain registration or Kenso inboxes are free. New domains and Kenso inboxes are paid: in credits on credit plans, through Stripe checkout on exempt workspaces. To connect domains the user already owns, load `connect-domains` (BYOD is live); it connects by nameservers only, with no transfer.
 
-Offer the mailbox types of deliverability rule 6, in the `deliverability-guard` skill's `rules.md` reference: Google, Outlook and SMTP (rule 5 holds the SMTP inbox numbers). SMTP inboxes cannot be ordered yet, so plan and order Google and Outlook. Azure is not one of those types: never propose new Azure domains, and plan around the Azure inboxes a workspace already has.
+Offer the mailbox types of deliverability rule 6, in the `deliverability-guard` skill's `rules.md` reference: Google, Outlook and SMTP. Plan and order Google and Outlook here. SMTP sending is bought as Sending volume, one number of emails a month, where the workspace has it: Kenso sets up the sending domains and mailboxes for that number (rule 5), so never size SMTP domains or inboxes by hand. Azure is not one of those types: never propose new Azure domains, and plan around the Azure inboxes a workspace already has.
+For SMTP sending, load the `sending-volume` skill when the `sending_volume` tool is listed for you. When it is not, the workspace does not have Sending volume: plan Google and Outlook only.
 
 ## 1. Preflight
 
@@ -42,7 +43,7 @@ White-label child only (`managedByWorkspace` set): the parent's caps count every
 Which rate is which:
 
 - **Planning rate, for sizing:** 25 emails a day per Google or Outlook inbox and 5 a day per Azure inbox. The plan turns the goal into inboxes with these.
-- **Sending ceiling, for caps:** the most one inbox may send in a day is 50 for Google and Outlook and 30 for Azure and SMTP. Set an inbox's daily limit up to its ceiling and no higher; never size from a ceiling. An SMTP inbox, Azure included, sends at the daily limit the product sets for it: never raise it. The one exception, once rule 5's price per email is switched on: an SMTP inbox a client buys billed per email follows rule 5 (25 a day, up to 50), above the 30.
+- **Sending ceiling, for caps:** the most one inbox may send in a day is 50 for Google and Outlook and 30 for Azure and SMTP. Set an inbox's daily limit up to its ceiling and no higher; never size from a ceiling. An SMTP inbox, Azure included, sends at the daily limit the product sets for it: never raise it. The one exception: an SMTP inbox a client buys, on a Sending volume domain or billed per email, follows rule 5 (at most 50 a day), above the 30, and its limit is set by Kenso, never by you.
 
 Defaults the plan uses without `mix`: below 2,000 new emails a day, Google and Outlook 2:1 and no Azure; at 2,000 or more, 40% Azure, 40% Google, 20% Outlook, which is why you pass `mix` there. Google and Outlook domains take 3 inboxes (Google 1-5 allowed, Outlook 3-5: Microsoft 365 needs at least 3 on a domain) and every Azure domain is filled to 50 (1-50 allowed, Azure is priced per domain). Checkout `platform` is `GOOGLE` | `MICROSOFT` | `AZURE` and the plan's `cart` carries it.
 

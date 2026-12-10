@@ -66,7 +66,8 @@ Which one fits:
 
 When they name a daily volume ("2,000 a day"), size it with the plan before anything else.
 
-Kenso sells the mailbox types of deliverability rule 6, in the `deliverability-guard` skill's `rules.md` reference: Google, Outlook and SMTP. SMTP inboxes cannot be ordered yet, so path 1 buys Google and Outlook inboxes, and an SMTP inbox the workspace already has sends by rule 5.
+Kenso sells the mailbox types of deliverability rule 6, in the `deliverability-guard` skill's `rules.md` reference: Google, Outlook and SMTP. Path 1 buys Google and Outlook inboxes. SMTP sending is bought as Sending volume, one number of emails a month, where the workspace has it: Kenso buys or connects the domains and creates the mailboxes for that number (rule 5). An SMTP inbox the workspace already has sends at the daily limit the product sets for it.
+For SMTP sending, load the `sending-volume` skill when the `sending_volume` tool is listed for you. When it is not, the workspace does not have Sending volume: offer Google and Outlook.
 
 ## Step 2 - Claim warmed inboxes
 
