@@ -19,7 +19,7 @@ Summarize per inbox: address, domain, daily limit, display name. The inboxes pag
 ## 2. Daily limits
 
 - Healthy Google and Outlook inboxes past the send ramp: **30-50/day**
-- SMTP inboxes, Azure inboxes included, follow deliverability rule 5 (the `deliverability-guard` skill's `rules.md` reference): **5-10/day**, and a new one starts at 5. Never suggest more than 10, though the product lets them go to 30
+- SMTP inboxes, Azure inboxes included, follow deliverability rule 5 as the `deliverability-guard` skill's `rules.md` reference gives it, with its line under "What the product does today" there. Read both before you suggest a number, and never suggest more than they allow
 - New Google and Outlook inboxes: the send ramp sets the pace, starting at **5/day** and adding 2 per sending day, up to 30. They do not need warmup first
 - Never suggest **more than an inbox's ceiling**: 50/day for Google and Outlook, 30/day for Azure and SMTP. A higher value is capped at the ceiling
 - `0` pauses that inbox. No explicit limit means the planning rate (Google and Outlook 25, Azure 5): that is what capacity is sized with, not the ceiling

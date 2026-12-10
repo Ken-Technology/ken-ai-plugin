@@ -7,7 +7,7 @@ description: Use when a workspace wants to send more cold email over SMTP, buy, 
 
 Sending volume is how a workspace buys SMTP sending from Kenso: one number, emails a month, billed monthly. The daily limit is that number divided by 30. Kenso buys or connects the domains, adds the sending subdomains and their mailboxes, tests and ramps them, and keeps each inside its limits. The person picks the number; the rest follows from it.
 
-If the `sending_volume` tool is not among your tools, this workspace does not have Sending volume: say so and stop. Do not plan SMTP mailboxes another way.
+If the `sending_volume` tool is not among your tools, this workspace does not have Sending volume: say so and stop. Do not plan SMTP mailboxes another way. That check holds for customers only: staff see the tool in every workspace, so for staff `sending_volume(operation="get")` answering `not_found` is what says the workspace does not have it.
 
 ## Rules
 
