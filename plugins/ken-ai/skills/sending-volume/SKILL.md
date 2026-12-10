@@ -29,7 +29,7 @@ sending_volume(operation="quote", emails_per_month=30000)
 ```
 
    To pick the names Kenso buys, pass `domains={"buy": ["getpathline.com"]}`. Leave `domains` out and Kenso suggests names from the workspace's website. A domain the person already owns goes in `domains={"own": [{"name": "pathlinegroup.com", "dns": "nameservers"}]}`: see Own domains below.
-3. Show the quote with the monthly number first: "30,000 emails a month · about 1,000 a day". Then the monthly price (`price.monthlyUsd`), what is due today (`price.dueTodayUsd`, with each line of `price.dueToday`), the domain names (`domains[].name`) and how much sends on the first sending day (`ready.firstDayEmails`). Use the quote's numbers as they are; never work out a price yourself.
+3. Show the quote with the monthly number first: "30,000 emails a month · about 1,000 a day". Then the monthly price (`price.monthlyUsd`), what is due today (`price.dueTodayUsd`, with each line of `price.dueToday`), the domain names (`domains[].name`) and how much sends on the first sending day (`ready.firstDayEmails`). Use the quote's numbers as they are; never work out a price yourself. When the quote carries `ready.notice` (code `big_order`, an order that adds more than 100,000 a month), say its `tell` as written before the price.
 4. Wait for the person's yes to this quote. A yes to another number is not a yes to this one.
 5. Set it, with the same number and domains you quoted, and a key of your own for this purchase:
 
@@ -66,7 +66,7 @@ A domain the person owns holds up to 5 sending domains like any other, and costs
 | `payment_failed` | The card was declined and nothing was set up. The person updates the card at https://app.ken.so/<workspace id>/settings/billing, then you call `set` again. |
 | `conflict` | Read `error.message`. "still being confirmed": nothing was charged; wait a minute and call `set` again with the same arguments, no new yes needed. "being set up": nothing was charged, and calling again does not help; the person contacts Kenso support to change the volume. "set nothing up": the card was charged while the volume changed and Kenso refunds it; quote again and get a new yes. |
 | `plan_limit_reached` | A Free or trial workspace needs a paid plan first. Do what `error.refusal` says: the person picks a paid plan at https://app.ken.so/<workspace id>/settings/billing. |
-| `volume_step`, `volume_below_minimum`, `volume_above_self_serve_max` | Say `error.hint` and offer the number it suggests, in steps of 1,000. |
+| `volume_step`, `volume_below_minimum` | Say `error.hint` and offer the number it suggests, in steps of 1,000. |
 | `domain_unavailable` | The name in `error.details[].domainName` cannot be bought. Pick another, or leave `domains.buy` out and Kenso suggests names. |
 | `domain_in_use` | Connect that domain with `"dns": "records"` (Own domains). |
 | `service_unavailable` | The domain search did not answer. Try the quote again in a few minutes. |
