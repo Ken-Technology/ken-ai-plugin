@@ -73,6 +73,7 @@ A domain the person owns holds up to 5 sending domains like any other, and costs
 | `domain_in_use` | Connect that domain with `"dns": "records"` (Own domains). |
 | `service_unavailable` | The domain search did not answer. Try the quote again in a few minutes. |
 | `sending_volume_not_available` | This workspace cannot buy Sending volume. Say `error.hint` and stop. |
+| `managed_by_kenso` | The Kenso team set up this workspace's volume for free, so a first purchase or a raise is theirs to make. Say `error.hint` and stop; a lower number or 0 works as usual. |
 | `domain_limit_above_ceiling`, `domain_still_ramping`, `domain_slowed` | A sending domain's limit cannot go there. Rules 1 and 6: raise the volume instead, or wait. |
 | `use_sending_volume` | SMTP is bought as Sending volume in this workspace, not as an SMTP line in a domain order. Quote the volume instead. |
 
