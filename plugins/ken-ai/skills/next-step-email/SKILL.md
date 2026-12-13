@@ -37,6 +37,8 @@ Write the email in the rep's voice, plain and short:
 
 Under the draft, add a note for the rep listing each next step with the time it was said, so they can check it against the transcript before they send. With no next step agreed on the call, say so instead of writing the email.
 
+Then offer the Pangram AI check on the draft once, with its price, as `load_skill(name="create-campaign", reference="references/ai-check.md")` says. Run it only on a yes.
+
 ## No Kenso account yet
 
 These steps run on the Kenso MCP server, which signs in with a Kenso account. If the user has none, send them to https://app.ken.so/get-started to create one, then sign in when the agent asks.

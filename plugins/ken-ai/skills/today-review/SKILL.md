@@ -99,6 +99,7 @@ Touch row `touch_9001` is touch id `9001`. Read it first: `account_touches(opera
 - Funding is not a buying event by itself. Do not make a round the reason for the message unless the account's research ties it to a need the member's offer meets.
 - A structural change to the message (new angle, new offer, new call to action) is a new draft the member reviews from scratch, not a small edit.
 - 402 `INSUFFICIENT_CREDITS`: tell the member to add credits. 503 `context_unavailable`: retry once in a minute. 409 `concurrent_change`: read the touch again and redo the step.
+- When you wrote or rewrote an email or LinkedIn message, offer the Pangram AI check once for those touches, with its price, as `load_skill(name="create-campaign", reference="references/ai-check.md")` says.
 
 ## Step 4 - Snooze, skip and clear
 

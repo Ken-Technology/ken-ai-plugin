@@ -48,6 +48,7 @@ Use this layout when you show a review to a person. When a caller asks for a dif
 - Links: [link count per email; tracking tokens preserved]
 - Model grade (optional): [`email_copy` grade label per email, and any weird_word Yes]
 - Reading: [per email: Reads templated, Near the line, Reads natural or Too short to read, plus "rough reading" when `measured` is false; when most read templated, the format habits the sequence repeats. Leave this line out when detect was unavailable]
+- AI check (Pangram): [per email: verdict, share flagged as AI, flagged sentences, lead or "sample values", model, credits; after a rewrite, both results. "Too short to check", "AI check unavailable", or "Not run" when the person said no]
 
 ### Priority Improvements
 1. [Most important fix]

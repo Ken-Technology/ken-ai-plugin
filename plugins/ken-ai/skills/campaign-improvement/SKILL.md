@@ -56,6 +56,8 @@ Grade both texts: `email_copy(operation="grade", subject_key="acme-42-seg7-step3
 
 Take one reading of each live step's body you looked at: `email_copy(operation="detect", subject="<subject>", body="<body>")`. Show it with the step in the app's words: "Reads templated" for `reads_generated`, "Near the line" for `borderline`, "Reads natural" for `reads_human`, "Too short to read" for `too_short`, plus "rough reading" when `measured` is false. When most steps read templated, name the format habits the sequence repeats (one greeting, one sign-off, a PS line on every email) as the likely reason. The reading only reports: it is never the reason for a change, and the proposed text gets no reading of its own. When the call answers `unavailable` or a quota error, leave the reading out without a word and carry on.
 
+Offer the Pangram AI check on the proposed text, once for all the steps you propose, with its price, as `load_skill(name="create-campaign", reference="references/ai-check.md")` says: fill it for the lead the preview rendered, and show the verdict and flagged sentences next to the proposal. An `ai` verdict gets one rewrite of the flagged sentences and one more check before you ask for the yes; a flagged AI line goes to Step 4.
+
 Wait for the yes. Change only what the yes covers.
 
 ## Step 4 - A personalization line

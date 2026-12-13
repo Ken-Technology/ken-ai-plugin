@@ -198,7 +198,7 @@ There are two ways to put touches on an account.
 - `rationale` says why this touch, now, with its source. The person approving reads it.
 - Edit with `account_touches(operation="update", touch_id=5001, changes={"body": "Hi Maya, ..."})`. That works from `planned`, `drafted`, `awaiting_approval` and `failed`; another status is `invalid_transition`.
 
-Check the copy before you hand it over:
+Check the copy before you hand it over. For the email and LinkedIn touches you wrote, also offer the Pangram AI check once, with its price, as `load_skill(name="create-campaign", reference="references/ai-check.md")` says:
 
 - `account_touches(operation="feedback", touch_id=5001)` grades it for free: a score from 0 to 10, a band (`keep`, `rewrite`, `start_over`, `write_first`) and five bars with notes.
 - `account_touches(operation="rewrite", touch_id=5001, instruction="shorter")` returns a rewrite (`shorter`, `warmer`, `more_specific`, `in_my_voice`), is charged, and stores nothing. Save the text you keep with `update`.
