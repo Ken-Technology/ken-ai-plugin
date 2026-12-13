@@ -304,7 +304,7 @@ With the `workflows_power` feature a definition can use what follows. Without it
 | outside waits | `webhook.wait@1` waits for one POST to `{{run.resumeUrl}}` and returns `body` |
 | engagement | `trigger.engagement@1` starts a lead run on `email_opened`, `link_clicked`, `linkedin_invite_accepted` or `unsubscribed` (`invalid_engagement_trigger` for a `minCount` the event cannot reach) |
 | schedules | `trigger.schedule@1` takes `weekdays` with `every: "day"`, or `every: "cron"` with a five-field `cron` (`invalid_weekdays`, `invalid_cron`, `cron_too_frequent`) |
-| for each | `logic.for_each@1` takes `collect` (adds `items` to its output) and `maxItems` (`for_each_max_items_out_of_range`) |
+| for each | `logic.for_each@1` takes `collect` (adds `items` to its output) and `maxItems` (`for_each_max_items_out_of_range`). Without `maxItems` a list of more than 5,000 items fails the loop at run time (`for_each_too_many_items`) |
 | failures | `{{run.errors.<step id>.class}}`, `.message` and `.attempts` after a step failed under `onFailure: continue` or `branch:<step id>` (`unknown_error_step` for an id that is not a step) |
 | reports and team | `report.query@1`, `team.pick_member@1`, `notify.email@1` (`unknown_member` for a member id in either that is not an active member) |
 | assumptions | `plain.assumptions`: a list of `{id, text, stepIds, status, why}` with the status `open` or `confirmed`. Every workspace has it: no `feature_disabled` issue. Ids are `a1`, `a2`, ... and never reused: `plain.assumptionsIssued` keeps the highest number given, so leave it as it is (`plain_assumption_duplicate_id` for an id used twice). |

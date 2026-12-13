@@ -344,7 +344,7 @@ Or a five-field cron (minute, hour, day of month, month, day of week), read in `
 
 ## For each: results and failures
 
-`logic.for_each@1` takes two more inputs. `collect: true` adds `items` to its output, one `{index, status, outputs}` per item in order (up to 200 entries and 200 KB, `truncated` beyond that), so a later step can read what each item produced. `maxItems` (1 to 5,000) runs only the first items of a longer list and reports how many it left out as `skippedItems`.
+`logic.for_each@1` takes two more inputs. `collect: true` adds `items` to its output, one `{index, status, outputs}` per item in order (up to 200 entries and 200 KB, `truncated` beyond that), so a later step can read what each item produced. `maxItems` (1 to 5,000) runs only the first items of a longer list and reports how many it left out as `skippedItems`. A for each with no `maxItems` fails on a list of more than 5,000 items (`for_each_too_many_items`): set `maxItems` wherever the list can grow that long.
 
 ```json
 { "id": "each_lead", "type": "logic.for_each@1", "with": { "items": "{{fetch.items}}", "collect": true, "maxItems": 100, "steps": [{ "id": "check", "type": "data.verify_email@1", "with": { "email": "{{item.email}}" } }] } }
@@ -364,6 +364,7 @@ After a step failed under `onFailure: continue` or `branch:<step id>`, a later s
 | `webhook_wait_timed_out: ...` | `webhook.wait@1`: nothing was posted in time under `"onTimeout": "fail"` |
 | `webhook_wait_limit_reached: ...` | `webhook.wait@1`: the workspace already has 5,000 webhook waits open, so none opened. Post to their resume URLs or cancel the runs that wait, then restart the run |
 | `for_each_items_failed: ...` | `logic.for_each@1` inside another for each's body: some of its items failed, so its outer item fails too. Give the inner for each `"onFailure": "continue"` to let the outer item go on and read the inner `failed` count |
+| `for_each_too_many_items: ...` | `logic.for_each@1` with no `maxItems`: its list has more than 5,000 items. Set `maxItems` to run the first items of a longer list, or narrow the list before the loop |
 | `for_each_nested_limit: ...` | `logic.for_each@1` inside another for each's body: the two lists together would run more than 5,000 items. Lower `maxItems` on either loop |
 | `unexpected_error: <type>` | any step: something failed on Kenso's side (`temporary`) |
 
