@@ -108,6 +108,8 @@ If none of these is available, write `[2-3 times - confirm]` in the draft and te
 
 Show the user one block per thread: the contact and company, the situation, what they said in one line, the draft, and the template or Knowledge it used. Then ask which to send.
 
+With the drafts, offer the Pangram AI check once, with its price, as `load_skill(name="create-campaign", reference="references/ai-check.md")` says. Leave out drafts under its `minWords` (most replies are): when every draft is under it, offer nothing.
+
 The person sends from `https://app.ken.so/<workspace id>/inbox`, or approves one draft by name in chat. Only then:
 
 `threads(operation="create-message", thread_id="thr_...", body="Hi Maya, ...", sender_email_id=88, idempotency_key="reply-thr_123-v1")`

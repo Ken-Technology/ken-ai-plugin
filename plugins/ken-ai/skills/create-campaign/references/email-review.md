@@ -23,6 +23,7 @@ Live bodies are HTML. Convert them to plain text before scoring and counting ([`
 - [`references/sound-human.md`](references/sound-human.md) - AI-tell lexicon and structures, Voice Card spec
 - [`references/copy-craft.md`](references/copy-craft.md) - start-with-them, pain math, so-what chain, proof lines
 - [`references/review-template.md`](references/review-template.md) - review layout for a conversation
+- [`references/ai-check.md`](references/ai-check.md) - the Pangram AI check: when to run it, what to send, what a verdict means
 
 ## Checklist 1: Lint contract (HARD - must match the code's lint exactly)
 
@@ -138,12 +139,15 @@ A static opener that fails (a)-(d) is a REJECT. A failing sample is fixed in its
 
 Run the lint first on every email: `email_copy(operation="lint", subject="<subject>", body="<body>", step_order=<n>, variables=[<AI variable names with a prompt>], custom_variable_keys=[<registered keys>], is_finance_vertical=<bool>)`. It checks Checklist 1, the word bands, the Email 1 first-line checks and bridge, the spam tiers and the merge fields in code, with no model call and no quota, and returns pass, fail or skipped per rule with the matched text. Fold its rejects and flags into the review: a failed rule at `reject` is a REJECT and at `flag` is a FLAG, each with its matches. It cannot judge truth, the offer, the CTA or the voice: read those yourself. Optional second opinion: `email_copy(operation="grade", subject_key="<campaign>-<segment>-<step>", copy="<plain text>")` is a model's read of clarity, CTA, reply odds and odd wording (label keep, rewrite or start_over), not a lint: it counts no words and checks no spam tier, first person or merge field. A weird_word Yes is a FLAG. Prefix a follow-up's copy with `This is a follow-up.` and a newline; `refresh=True` re-grades changed copy (campaign edit access). Quota: 20 a minute, 500 a day.
 After the lint, take one reading of each email body: `email_copy(operation="detect", subject="<subject>", body="<body>")`. Put it in the review in the app's words: "Reads templated" for `reads_generated`, "Near the line" for `borderline`, "Reads natural" for `reads_human`, "Too short to read" for `too_short`, plus "rough reading" when `measured` is false. When most emails read templated, name the format habits the sequence repeats (one greeting, one sign-off, a PS line on every email) as the likely reason. The reading only reports: it adds no REJECT, FLAG, score or fix, and a corrected draft gets no new reading. When the call answers `unavailable` or a quota error, leave the reading out without a word and carry on.
+The Pangram AI check is not one of these readings: it runs once, on the copy that passes (Score decision below).
 
 ## Score decision
 
 **Hard gate:** any HARD or REJECT violation fails the review regardless of score: a lint failure, an unsourced event, a static opener failing a first-line check, an email over its word band (outside the one value-stack exception), a missing or weak offer CTA, a salesy final-email ending, a square-bracket AI variable or an AI variable with no prompt, `{sender_signature}` or a malformed signature, a NEVER-tier word or blown spam budget, an Email 1 that fails the one-breath test, an AI-tell, a failed list or favor test, or a missing Voice Card.
 
 Before deciding, prepare the corrected copy (mechanical fixes where possible: variable syntax, signature, trimming to the band, safe spam alternatives, removing a second link) and re-check it against every HARD/REJECT rule and the lint.
+
+**Pangram AI check, last** ([`references/ai-check.md`](references/ai-check.md)): once the corrected copy passes, offer the check once for it, with its price, unless the person already said to run it, and check each email filled for one lead. Copy that fails gets no check: it is about to change. With several segments under review, offer it once, after the last of them passes, for all their emails. A calling skill that checks its own text (campaign-improvement checks its proposed steps) takes the place of this offer. An `ai` verdict is a FLAG with one rewrite of the flagged sentences and one more check; a flagged AI line is a failing sample for prompt-writer. `too_short`, `mixed` and `human` add no FLAG.
 
 **Pass (score >= 4.5 and no HARD/REJECT left after fixes), on a live sequence:**
 1. Show the review and proposed fixes; get explicit approval before any write. On a client's campaign that is scheduled, launching or sending, the yes names that client, with its source (who said it, where, when).
