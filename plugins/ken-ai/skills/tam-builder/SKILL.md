@@ -11,7 +11,7 @@ Filter syntax for Kenso Search lives in the `ken-search` skill: load it with `lo
 
 ## Rules
 
-- **Size before you spend.** Every count and facet here is free. Show the user the size of the market before anything is imported, enriched or charged.
+- **Size before you spend.** Every count and facet on Kenso Search is free. On the extended data source (Step 2) each row a search returns costs one record, so count there with `"pageSize": 1`. Show the user the size of the market before anything is imported, enriched or charged.
 - **Kenso Search finds people in six countries**: United States, United Kingdom, Canada, Ireland, Australia, New Zealand. A market outside them can be sized only partly here. Say so plainly. Elsewhere the email finder finds emails one named person at a time (Step 5), so never promise a full list of worldwide emails.
 - **Fit is written down.** Every company you keep has a fit class and a one-line reason. "Fits" without a reason is a guess.
 - **Skip what is already held.** Companies already in the target campaign, target accounts, and companies on the blocklist do not count as new.
@@ -39,6 +39,8 @@ Write the definition with the user before any search:
 Save it where the team can reuse it: offer to add it to Knowledge as a suggestion with the `knowledge-setup` skill. The fit rubric format and an example are in `references/fit-rubric.md`.
 
 ## Step 2 - Size it for free
+
+First `search(operation="get-filters", summary=true)`. When its `data.source` is `"extended"`, write the company search as `ken-search`'s "Extended data source" section shows (`"source": "extended"` and a `company` object), count with `"pageSize": 1` (counts are free on Kenso Search, but on this source each row returned costs a record), and skip the facet breakdowns below: that source has none. A `people` object on that company search returns each company with `matchedPeople`, how many people at it match, which sizes the people side.
 
 Translate the definition into a company search (keys from `ken-search`), then count and break it down:
 
@@ -82,6 +84,8 @@ For each `core` and `adjacent` company, one or two people with the titles from S
 
 `search(operation="people-in-accounts", account_ids=[123456, 234567], current_titles=["founder", "co-founder", "ceo", "owner", "managing director"])`
 
+When get-filters' `data.source` is `"extended"`, pass the companies' LinkedIn URLs and the titles as ordered tiers instead, up to 25 companies a call: `search(operation="people-in-accounts", source="extended", company_linkedin_urls=["https://www.linkedin.com/company/acme"], title_tiers=[["founder", "co-founder", "owner"], ["ceo", "managing director"]], per_company=2)`. A person with `kenId` 0 has no Kenso Search id: keep their `linkedInUrl`, `searchToken`, `fullName`, company (`currentCompanyName`, `companyDomain` or `companyLinkedInUrl`), `rowKey` and `rowSource` (their `source`) for the import, which drops a row without a name and a company.
+
 Keep each person's Kenso Search id. Emails are found and verified after import, by the campaign or the list.
 
 **Companies outside the six countries, or with nobody found**, go through the email finder, which works in any country:
@@ -101,7 +105,7 @@ Pick the place by what comes next:
 - **A saved list** (a fixed set, shareable, when Saved lists is on):
   - People: `saved_lists(operation="create", name="Agency TAM - founders", kind="people", description="Fit rubric v1, Oct 27", icp_tags=["agency-tam"])`, then add the saved people search as its source: `saved_lists(operation="create-source", saved_list_id=41, source_type="saved_search", parameters={"savedSearchId": 991})`. Poll `saved_lists(operation="get-source", saved_list_id=41, source_id=7)` until `done`.
   - Companies with their fit class and reason: a list of `kind="companies"`, filled from a CSV with `saved_lists(operation="create-upload", saved_list_id=42, csv_content="company_name,company_domain,fit,reason\n...", column_mappings=[...])`. Map `fit` and `reason` as custom variables.
-- **A Draft campaign** (to send): `contacts(operation="contact-imports-create", source="saved_list", saved_list_id=42, campaign_id=8123, roles=["founder", "ceo", "managing director"])` imports up to 5 people per company from a company list, or `saved_searches(operation="import-to-campaign", campaign_id=8123, selected_person_ids=[90011, 90012], await_ready=True)` for the people you picked. Follow a queued import with `jobs(operation="get", job_id=5501, job_type="contact_import")`. The import dedupes against the campaign and the blocklist.
+- **A Draft campaign** (to send): `contacts(operation="contact-imports-create", source="saved_list", saved_list_id=42, campaign_id=8123, roles=["founder", "ceo", "managing director"])` imports up to 5 people per company from a company list, or `saved_searches(operation="import-to-campaign", campaign_id=8123, selected_person_ids=[90011, 90012], await_ready=True)` for the people you picked (people with `kenId` 0 go in with `contacts(operation="contact-imports-create", source="search", campaign_id=8123, contacts=[...])` instead, as `ken-search` says). Follow a queued import with `jobs(operation="get", job_id=5501, job_type="contact_import")`. The import dedupes against the campaign and the blocklist.
 
 ## Step 7 - Report the stats
 
