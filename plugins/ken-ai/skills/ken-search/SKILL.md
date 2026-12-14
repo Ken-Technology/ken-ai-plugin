@@ -21,7 +21,7 @@ Build people-search filters for the Kenso contact database (250M+ people), check
 - **Only 6 supported countries** - United Kingdom, United States, Canada, Ireland, New Zealand, Australia. Never author `countries` or `companyHeadquarters` outside them. If the ICP is elsewhere, tell the user instead of building an empty search.
 - **Full-phrase title matching** - A title matches the whole phrase, not single words. Expand every role into 8-15 real variants (`"VP Marketing"`, `"VP of Marketing"`, `"Vice President Marketing"`, `"Head of Marketing"`, `"Director of Marketing"`); unexpanded lists silently miss people.
 - **Trust normalization** - Pass `"United States"`, `"California"`, `"Berlin"` as written; full names, ISO codes, and abbreviations all work, and industry `&`/`and`/`+` variants match. For a fuzzy value, pass the most common natural-language label; resolve a company name with `search-companies`.
-- **Skip the catalog** - Don't call `search(operation="get-filters")`: it returns the whole dropdown catalog (20-50k+ tokens). The values below and in the reference cover nearly every search.
+- **Check the source first** - Call `search(operation="get-filters", summary=true)` once, before the first search: the workspace's search source (`data.source`) and the filter keys it takes, without the value lists (about 4,000 tokens at most). No `data.source`, or `"kenso"`: the keys in the table below. `"extended"`: the bodies in "Extended data source" below. Call get-filters without `summary` only for one filter's accepted values: the whole catalog is 20-50k+ tokens. Ken's in-app search tools take the Kenso keys only, so Ken skips this check.
 
 ## Filter Keys
 
@@ -56,6 +56,16 @@ More keys (names, job-change signals, education, sort), the full function and in
 4. Don't combine `currentTitles` AND `seniorityLevels` AND `functions` unless the ICP truly needs all three.
 5. Omit empty arrays and nulls.
 
+## Extended data source
+
+When get-filters' summary says `data.source` `"extended"`, the workspace searches Kenso's extended data, and `search-people` and `search-companies` take another body: `"source": "extended"`, the filters under `company` and `people` with the keys the summary lists for its `profiles` and `companies` tabs (camelCase), `pageSize` (1 to 25) and `searchAfter`. The Kenso keys above, `page` and `sortBy` are refused there with 400 `validation_failed`. Lists are `{"include": [...], "exclude": [...]}`, ranges are `{"min", "max"}`, and a title in brackets (`"[CEO]"`) matches exactly. Ken's in-app search tools take the Kenso keys only, so Ken skips this section.
+
+- People: `search(operation="search-people", body={"source": "extended", "people": {"jobTitle": {"include": ["[CEO]"]}}, "company": {"employeeRanges": ["51-200"], "hq": {"countryCodes": ["US"]}}, "pageSize": 25})`
+- Companies: `search(operation="search-companies", body={"source": "extended", "company": {"industry": {"include": ["Software Development"]}, "employeeRanges": ["11-50", "51-200"]}, "pageSize": 25})`. With a `people` object too, each company comes back once with `matchedPeople`, how many matching people it employs; `"minPerCompany": 5` inside `people` keeps companies with at least 5 (up to 25). `totalResults` is then null: page while `hasMore` is true.
+- People at chosen companies, best titles first: `search(operation="people-in-accounts", source="extended", company_linkedin_urls=["https://www.linkedin.com/company/acme"], title_tiers=[["[CMO]"], ["VP Marketing"], ["[CEO]"]], per_company=3)`, up to 25 companies a call. Each row carries `icpTier` (1 is the first list) and `ranking` inside its company. Without `title_tiers` the workspace's saved tiers are used.
+
+Each row returned counts as extended-data use: count with `"pageSize": 1`, page only as far as the user needs, and send each page's `searchAfter` back unchanged while `hasMore` is true. There are no facets on this source, so skip the Facets step. Rows carry `source` (`"extended"`, `"kenso"` or `"both"`) and `rowKey`. A row with `kenId` 0 is only in this source: `get-person` cannot open it, so import it as a row with `contacts(operation="contact-imports-create", source="search", campaign_id=..., contacts=[...])`, carrying its `linkedInUrl`, `searchToken`, `fullName`, `companyName` (its `currentCompanyName`), `companyDomain` or `companyLinkedInUrl` (the import drops a row without a name and a company), `rowKey`, and `rowSource` set to its `source`. When `data.fallback` is set, Kenso Search answered instead (`reason`, and `droppedFilters` it could not apply): say so in one line. `totalIsApproximate` true means `totalResults` is an estimate.
+
 ## Workflow
 
 These steps build a campaign's audience. A one-off search the person spelled out (named titles, industries, sizes, places) is one call with those values, `search(operation="search-people", body={...})` or `search(operation="search-companies", body={...})`, with no expand or facets first. Which exact values a filter accepts (industry taxonomy names, with counts) is `search(operation="get-people-facets", body={...})`, not expand.
@@ -85,6 +95,7 @@ saved_searches(
 
 - Pass the object itself (not double-encoded), `is_shared=true`, and `client_id` as a string (required: create fails without it).
 - Re-runs: `saved_searches(operation="list", client_id=...)` first; update a same-named search with `saved_searches(operation="update", search_id=..., filters_json=...)`. Never leave two for one campaign.
+- On the extended data source, `filters_json` is the whole body, `"source": "extended"` included. If the save is refused, say so and keep the body in the `## Search Filters` summary below.
 - Account-first: also save the account filter set with `search_type="account"`, named `"{campaign name} - accounts"`.
 - Multi-list: one saved search per list, named `"{campaign name} - {list name}"`.
 

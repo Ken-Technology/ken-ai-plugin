@@ -4,7 +4,7 @@ All filters use camelCase keys inside `body`. `search-people`, `search-companies
 
 ## Context-Efficient Usage
 
-This page is the filter metadata for the skill. Do not call `search(operation="get-filters")`: it returns 20-50k+ tokens of industry, country, state, and location-hierarchy data built for app dropdowns, not for a model.
+This page lists the Kenso Search keys. Call `search(operation="get-filters", summary=true)` first: when its `data.source` is `"extended"`, the body takes the keys that summary lists instead (SKILL.md, "Extended data source"), and this page does not apply. Call get-filters without `summary` only for one filter's accepted values: the whole catalog is 20-50k+ tokens of dropdown data.
 
 - Common country, state, city, and language values: pass them as written. The backend normalizes full names, ISO codes, and abbreviations.
 - Small stable enums (seniority, function, company type, degree, sort): the lists below are authoritative.
