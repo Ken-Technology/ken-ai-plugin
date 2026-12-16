@@ -1,6 +1,6 @@
 # Website Scraping Skill
 
-Pick the pages of a company website that explain what it sells and to whom, and scrape them as markdown with the platform `web` tool (Kenso's web archive first, then Firecrawl). The pages feed client research, campaign strategy, and copy.
+Pick the pages of a company website that explain what it sells and to whom, and scrape them as markdown with the platform `web` tool (Kenso's own page reader: a saved copy first, then Kenso's proxies, then the paid `cloud` and `premium` sources; each page is charged once per workspace, at the rate card's price). The pages feed client research, campaign strategy, and copy.
 
 When the workspace has Knowledge on, the pages Kenso keeps reading on its own are a separate list, the watched pages in the knowledge-setup skill. This playbook is for one-off reads that feed research and copy now.
 
@@ -38,7 +38,7 @@ If map fails or returns nothing usable, scrape the homepage alone.
 - Site unreachable: report it and stop for that site.
 - Web scraping off: the error says "Web scraping is off right now". Skip that page like any failed page and never retry it; the other pages can still come from Kenso's web archive. Say once at the end that live scraping is off.
 - Daily limit: a 429 that says the workspace reached its limit of web reads in a day. Stop scraping, keep the pages already read, and say when it resets (the error gives the time). Never retry before then.
-- An archive copy (`metadata.kenSource: "archive"`) is a normal result. It can be up to 18 months old; `metadata.cachedAt` says when.
+- A saved copy (`metadata.kenSource` `cache` or `archive`) is a normal result; `metadata.cachedAt` says when it was taken. A page that is not read costs nothing.
 - Never echo scraped markdown back into the conversation. Report one line per page: URL and `ok` or `failed`, then how many URLs the map found and how many pages were read.
 - With several sites, finish one before starting the next.
 
