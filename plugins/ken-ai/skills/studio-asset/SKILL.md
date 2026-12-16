@@ -182,7 +182,8 @@ When a prospect asks to see the work, build them a real sample: their campaign, 
 | Your own agent writing them (executor `"agent"`) | no token charge |
 | A `ken.copy` step, on any path | its AI work, in credits |
 | An `enrich.email` step (only when Kenso fills the page) | each email found on Kenso's key, at the rate card's price; an email Kenso already holds, or one found on the workspace's own key, is free |
-| Data steps | rate card; today's (`bind`, Kenso Search, `chart.data`, scraping, `webhook`, `dataset`) cost nothing |
+| Data steps | rate card; today's (`bind`, Kenso Search, `chart.data`, `webhook`, `dataset`) cost nothing |
+| Scraping (`scrape.page`) | charged for each page it reads, once per workspace, at the rate card's price; a page Kenso's web archive answers first is free |
 | Previews, hosting, PDFs | free |
 
 ## What this skill cannot do yet
