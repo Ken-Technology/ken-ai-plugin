@@ -70,7 +70,7 @@ Done when every remaining name is Eligible, InUseMx, or LiveWebsite, warnings ar
 
 ## 4. Identities and forwarding
 
-Forwarding URL is required (`http://` or `https://`). Prefill from the workspace website; otherwise ask. A Kenso brand site other than getken.ai (ken.so, getken.dev and the rest) is never a forwarding URL: Kenso's own workspaces use the cold root `https://getken.ai`, and the backend stores any other Kenso brand URL as `https://getken.ai`. The workspace owner email becomes the catch-all; import fails without it.
+Forwarding URL is required (`http://` or `https://`). Prefill from the workspace website; otherwise ask. A Kenso brand site other than ken.agency (ken.so, getken.dev and the rest) is never a forwarding URL: Kenso's own workspaces use the cold root `https://ken.agency`, and the backend stores any other Kenso brand URL as `https://ken.agency`. The workspace owner email becomes the catch-all; import fails without it.
 
 Per mailbox: `first_name`, `last_name`, `username` (local-part only), optional `profile_picture_url` for Google/Outlook (omit for Azure). Username order and charset: `references/usernames.md`.
 
