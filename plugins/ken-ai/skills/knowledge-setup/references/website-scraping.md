@@ -6,7 +6,7 @@ When the workspace has Knowledge on, the pages Kenso keeps reading on its own ar
 
 ## Tools
 
-`web` takes an `operation` plus a `body` (the Firecrawl request, camelCase keys):
+`web` takes an `operation` plus a `body` (the request, camelCase keys):
 
 - `web(operation="map", body={"url": <site_url>, "limit": 100, "includeSubdomains": false})` - list the site's URLs. Add `"search": "<term>"` to rank them by a term.
 - `web(operation="scrape", body={"url": <page_url>, "formats": ["markdown"], "onlyMainContent": true})` - scrape one page. This is the workhorse.
