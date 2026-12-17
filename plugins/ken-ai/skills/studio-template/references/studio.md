@@ -279,7 +279,7 @@ A recruiting page is for one candidate, not for an account. It needs the workspa
 | Your own agent writing the `prompt` and `grade` steps over MCP (executor `"agent"`) | no token charge |
 | A `ken.copy` tool step, on any path | its AI work, in credits |
 | Data steps the platform runs | the rate card's prices (`billing(operation="credit-rate-card-get")`). Today's data steps (`bind`, Kenso Search, `chart.data`) cost nothing |
-| Scraping | free until the rate card prices it |
+| Scraping (`scrape.page`) | charged for each page it reads, once per workspace, at the rate card's price; a saved copy the workspace already paid for is free |
 | `webhook` and `dataset` steps, PDF, hosting, previews | free |
 
 ## Who did what
