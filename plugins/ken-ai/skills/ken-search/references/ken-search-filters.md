@@ -86,7 +86,8 @@ Supported countries: United Kingdom, United States, Canada, Ireland, New Zealand
 - `includeSimilarPeople` - Boolean; expands results with similar profiles
 - `keywords` - Free text across headline, summary, and skills. Avoid for campaign searches: it shrinks the audience.
 - `booleanSearch` - Advanced field-targeted query (e.g. `title:engineer AND company:"Google"`)
-- `behaviorTags` - String array, any-match: a Kenso-side filter on the workspace's behavior tags (e.g. `cold_responder`, `prefers_linkedin`), applied to the returned page after Search, so pages can be short (`totalResults` counts before it). Needs the `behavior_signals` feature; not a Search index field
+- `behaviorTags` - String array, any-match: a Kenso-side filter on the person's behavior tags (e.g. `cold_responder`, `reply_likelihood:high`, `new_in_role`; `left_company` and `address_status:confirmed`, `address_status:bounced` or `address_status:gone` need the `behavior_signals_network` feature, and the `address_status` tags appear only where Kenso has turned on its shared email pool), applied to the returned page after Search, so pages can be short (`totalResults` counts before it). Needs the `behavior_signals` feature; not a Search index field
+- `behaviorTagsExclude` - String array, none-match: drops the people carrying any of these tags, after Search like `behaviorTags` (e.g. `left_company`). `last_emailed` buckets are cumulative (`7d`, `30d` and `90d` each mean emailed within that many days), so "not emailed in the last 90 days" is `["last_emailed:90d"]`: your workspace's own email always, and Kenso-wide only for people at least three customers emailed. Same feature
 
 ### Pagination and sort
 - `page` - Default 1
