@@ -421,7 +421,7 @@ Args: `title` (the iframe title, default "Book a time"), `height` (pixels, 320 t
 {% render 'ken/video', title: 'A 60-second walkthrough' %}
 ```
 
-Args: `title` (the iframe title and poster alt text, default "Video"), `color` (accepted and ignored for now). Markup: a 16:9 `<div class="ken-video" data-ken-video="embed">` with the provider's player iframe (Loom, YouTube, Vimeo, Wistia, Vidyard, HeyGen or Sendspark), else `data-ken-video="poster"` (the poster image linking to the watch page), else a dashed placeholder in a builder preview, else nothing. Pages only: kit tags do not render in emails.
+Args: `title` (the iframe title and poster alt text, default "Video"), `color` (accepted and ignored for now). Markup: a 16:9 `<div class="ken-video" data-ken-video="embed">` with the provider's player iframe (Loom, YouTube, Vimeo, Wistia, Vidyard, HeyGen, Sendspark or Cloudflare Stream, whose player turns on the video's English captions by default), else `data-ken-video="poster"` (the poster image linking to the watch page), else a dashed placeholder in a builder preview, else nothing. Pages only: kit tags do not render in emails.
 
 ## Tracked sections
 
@@ -435,7 +435,7 @@ Args: `title` (the iframe title and poster alt text, default "Video"), `color` (
 Every Studio page is served with this Content Security Policy, built from the policy below:
 
 ```
-default-src 'none'; script-src 'self' 'nonce-<per response>' https://cdn.jsdelivr.net/npm/chart.js@4 https://cdn.jsdelivr.net/npm/chart.js@4/ https://cdn.jsdelivr.net/npm/@alpinejs/csp@3/ https://cdn.jsdelivr.net/npm/motion@11 https://cdn.jsdelivr.net/npm/motion@11/ https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://api.ken.so/media/; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum; frame-src https://calendly.com https://cal.com https://app.cal.com https://meetings.hubspot.com https://meetings-eu1.hubspot.com https://*.chilipiper.com https://savvycal.com https://www.loom.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://fast.wistia.net https://play.vidyard.com https://app.heygen.com https://sendspark.com https://www.sendspark.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+default-src 'none'; script-src 'self' 'nonce-<per response>' https://cdn.jsdelivr.net/npm/chart.js@4 https://cdn.jsdelivr.net/npm/chart.js@4/ https://cdn.jsdelivr.net/npm/@alpinejs/csp@3/ https://cdn.jsdelivr.net/npm/motion@11 https://cdn.jsdelivr.net/npm/motion@11/ https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://api.ken.so/media/; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum; frame-src https://calendly.com https://cal.com https://app.cal.com https://meetings.hubspot.com https://meetings-eu1.hubspot.com https://*.chilipiper.com https://savvycal.com https://www.loom.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://fast.wistia.net https://play.vidyard.com https://app.heygen.com https://sendspark.com https://www.sendspark.com https://*.cloudflarestream.com https://iframe.videodelivery.net; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 ```
 
 The policy the validator and the page server share, verbatim:
@@ -461,7 +461,8 @@ The policy the validator and the page server share, verbatim:
     "video": [
       "https://www.loom.com", "https://www.youtube.com", "https://www.youtube-nocookie.com",
       "https://player.vimeo.com", "https://fast.wistia.net",
-      "https://play.vidyard.com", "https://app.heygen.com", "https://sendspark.com", "https://www.sendspark.com"
+      "https://play.vidyard.com", "https://app.heygen.com", "https://sendspark.com", "https://www.sendspark.com",
+      "https://*.cloudflarestream.com", "https://iframe.videodelivery.net"
     ]
   },
   "links": {
@@ -497,7 +498,7 @@ What that means for the HTML you write:
 - **Network**: `connect-src 'self'`. `fetch` and XHR reach only the page's own host, so no third-party APIs and no analytics or pixels. Studio tracks views itself. The served header also lists `static.cloudflareinsights.com` and `cloudflareinsights.com/cdn-cgi/rum`, only for the Cloudflare Web Analytics beacon the zone injects after the page is served. Do not load or call them: the validator rejects a `<script src>` from that host, and Studio's own view tracking is the page's analytics.
 - **Styles and fonts**: inline `<style>` blocks and Google Fonts (`fonts.googleapis.com` CSS, `fonts.gstatic.com` files). Self-hosted font files go in `assets/` and load through `@font-face` with `asset_url`.
 - **Images** (`img`, `srcset`, `poster`, icons, CSS `url()`): `assets/` through `asset_url`, `data:` images, or the image proxy `https://api.ken.so/media/`. Nothing from other hosts.
-- **Frames**: only the booking and video lists. Use `ken/booking` for booking. No `<object>`, `<embed>` or `<applet>`.
+- **Frames**: only the booking and video lists. Use `ken/booking` for booking. No `<object>`, `<embed>` or `<applet>`. `ken/video` plays only the lead's own video: for one fixed video on every page (a shared sales video), write a plain `<iframe>` from the video list. For Cloudflare Stream that is `https://customer-<code>.cloudflarestream.com/<uid>/iframe?defaultTextTrack=en`, which turns the video's English captions on by default.
 - **Forms**: post only back to the page's own host, which is the platform's form handler. Use `ken/form`: the handler stores only the fields a `ken/form` on the page declared and drops password, card and ID-number names. A form the template writes itself stores nothing. Password inputs, `cc-*` or password autocomplete, and card or ID-number field names are rejected.
 
 ## Links
