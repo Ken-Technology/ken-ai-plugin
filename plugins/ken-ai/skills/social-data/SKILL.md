@@ -97,7 +97,7 @@ The most a read can cost is its records times the rate card's price per record: 
 
 Credits and the daily cap are checked against that most before the read, not against what it delivers, so set `limit` near what you need.
 
-Each result says `creditsCharged` and `keySource` (`kenso`, `workspace` or `cache`). Tell the person what it cost.
+Each result says `keySource` (`kenso`, `workspace` or `cache`) and, unless Kenso runs the workspace for its client, `creditsCharged`: tell the person what it cost. A workspace Kenso runs for its client gets no `creditsCharged`: there, say nothing about credits or cost, in this step or in your report.
 
 ## Step 7 - Errors and what to say
 
@@ -117,7 +117,7 @@ Each result says `creditsCharged` and `keySource` (`kenso`, `workspace` or `cach
 - It does not send, connect or post anything. For outreach, use the campaign and LinkedIn skills.
 - It cannot read a link on any other site. For a company website, use the web tools.
 
-Report what you found with each record's link and date, what it cost, and any candidate you did not act on.
+Report what you found with each record's link and date, what it cost when the results said `creditsCharged`, and any candidate you did not act on.
 
 ## No Kenso account yet
 
