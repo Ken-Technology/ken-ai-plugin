@@ -10,7 +10,7 @@ Reference for the reply-handling skill. Ids: threads are `thr_`, messages `msg_`
 |---|---|
 | `to_reply` | human replies waiting for an answer, not archived |
 | `other` | the rest of the inbox, not archived |
-| `automated` | auto-replies, out-of-office and delivery notices |
+| `automated` | auto-replies, out-of-office and delivery notices, and `wrong_contact` email replies where `awayRepliesInAutomated` is true |
 | `not_interested` | replies filed as not interested |
 | `saved` | threads a person saved |
 | `done` | archived threads |
@@ -18,6 +18,8 @@ Reference for the reply-handling skill. Ids: threads are `thr_`, messages `msg_`
 | `all` | the whole inbox |
 
 `counts` also returns `toReplyCount` (the To Reply badge), `unreadCount`, `campaigns` (threads per campaign) and `inboxChangedAt`, which moves when a reply arrives or the classifier files one: poll it and list again when it changes.
+
+`awayRepliesInAutomated` on `counts` is true where the workspace's Reply Agent is on. Then a `wrong_contact` or `out_of_office` email thread sits on `automated` and comes to `to_reply` only when a person set its reminder or Ken handed it to a person who must act. A recruiting campaign's replies keep the usual tabs. False: `wrong_contact` threads are on `to_reply`.
 
 ## Interest
 
