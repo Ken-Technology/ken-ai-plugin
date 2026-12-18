@@ -4,9 +4,9 @@ Pangram is a general AI-text detector. The check sends one finished email or Lin
 
 ## When to run it
 
-1. **Can it run?** `ai_feedback(operation="ai-check-availability")` is free. It says whether a check can run (`available`) and what one costs (`creditsPerCheck`). When `available` is false, offer nothing: write "AI check unavailable" where the result would go.
+1. **Can it run?** `ai_feedback(operation="ai-check-availability")` is free. It says whether a check can run (`available`) and what one costs (`creditsPerCheck`). In a workspace Kenso runs for its client, `creditsPerCheck` is left out: there, never mention credits or a price. When `available` is false, offer nothing: write "AI check unavailable" where the result would go.
 2. **Count the words.** A text under `minWords` comes back `too_short` and costs nothing, so leave it out of the offer and the total. When every text is under it, offer nothing and report "too short to check".
-3. **Offer it once.** Each check is charged to the workspace. Once the copy is final (the review's copy that passes, or the draft you hand over), offer it with the price and the total: "Check these 6 emails for AI writing with Pangram? <creditsPerCheck> credits each, <total> in total, and one more check for each email flagged as AI." Run it only on a yes, and do not offer it again in this conversation. When the person already asked for it, run it without offering.
+3. **Offer it once.** Each check is charged to the workspace. Once the copy is final (the review's copy that passes, or the draft you hand over), offer it with the price and the total: "Check these 6 emails for AI writing with Pangram? <creditsPerCheck> credits each, <total> in total, and one more check for each email flagged as AI." With no `creditsPerCheck` in the availability result, offer it with no price: "Check these 6 emails for AI writing with Pangram?" Run it only on a yes, and do not offer it again in this conversation. When the person already asked for it, run it without offering.
 
 ## What to send
 
