@@ -62,7 +62,7 @@ Two or three emails over three to five days. After that the news is old.
 | 2 | 2 | The same change from another side (a question they now have to answer, a task it adds), one proof point, the ask again |
 | 3 (optional) | 4 | A short close: one line on the change, one on the offer, an easy way to say no |
 
-Keep step 1 under 90 words. Steps 2 and 3 do not retell the story; they point back to it ("since the report last week").
+Step 1 stays in the Email 1 band, 50-80 static words, and steps 2 and 3 in the follow-up band, 30-60. Steps 2 and 3 do not retell the story; they point back to it ("since the report last week").
 
 ## Worked examples
 
@@ -75,7 +75,7 @@ Workspace: sells log archiving to fintech companies.
 
 > Subject: the five-year fraud log rule
 >
-> Hi Dana, The Payments Desk reported on 10 November that EU card processors must keep fraud logs for five years from March. For most teams that means moving years of logs out of expensive storage before the deadline. We archive them at a fraction of the cost and keep them searchable. [One proof point.] Worth a look before March?
+> Hi Dana, The Payments Desk reported on 10 November that EU card processors must keep fraud logs for five years from March. For most teams that means moving years of logs out of expensive storage before the deadline. We archive them at a fraction of the cost and keep them searchable. [One proof point.] Want me to show you how the archive works before March?
 
 ### A vendor story that names a company (`vendor`)
 
@@ -96,4 +96,4 @@ Workspace: sells patient reminder sequences.
 
 > Subject: self-service booking
 >
-> Hi Priya, Clinic Ops Weekly and two other outlets covered clinics moving appointment booking to self-service in the week of 9 November. The usual snag is the first month, when no-shows rise while patients learn the new flow. Our reminder sequences are built for that switch. [One proof point.] Would a short look help your rollout?
+> Hi Priya, Clinic Ops Weekly and two other outlets covered clinics moving appointment booking to self-service in the week of 9 November. The usual snag is the first month, when no-shows rise while patients learn the new flow. Our reminder sequences are built for that switch. [One proof point.] Want me to send the reminder sequence we use for that first month?

@@ -31,7 +31,7 @@ These fill reliably at send time. Stick to them:
 
 - A safe lead variable may carry a short plain fallback after `|`: `{firstName|there}`, `{company|your team}`. The fallback renders when the contact has no value. Write the exact name with no spaces inside the braces (`{ firstName | there }` renders as literal text), one fallback, never empty, and no `|`, `{` or `}` inside it.
 - Sender variables take no fallback: the save rejects `{sender_first_name|...}`.
-- A fallback is not spintax. The save reads `{a|b}` as a lead variable `a` with fallback `b`, so any `{option a|option b}` fails.
+- A fallback is not spintax. The save reads `{a|b}` as a lead variable `a` with fallback `b`, so any `{option a|option b}` fails. Spintax is written `{spin:a|b}` (the email-copywriting stage's lint contract has the rule).
 
 ## Accepted by the lint, but never use
 

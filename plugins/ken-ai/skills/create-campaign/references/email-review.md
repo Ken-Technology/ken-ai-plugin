@@ -29,7 +29,7 @@ Live bodies are HTML. Convert them to plain text before scoring and counting ([`
 
 Code runs this lint on every email before saving; any failure is a REJECT. Check each email:
 - [ ] **Variables:** every single-brace `{name}` is one of the 38 allowed lead variables listed in the copy stage's lead variables reference (`load_skill(name="create-campaign", reference="references/lead-variables.md")` if you do not have it: `firstName`, `company`, `title`, ... `sender_first_name`, `sender_last_name`). `{first_name}`, `{company_name}`, `{job_title}` fail. Then REJECT names that pass the lint but fail the platform save (`{companyName}`, `{role}`, `{name}`, `{website}`, `{city}`, `{state}`, `{lastJobTitle}`, `{skills}`, `{education}`, ...) and FLAG names that render blank at send (`{fullName}`, `{industry}`, `{location}`, `{headline}`, ...); the full split is in that reference. Safe in copy: `{firstName}`, `{lastName}`, `{company}`, `{companyDomain}`, `{title}`.
-- [ ] **Spintax balanced:** `{option a|option b}` - every brace closes, two or more non-empty options. Also REJECT any spintax that passes: the sequence save reads `{a|b}` as a lead variable with a fallback and rejects it. Only a listed lead variable with a plain fallback (`{firstName|there}`) may use `|`.
+- [ ] **Spintax:** only `{spin:a|b}` blocks: 2 to 20 options, every brace closed, no nesting (the lint's `merge_fields` rule rejects a malformed one). REJECT a bare `{a|b}`: the sequence save reads it as a lead variable with a fallback and rejects it. Outside a spin block, only a listed lead variable with a plain fallback (`{firstName|there}`) may use `|`. A spin block sends only where the workspace's `spintax_send` is on (the default); where it is off, launch refuses on `spintax_send_disabled`.
 - [ ] **No em-dashes** in subject or body (simple `-` only).
 - [ ] **Subject 1-60 characters** on every step, follow-ups included (`{{Subject Line}}` is fine).
 - [ ] **Body length:** the lint's `body_words` rule passes (`email_copy(operation="lint", ...)`, run on every email before this checklist; see Checklist 3).
@@ -96,10 +96,12 @@ A static opener that fails (a)-(d) is a REJECT. A failing sample is fixed in its
 - [ ] Default layout respected: openers and PS lines not on every email.
 - [ ] **Signature:** every email ends with a signoff, then `{sender_first_name} {sender_last_name} - <title> at <Client Company>`. REJECT `{sender_signature}` (deprecated), a hard-coded sender name, or a missing block. The company name is a link to the client site, except in an email whose one link is the CTA link, where it stays plain.
 - [ ] A PS variable sits on its own line after the signature.
+- [ ] **Follow-up references:** REJECT a follow-up that refers to "the campaign" or to any earlier email the prospect cannot place; it names the thing that was sent.
 
 #### Formatting
 - [ ] Paragraphs of 1-3 sentences with spacing; no ALL CAPS; no bold or other styling; no calendar link in Email 1.
-- [ ] **Email 1 to Google recipients (deliverability rule 4, in the `deliverability-guard` skill's `rules.md` reference):** the one link alone on its own line, short, on the sender's own domain; the proof in the text, not only behind the link; no bold, HTML signature, logo, image, video, handwritten letter or Studio email. FLAG each miss, unless the user said every lead is on Microsoft.
+- [ ] **Email 1 to Google recipients (deliverability rule 4, in the `deliverability-guard` skill's `rules.md` reference):** the one link alone on its own line, short, on the sender's own domain; the proof in the text, not only behind the link; no bold, HTML signature, logo, image, video, handwritten letter or Studio email. REJECT each miss (rule 4 is HARD), unless the user said every lead is on Microsoft.
+- [ ] **Email 1 LinkedIn line (amendment A6), every provider:** a LinkedIn line in the sign-off counts as a link, so REJECT an Email 1 that carries another link and a LinkedIn line. Follow-ups keep theirs.
 
 #### Brevity and punch (HARD - the #1 operator complaint)
 - [ ] **Word bands:** the lint's `static_words` rule checks each email's band and gives its count; report each count. Its over-band REJECT stands except on one value-stack email per sequence (~100 words, numbered lines with real numbers), which you judge. A static PS is outside the count: cap it at ~35 words in at most 1-2 emails.
