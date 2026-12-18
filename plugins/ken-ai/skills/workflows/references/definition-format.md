@@ -148,7 +148,7 @@ A reference is `{{root.path}}` inside a string in `with` or in a formula.
 | `trigger` | the trigger's output, e.g. `{{trigger.signal}}`, `{{trigger.payload.round}}` |
 | `account`, `person`, `lead` | the run's record. An account run sees `account`; a person run sees `person` and its `account`; a lead run sees `lead`. |
 | `record` | the run's record, whatever its type |
-| `run` | `{{run.id}}`, `{{run.createdAt}}`, `{{run.workflowId}}`, `{{run.isTest}}`, `{{run.workspaceId}}` (the workspace id, for links into the app) |
+| `run` | `{{run.id}}`, `{{run.createdAt}}`, `{{run.workflowId}}`, `{{run.isTest}}`, `{{run.workspaceId}}` (the workspace id, for links into the app), `{{run.appBaseUrl}}` (the workspace's own app address, without a trailing slash; absent when it cannot be read, so a link takes `coalesce({{run.appBaseUrl}}, 'https://app.ken.so')` in a formula) |
 | `item` | the current item, only inside a `logic.for_each@1` body (`item_outside_for_each` elsewhere) |
 | a step id | that step's output, e.g. `{{qualify.score}}`, `{{research.summary}}`. The step must run before this one (`reference_not_upstream`). |
 | `secrets` | `{{secrets.CRM_TOKEN}}`, only in the `headers` of `http.request@1`, the `secret` of `webhook.send@1` and the `webhookUrl` and `authToken` of `clay.enrich@1`, never in a formula (`secrets_not_allowed`). `code.run@1` gets secrets through its `secrets` list instead: names only (`["CRM_TOKEN"]`), given to the code as environment variables. The secret must exist in the workspace to publish (`missing_secret`). |
