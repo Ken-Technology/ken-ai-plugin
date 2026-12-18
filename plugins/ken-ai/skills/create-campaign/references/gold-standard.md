@@ -4,7 +4,7 @@ Two operator-written campaigns (campaigns 431 and 2157) are the quality bar for 
 
 The copy is reproduced as sent, with four updates so it matches today's rules: signatures use the sender variables (the originals hard-coded the sender name), the sender's company is the placeholder Northwind (never copy a company name from an exemplar: sign with the sender's own company), the final PS variable uses the standard name `{{Final PS Line}}`, and Exemplar 2's sign-up link sits on plain words instead of a bare URL (its company name is plain because that CTA link is the email's one link).
 
-**Learn the habits, not the letter.** These emails predate the spam-word budget, the PS rules and the link rules. Do not copy their "free trials" or "guarantee included" wording (spam tiers), the PS on every email (the default is Email 1 and the last email, formatted `PS: `), or the shortest close without a PS (about 33 static words: count the whole body, greeting through signature, against the lint's 40-word floor). The word bands today: Email 1 50-80 static words, follow-ups 30-60, one value-stack email up to ~100.
+**Learn the habits, not the letter.** These emails predate the spam-word budget, the PS rules and the link rules. Do not copy their "free trials" or "guarantee included" wording (spam tiers), the PS on every email (the default is Email 1 and the last email, formatted `PS: `), or the shortest close, which has no PS and about 33 static words (count the whole body, greeting through signature, against the lint's 40-word floor) and asks only for a reply to stop: every email asks for the offer. The word bands today: Email 1 50-80 static words, follow-ups 30-60, one value-stack email up to ~100.
 
 ## Exemplar 1: "Free Trial" offer sequence (campaign 431)
 

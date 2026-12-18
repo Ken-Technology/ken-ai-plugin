@@ -320,7 +320,7 @@ email_sequences(operation="save-version", segment_id=<segment_id>, name="<short 
 ```
 Once per segment, after the replace lands (live has resolved tracking-link ids). Omit `steps` so it snapshots the live sequence. It saves the email sequence only: AI variables and segment fields are not in it. There is no campaign-level version save. A failed checkpoint is not a failed edit: note it, continue, and retry it for that segment later.
 
-The dashboard's version history lists segment versions, which this checkpoint does not write. When the user wants the round to show there, also call `segments(operation="save-version", segment_id=<segment_id>)` once for that segment. It queues a sequencer refresh, which is not free on a live campaign.
+The dashboard's version history lists segment versions, which this checkpoint does not write. When the user wants the round to show there, call `email_sequences(operation="save-bundle-version", campaign_id=<campaign_id>, campaign_segment_id=<segment_id>, name="<short label>")` instead, once for that segment: it saves the sequence, the AI prompts and the segment as one checkpoint, which a segment restore (8d) brings back together. Its segment save queues a sequencer refresh, which is not free on a live campaign.
 
 ### 8b. Find versions
 ```python
@@ -342,7 +342,7 @@ segments(operation="restore-version", segment_id=<sid>, version_id=<vid>, dry_ru
 segments(operation="restore-version", segment_id=<sid>, version_id=<vid>, confirm=False)  # 409 shows the impact; confirm true only after the user agrees
 prompts(operation="restore", segment_id=<sid>, version_id=<vid>, dry_run=True)            # then confirm=False, as above
 ```
-A segment restore cascades to the sequence and prompt versions at or before that segment version. Segment versions come from `segments` `save-version` (8a), activating or deactivating the segment, and earlier restores, not from `email_sequences` `save-version`.
+A segment restore cascades to the sequence and prompt versions at or before that segment version. Segment versions come from `email_sequences` `save-bundle-version` or `segments` `save-version` (8a), activating or deactivating the segment, and earlier restores, not from `email_sequences` `save-version`. Read each part in the answer's `children`: only `status` `reverted` was rolled back. Any other status (`no_baseline_yet`, `evicted_by_retention`, `child_newer_than_target`, a `skipped_...` one) left that part as it is: tell the user, and roll the email sequence back on its own with 8c when they still want it.
 
 ### Post-verify (8a-8d)
 List versions again: a new highest version exists, and after a restore the live resource matches the chosen snapshot.
