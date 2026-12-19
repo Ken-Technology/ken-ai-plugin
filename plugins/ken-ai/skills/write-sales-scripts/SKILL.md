@@ -21,6 +21,8 @@ You write the script yourself, on the model you run on: Kenso supplies the metho
 
 The per-person cold call (an opener, voicemails and gatekeeper lines for one contact, or a campaign call step) is a different job: use `load_skill("write-call-scripts")` for it.
 
+**A script write already waiting for your agent.** Kenso can also write a script itself and hand each of its model calls to the workspace's own agent. Before you start, `jobs(operation="list", job_type="call_script_write", status="running")`: a job that carries `waitingForAgent` is such a write, and only the agent of the member it names (`userId`) is handed its calls; when that is someone else, tell the person. Do not write a second script: answer that write through the queue with `agent_work(operation="create-claim", kinds=["background_ai"])`, each item exactly as its prompt and `answer.instruction` say (with the CLI, `kenso work run --agent claude` does it), and the write saves its own draft once its last call is answered. No such job, or an error: go on with step 0.
+
 **With the Kenso CLI instead of the MCP.** Run each call in this skill from the shell: a call such as `knowledge(operation="search", q="pricing")` is `kenso mcp call <tool> --operation search --args '{"q":"pricing"}'`, where `<tool>` is the name before the bracket. A reference is `kenso skill show write-sales-scripts --reference references/standard.md`. The `call_scripts` operations are also `kenso call-scripts <operation>` commands: `kenso describe call-scripts create` prints the body, which they take from a file with `--data @body.json`, the script document under `document`.
 
 ## Nothing invented
