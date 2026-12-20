@@ -77,7 +77,7 @@ Read the build every 5 to 10 seconds while it runs:
   `onboarding_builds(operation="inputs-create", build_id="<obd_id>", kind="answer", question_id="<questionId>", choice_ids=["<choice id>"], text="<only for Something else>")`
 
   A `202` means it was taken. Read the build again for the next question. references/questions.md lists the fixed questions and their choice ids.
-- After the person answers `read` with only `looks_right` and no text, save that they confirmed who they are: read their onboarding again with `onboarding(operation="get")` and send `onboarding(operation="update", answers={...the answers you just read, "persona": "<the build's read.persona>", "personaConfirmed": true})`. Skip this on a hiring build: the build or `answers` has `mode: "recruiting"`, `answers.entry.mode` is `recruiting`, or the build's `read.source` is `role`. Their experience, goal and deal size answers are saved for you: do not write those.
+- After the person answers `read` with only `looks_right` and no text, save that they confirmed who they are: read their onboarding again with `onboarding(operation="get")` and send `onboarding(operation="update", answers={...the answers you just read, "persona": "<the build's read.persona>", "personaConfirmed": true})`. Skip this on a hiring build: the build's `mode` is `recruiting`. Their experience, goal and deal size answers are saved for you: do not write those.
 - `409 build_closed` on an answer: the build moved past that question. Read the build again.
 - `status` is `succeeded`: go to step 4.
 - `status` is `failed`: tell the person what `error.message` says. When `error.retryable` is true, read again in a minute; otherwise send them to https://app.ken.so/start.
