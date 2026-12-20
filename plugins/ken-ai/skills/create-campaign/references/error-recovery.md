@@ -61,4 +61,4 @@ Never re-create a campaign that already exists for this work. A percentage-mode 
 - Check job status and campaign contact counts before re-running.
 - Duplicates are skipped, but a retry still adds **new** matches.
 - Default import limit: `5 * contact_limit`. Use filters from `saved_searches(operation="get")`, never invented JSON.
-- Technology filters are retired. An import error naming technology criteria (400 `technology_filters_retired`) means the saved search still carries them: surface the message and ask before rebuilding it without them. Never strip them and retry silently.
+- An import 400 `unknown_filter_fields` means the saved search holds a filter key Search does not take; the message names it. Surface the message and ask before rebuilding the search without it. Never strip it and retry silently.
