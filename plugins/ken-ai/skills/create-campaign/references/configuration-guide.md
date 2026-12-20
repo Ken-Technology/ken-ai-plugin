@@ -73,7 +73,7 @@ Read through `campaign_ops(operation="status")` and set in the campaign settings
 | `sending_days` | Mon-Fri | Weekday ints, 0 = Sunday |
 | `sending_start_time` / `sending_end_time` | `"09:00"` / `"17:00"` | Without any schedule, create stamps Mon-Fri 10:00-18:00 ET |
 | `sending_timezone` | `"America/New_York"` | Or `"prospect"` for a window local to each lead |
-| `duplication_scope` | 1 (CampaignSegment) | Operator convention; the system default for a new campaign is 0 (Campaign). Writable as above |
+| `duplication_scope` | 1 (ThisCampaign) | Operator convention; the system default for a new campaign is 0 (Workspace). Writable as above |
 | `campaign_data_sources` | `[17]` | App setting |
 | AI workflows | `[1, 4]` | Plus 2 and 8 (AI Line Check) once AI variables exist, plus 3 when rewriting is used; written with `replace-ai-workflows` |
 | `campaign_data_enrichments` | `[3, 4]` | Not defaulted on at create; Home page selection when on. App setting |

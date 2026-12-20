@@ -288,7 +288,7 @@ Name sources, enrichments and verifications by number and role ("email finder 8"
 
 - Data source **17** (built-in people search); data enrichments **[3, 4]** (website content + website metadata); website page **1=Home**
 - Email enrichments default **[3, 8]** (check 5 requires at least 8 and 3); email verifications default **[1, 5, 7]** (check 6 requires 1)
-- Segment types 1=Manual, **2=AI** (default), 3=AbTest; duplication scope 0=Campaign (dedup against other campaigns; the system default), **1=CampaignSegment** (this campaign only; the operator convention)
+- Segment types 1=Manual, **2=AI** (default), 3=AbTest; duplication scope 0=Workspace (dedup against other campaigns; the system default), **1=ThisCampaign** (this campaign only; the operator convention)
 - Prompt type **system** (qualification, rewriting, AI variables)
 
 Every other value (all data sources, enrichments, verifications, page types, list types): `references/enums.md`.
