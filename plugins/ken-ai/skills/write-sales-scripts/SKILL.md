@@ -27,7 +27,7 @@ The per-person cold call (an opener, voicemails and gatekeeper lines for one con
 
 ## Nothing invented
 
-Every claim about the company (a price, number, customer, result, feature, integration, plan contents, term, guarantee, deadline, process step, ranking or comparison) comes from the workspace's Knowledge, said the way Knowledge says it, and carries a source. What a rep said on a recorded call is never a source for a fact about the company: calls show only how buyers word things. When Knowledge does not answer something a buyer will ask, the script says so honestly and books the answer. Slots in `{curly braces}` are for what the rep knows about the buyer or the account, never for a company fact Knowledge lacks. A script that invents one fact is worse than no script.
+Every claim about the company (a price, number, customer, result, feature, integration, plan contents, term, guarantee, deadline, process step, ranking or comparison) comes from the workspace's Knowledge, said the way Knowledge says it, and carries a source. What a rep said on a recorded call is never a source for a fact about the company: calls show only how buyers word things. When Knowledge does not answer something a buyer will ask, the script says so honestly and books the answer. Slots in `{curly braces}` are for what the rep knows about the buyer or the account, never for a company fact. A script that invents one fact is worse than no script.
 
 ## 0. Check whether you can save
 
@@ -39,8 +39,8 @@ Every claim about the company (a price, number, customer, result, feature, integ
 ## 1. Gather the company's facts
 
 1. `knowledge(operation="context", purpose="write a sales call script: products and offers, prices and terms, who buys and who does not, proof, competitors, limits")`. Note each item's `citationId`.
-2. Fill the gaps with `knowledge(operation="search", q="...")`, one subject at a time: pricing and plans, contract terms and cancellation, onboarding steps, integrations, regions served, what the company does not do, competitors and how it differs, customer stories and results. Open a file with `knowledge(operation="get", file_id=...)` when you need its exact words for a quote.
-3. Write down the **product lines**: each product, plan or offer the script may pitch, named exactly as Knowledge names it, with who it fits, who it does not, its one-line pitch, its proof and what Knowledge says about price. When it is not clear which lines this script covers, ask.
+2. Fill the gaps with `knowledge(operation="search", q="...")`, one subject at a time: pricing and plans, contract terms and cancellation, onboarding steps, integrations, regions served, what the company does not do, competitors and how it differs, customer stories and results, and how the company runs this kind of call. Open a file with `knowledge(operation="get", file_id=...)` when you need its exact words for a quote.
+3. Write down the **product lines**, each with who it fits, who it does not, its one-line pitch, its proof and what Knowledge says about price. When the user names the lines, the list is exactly those names, one line each, spelled as Knowledge spells them, even where Knowledge calls them plans; anything else the script pitches (another plan, tier, add-on, role or segment) goes inside one of them (`fitsWhen`, a branch, an objection reply). When the user names none, list what this company itself sells, each under the name Knowledge uses for it in the company's own files (the pack's `org_file` items, such as Company overview and Pricing) and in facts about the company itself: a plan, tier, add-on, role, package or segment version inside a line is not a line of its own, so a company with one product and several plans has one line. `knowledge(operation="search", q="...", kinds=["product"])` can help find them, but Knowledge also holds product facts about other companies (accounts, prospects, competitors), and those are never this workspace's lines. When Knowledge names none, use one line named as Knowledge names what the company sells (or the user's name for it), and say so in step 7.
 
 With Knowledge off or empty there is nothing to write from: say so, and offer `load_skill("knowledge-setup")` to fill it in first.
 
@@ -73,7 +73,7 @@ Confirm with the user, in one question if anything is unclear: the call type, wh
 Write the script as one script document in the stored shape (`references/format.md`), following the standard and this call type's template:
 
 - the call type's required stages, in call order, each with a goal, minutes, lines, at most 4 questions, branches and what must be true to move on;
-- every product line it covers, each with who it fits and who it does not, and a question in the script that finds out each of those signals;
+- every product line it covers, under the names from step 1, each with who it fits and who it does not, and a question in the script that asks for each of those signals;
 - answers to every question from step 2 that this call can raise, from Knowledge, as an objection, a branch or an `answers` entry;
 - the template's objections, the buyer moves that can happen on this call, qualification and 4 to 6 endings;
 - a source for every company fact.
@@ -84,14 +84,16 @@ The first draft is not finished. Run the three passes in `references/check.md`, 
 
 ## 6. Save it as a draft, or hand it over
 
-Save it where step 0 showed you can; otherwise hand it over as a file.
+Save it where step 0 showed you can; otherwise hand it over as a file. First count each source quote's words: a quote under 10 words, or one you cannot find word for word in its item, is a fault to repair as `references/check.md` says, never a source to save.
 
 - **A new script:** `call_scripts(operation="create", name="Discovery call", call_type="discovery", language="en", document={...})`. Add `icp` and `offer` (`{key, label}`) when the script is for one audience or one offer.
 - **A script that exists:** `call_scripts(operation="get", script_id=412)`, then `call_scripts(operation="update", script_id=412, document={...}, base_version_id=9001, base_updated_at="...")` with the draft's `versionId` and `updatedAt` from that get. On 409 `script_changed` someone saved since your get: get it again and redo your change on what it returns.
+- **Save where you read.** Save through the connection you read Knowledge with. A CLI profile can point at another workspace than the MCP, so before a `kenso call-scripts create` or `update` after reading through the MCP, run it with `--dry-run` (it sends nothing and prints the `workspace:` line the write would use), and make sure that workspace is the one the facts came from: the `client_id` you passed, or a `kenso mcp call knowledge ...` read that returns the same citation ids you used. When it is not, or you cannot tell, do not write: hand the script over as a file and say why.
+- **Save once.** Parse a save's answer from the CLI's standard output only: the `workspace:` line and warnings go to standard error, so never merge the two (`2>&1`) before parsing. When a save's answer cannot be read, run `call_scripts(operation="list", call_type=...)` before saving again. Never archive or delete a script on your own: if a second copy was saved, tell the person.
 
 Never publish on your own. Publishing puts the script in front of every rep, so it waits for the person to say so. When they do, `call_scripts(operation="publish", script_id=412, base_version_id=9001)`; a 400 `script_document_invalid` lists each broken rule with its path: fix them with update and publish again.
 
-**Hand it over as a file** when the workspace cannot save it (the `call_scripts` tool is not there, or it answers 404, including a member who is not an Admin). Give the person two files, named for the call type:
+**Hand it over as a file** when the workspace cannot save it (the `call_scripts` tool is not there, or it answers 404, including a member who is not an Admin), or when you cannot save it to the workspace you read. Give the person two files, named for the call type:
 
 - `discovery-script.json`: the script document exactly as `references/format.md` stores it, so it can be saved as a draft later as it is.
 - `discovery-script.md`: the same script for a rep to read from. The title, audience, goal and minutes; then each stage in call order with its goal and minutes, the lines to say, each question with what to listen for and the follow-up for a thin answer, and each branch as "If they say ... say ... then go to ..." with the stage or ending named, never its id; then the objections (what the buyer says, the answer, the question after it), the answers, what to learn and when to end the call, the endings, and the sources, numbered, with each line that relies on one marking its number.
@@ -104,7 +106,7 @@ Say in a few lines:
 
 - what the script covers: call type, audience, product lines, minutes, stages;
 - the questions buyers ask that Knowledge does not answer, and the honest line the script gives for each, so someone can add the answer to Knowledge;
-- the slots the rep fills before or during the call (`{the price from the quote}`, `{their main problem}`);
+- the slots the rep fills before or during the call (`{the total from their quote}`, `{their main problem}`);
 - every price, number and customer story the script quotes, with where it came from;
 - where the script is: a draft on the Scripts page, where nothing is live until they publish it, or the two files you handed over.
 
