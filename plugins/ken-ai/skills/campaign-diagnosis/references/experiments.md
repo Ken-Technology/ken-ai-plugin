@@ -10,9 +10,9 @@ Every call takes `client_id`, the workspace id. Send it when the user can see mo
 
 - What to look at today: `analytics(operation="experiments-list")`. It returns the findings, `summary` (active findings per bucket) and `oneThing`, the one thing to do today. Lead with `oneThing` when it is there.
 - Narrow it: `analytics(operation="experiments-list", bucket="not_working")`, `analytics(operation="experiments-list", campaign_id=42)`, `analytics(operation="experiments-list", kind="version_test")`.
-- One finding: `analytics(operation="experiments-get", experiment_id=7)`. It returns the readout as text: the claim first, the proof in plain words, the counts behind any lift, what else changed in the window, and the summary, insights and recommendations. Quote it; do not rewrite its numbers into a stronger claim.
-- The arm keys, `canMakeDefault` and any open default: `analytics(operation="experiments-get", experiment_id=7, format="json")`.
-- How a finding moved over time: `analytics(operation="experiments-list-readout-history", experiment_id=7)`.
+- One finding: `analytics(operation="experiments-get", finding_id=7)`. It returns the readout as text: the claim first, the proof in plain words, the counts behind any lift, what else changed in the window, and the summary, insights and recommendations. Quote it; do not rewrite its numbers into a stronger claim.
+- The arm keys, `canMakeDefault` and any open default: `analytics(operation="experiments-get", finding_id=7, format="json")`.
+- How a finding moved over time: `analytics(operation="experiments-list-readout-history", finding_id=7)`.
 - How two campaigns compare, when the user asks about two campaigns by name: `analytics(operation="experiments-compare", campaign_ids=[12, 9])`. The platform reads them now, over the days both sent, and returns the same text as a finding's readout; nothing is saved. Their leads differ, so it is a `hunch` at most. When the platform cannot read them side by side (they never sent on the same days, or it has nothing to read for one of them) it is `cant_tell` and the text names the reason and the campaign; repeat that reason, and do not compare their totals yourself instead.
 
 ## Say it in its proof words
@@ -35,10 +35,10 @@ Always put the counts next to a lift: "+61% interested replies (14 of 1,198 send
 
 Do these only when the user asks.
 
-- Rename: `analytics(operation="experiments-update", experiment_id=7, custom_name="Short subject test")`. `clear_custom_name=True` brings the platform's name back.
-- Dismiss: `analytics(operation="experiments-update", experiment_id=7, dismissed=True)`. A dismissed finding comes back on its own when its proof level changes. `dismissed=False` restores it.
-- Move to another bucket: `analytics(operation="experiments-update", experiment_id=7, bucket="not_working")`. The move sticks until reset, even when the platform's read changes; `bucket` then shows the move and `detectedBucket` the platform's own read. `reset_bucket=True` goes back to the platform's read. A move changes nothing in the campaigns, and it does not change the proof: keep saying the finding in its proof words.
-- Watch for the user: `analytics(operation="experiments-watch", experiment_id=7)`; stop with `analytics(operation="experiments-unwatch", experiment_id=7)`.
+- Rename: `analytics(operation="experiments-update", finding_id=7, custom_name="Short subject test")`. `clear_custom_name=True` brings the platform's name back.
+- Dismiss: `analytics(operation="experiments-update", finding_id=7, dismissed=True)`. A dismissed finding comes back on its own when its proof level changes. `dismissed=False` restores it.
+- Move to another bucket: `analytics(operation="experiments-update", finding_id=7, bucket="not_working")`. The move sticks until reset, even when the platform's read changes; `bucket` then shows the move and `detectedBucket` the platform's own read. `reset_bucket=True` goes back to the platform's read. A move changes nothing in the campaigns, and it does not change the proof: keep saying the finding in its proof words.
+- Watch for the user: `analytics(operation="experiments-watch", finding_id=7)`; stop with `analytics(operation="experiments-unwatch", finding_id=7)`.
 
 ### Make a version the default
 
@@ -46,10 +46,10 @@ Make default keeps one version of a tested email and turns that email's other ac
 
 1. Read the finding with `format="json"`. Go on only when `canMakeDefault` is true.
 2. Tell the user which version stays on and which turn off, with the readout's counts and proof. Ask for a clear yes.
-3. Call `analytics(operation="experiments-make-default", experiment_id=7, arm_key="b")` with `confirm` set to true, and only after that yes. Never keep a version a guardrail fired on.
+3. Call `analytics(operation="experiments-make-default", finding_id=7, arm_key="b")` with `confirm` set to true, and only after that yes. Never keep a version a guardrail fired on.
 4. Report what changed: the kept version and `deactivatedStepIds`.
 
-Undo turns back on exactly the versions make default turned off, after the same clear yes: `analytics(operation="experiments-undo-default", experiment_id=7)` with `confirm` set to true. A version that was already paused before stays paused.
+Undo turns back on exactly the versions make default turned off, after the same clear yes: `analytics(operation="experiments-undo-default", finding_id=7)` with `confirm` set to true. A version that was already paused before stays paused.
 
 Both change a live sequence, so they refuse until `confirm` is true. A conflict means the sequence was saved meanwhile: read the finding again and ask again.
 
