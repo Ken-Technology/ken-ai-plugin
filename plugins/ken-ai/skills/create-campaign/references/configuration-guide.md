@@ -234,7 +234,7 @@ The model catalog is dynamic. Read `models(operation="ai-supported-models", flow
 2. Check connectivity with `health_check`
 3. Verify the campaign id exists
 4. Poll `saved_searches(operation="export-status")`; a 202 is not success
-5. Technology-filter error (400 `technology_filters_retired`): the filters still carry retired technology criteria. Surface it and ask before rebuilding without them; never strip and retry silently.
+5. Filter error (400 `unknown_filter_fields`): the saved search holds a key Search does not take, and the message names it. Surface it and ask before rebuilding without it; never strip and retry silently.
 
 ### Low qualification rate (under 25%)
 
