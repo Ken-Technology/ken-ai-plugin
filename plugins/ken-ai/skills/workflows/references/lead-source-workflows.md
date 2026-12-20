@@ -13,7 +13,7 @@ Every call takes `client_id`, the workspace id, as in `SKILL.md`.
 
 ## Pick a template
 
-`workflows(operation="templates-list", client_id=...)` is the live list, and the only one to trust: it can hold templates this page does not name yet. Each entry's `requires` lists what the workspace needs before publishing (`app:slack`, `secret:NAME`, `flag:x`). Read the template with `workflows(operation="templates-get", client_id=..., template_key="hot-website-visitor")` before you suggest it, and tell the user what it needs that the workspace does not have.
+`workflows(operation="templates-list", client_id=...)` is the live list, and the only one to trust: it can hold templates this page does not name yet. Each entry's `requires` lists what the workspace needs before publishing, in the step-type form (`{"kind": "app", "key": "slack"}`, `{"kind": "secret", "key": "NAME"}`, `{"kind": "flag", "key": "x"}`, or `{"kind": "any_flag", "key": ..., "anyOf": [...]}`). Read the template with `workflows(operation="templates-get", client_id=..., template_key="hot-website-visitor")` before you suggest it, and tell the user what it needs that the workspace does not have.
 
 | The user wants | Start from |
 |---|---|
