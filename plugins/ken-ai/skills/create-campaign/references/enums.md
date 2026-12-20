@@ -89,8 +89,8 @@ The Default segment (`isDefault=true`) is stored with no type in AI mode. In per
 - 3 = assistant - `"assistant"`
 
 ## DuplicationScope
-- **0 = Campaign** (the app's "other campaigns" box checked; `workspace` on `campaigns(operation="get")`): a contact already in another campaign of this workspace is a duplicate too. Never across workspaces. The system default for a new campaign
-- 1 = CampaignSegment (the box unchecked; `campaign` on get): dedup only inside this campaign, across all its segments. The operator convention (`configuration-guide.md`)
+- **0 = Workspace** (`workspace` on `campaigns(operation="get")`; the app's "other campaigns" box checked): a contact already in another campaign of this workspace is a duplicate too. Never across workspaces. The system default for a new campaign
+- 1 = ThisCampaign (`campaign` on get; the box unchecked): dedup only inside this campaign, across all its segments. The operator convention (`configuration-guide.md`)
 - Dedup inside the same campaign is on either way. A workspace-level duplicate setting, when someone set one, overrides both values: `effectiveDuplicationScope` on `campaigns(operation="get")` says what dedup actually does (`workspace`, `campaign`, `segment` or `off`).
 
 ## Wait days (confirmed)
