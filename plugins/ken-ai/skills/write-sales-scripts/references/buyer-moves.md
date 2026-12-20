@@ -16,7 +16,7 @@ Buyers make these moves on every call type. Give each one that can happen on thi
 
 3. **A cheaper alternative or quote** ("{competitor} is half the price", "a freelancer quoted less").
    - Acknowledge, ask what the other option includes before defending the price, name one difference Knowledge states, then ask a question. No discount, no running the other option down.
-   - `"say": "That's worth comparing properly.", "thenAsk": "What does their quote include, so we compare like for like?"`
+   - `"say": "That's worth comparing properly. Ours includes {what Knowledge says the price covers}.", "thenAsk": "What does their quote include, so we compare like for like?"`
 
 4. **"Send me something", "Let me sleep on it", "I need to think about it".**
    - Agree, ask what the one open question is, and trade the email for a dated time to go through it together.
@@ -26,7 +26,7 @@ Buyers make these moves on every call type. Give each one that can happen on thi
    - Thank them, cut to the two or three questions that decide fit, and book the rest. Stay on the call; do not jump to an ending.
 
 6. **A price question before the script reaches price.**
-   - When Knowledge states the price, give it plainly. When it gives none, say so, say what it depends on, and say when they will get a number.
+   - When Knowledge states the price, give it plainly. When it gives none, say so, say what it depends on, and say who sends the quote or how it is requested, as Knowledge describes it, never a time Knowledge does not give.
 
 7. **The buyer already bought from a competitor, is locked in a contract, or has no budget until a date.**
    - Accept it, learn the date, and end on a dated reason to talk again (a `not_now` ending), with no more selling.
@@ -60,7 +60,7 @@ Each pair shows a bad line and a better one. The products in them are made up; o
 5. **A source quote that is not copied exactly.**
    - Bad: `"quote": "Setup is free, no contract, cancel whenever you like"` (reordered and reworded)
    - Bad: a quote of 7 words, or one that joins two sentences from different places.
-   - Good: 10 to 25 words copied from one sentence exactly as Knowledge writes it, punctuation and apostrophes included, with `ref` set to where it is. Unsure of the exact words: quote a shorter run you are sure of, or drop the source and the claim with it.
+   - Good: 10 to 25 words copied from one sentence exactly as Knowledge writes it, punctuation and apostrophes included, with `ref` set to where it is. Unsure of the exact words, or the sentence has fewer than 10: quote another sentence of 10 or more words that states the fact, or drop the source and the claim with it. Never save a shorter quote.
 
 6. **A price with no ask after it, or more selling after it.**
    - Bad: the price line, then "Any questions so far?" or two more feature lines.

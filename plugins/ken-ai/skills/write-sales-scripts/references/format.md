@@ -17,7 +17,7 @@ Every `id` (product lines, stages, lines, questions, follow-ups, branches, objec
 | `audience` | Who the rep is talking to: role, company type, situation. |
 | `goal` | What a good outcome of this call is, in one sentence. |
 | `minutes` | The planned call length, whole minutes, at least 1. |
-| `productLines` | The products, plans or offers this script may pitch (at least one). |
+| `productLines` | The lines the user named, or, when they named none, what this company itself sells, under Knowledge's names (at least one). |
 | `stages` | The call, stage by stage, in call order. The first stage is where the call starts. |
 | `objections` | Answers to pushback, usable at any stage. |
 | `answers` | Answers to factual questions a buyer may ask at any point ("Does it work with X?"), from Knowledge. |
@@ -29,11 +29,11 @@ Every `id` (product lines, stages, lines, questions, follow-ups, branches, objec
 
 `{id, name, fitsWhen, notFitWhen, pitch, proof, price, src}`
 
-- `name`: the product, plan or offer, exactly as Knowledge names it.
+- `name`: a line the user named, spelled as Knowledge spells it, even where Knowledge calls it a plan; when the user named none, one of this company's own product lines, exactly as Knowledge names it in the company's own files or facts about the company itself. A product fact about an account, prospect or competitor never names one. Any other plan, tier, add-on, role, package or segment the script pitches is not a line of its own: write it into a line's `fitsWhen`, a branch or an objection reply.
 - `fitsWhen`, `notFitWhen`: the signals that this line is or is not right for the buyer, each naming the question id that finds it out.
 - `pitch`: what the rep says to pitch it, two or three short sentences.
 - `proof`: facts or results the rep may use, only what Knowledge holds. `price`: what the rep says about price, or `""` when Knowledge gives none.
-- `src`: the id of the source that backs the line's main claim, or `null`.
+- `src`: the ids of the sources that back the line's claims.
 
 ## `stages[]`
 
@@ -41,7 +41,7 @@ Every `id` (product lines, stages, lines, questions, follow-ups, branches, objec
 
 - `kind`: `open`, `agenda`, `rapport`, `qualify`, `discover`, `quantify`, `recap`, `present`, `demo`, `price`, `ask`, `objections`, `next_step`, `wrap` or `other`.
 - `name`: a short label for the rep, never empty. `goal`: what the stage is for. `minutes`: planned minutes, 0 to 180, may be a fraction.
-- `lines[]`: what the rep says, `{id, text, src, must}`. `src` is a source id or `null`; `must` is `false` unless the user says the line may never be skipped.
+- `lines[]`: what the rep says, `{id, text, src, must}`. `src` lists the ids of the sources it relies on; `must` is `false` unless the user says the line may never be skipped.
 - `questions[]`: what the rep asks, at most 4 a stage, `{id, text, why, must, listenFor, skipIfKnown, fills, digDeeper, branches}`:
   - `why`: why it is asked. `listenFor`: the answers that matter ("Strong: ...", "Vague: ...", "Not a fit: ...").
   - `skipIfKnown`: `{"on": true, "sources": [...]}` when research, the CRM or an earlier call usually gives the answer, naming where (`research`, `crm`, `earlier_calls`); else `{"on": false, "sources": []}`.
@@ -55,10 +55,11 @@ Every `id` (product lines, stages, lines, questions, follow-ups, branches, objec
 ## The rest
 
 - `objections[]`: `{id, buyerSays, say, thenAsk, goTo}`. `buyerSays` lists two or three ways a buyer puts it; `say` is the answer; `thenAsk` the question after it; `goTo` a stage id, an ending id, or `"stay"` (back to the stage it came up in).
-- `answers[]`: `{id, buyerAsks, say, src}`. `buyerAsks` lists the ways the question comes; `say` answers it from Knowledge; `src` the source id.
+- `answers[]`: `{id, buyerAsks, say, src}`. `buyerAsks` lists the ways the question comes; `say` answers it from Knowledge; `src` the ids of its sources. A worry or pushback ("What if it doesn't work out?") is an objection, not an answer.
 - `qualification`: `{mustLearn, disqualifiers}`. A disqualifier is `{id, when, say, goTo}`, where `goTo` is a `not_fit` or `not_now` ending.
 - `endings[]`: `{id, kind, when, say, nextStep}`. `kind` is `next_step`, `closed_won`, `not_fit`, `not_now` or `handoff`; `when` is how the call went to end this way; `say` the closing words; `nextStep` what happens after the call (may be `""` for `not_fit`).
-- `sources[]`: `{id, ref, quote}`. `ref` names where the quote is in Knowledge (the item's `citationId`, or its file); `quote` is 10 to 25 words copied exactly from one sentence there. A source backs the wording; it never widens what the script may claim. A recorded call is never a source for a fact about the company.
+- `sources[]`: `{id, ref, quote}`. `ref` names where the quote is in Knowledge (the item's `citationId`, or its file); `quote` is 10 to 25 words copied exactly from one sentence there, never fewer: a price, number or term Knowledge gives only in a table, a list, a heading or a shorter sentence gets no source (`references/standard.md`, section 2). A source backs the wording; it never widens what the script may claim. A recorded call is never a source for a fact about the company.
+- `src`, on a product line, a line or an answer, is always a list of source ids, `[]` when the item relies on no company fact: `"src": ["src_price", "src_terms"]`. The API saves the document as written and no publish rule reads `src`; a list is what Ken's own script writer stores, so write a list, never a bare id or `null`.
 
 ## How the call flows
 
@@ -102,9 +103,12 @@ An invented company. Rotaly's Knowledge holds four sentences, in four files: "Ro
     "One clinic only (q_sites)"
    ],
    "pitch": "We put every clinic on one rota. Staff swap shifts from their phones, without calling the office.",
-   "proof": [],
+   "proof": [
+    "It connects with Dentrix and Open Dental to keep staff lists in sync.",
+    "It's built for dental and medical practices with two to forty sites that share staff."
+   ],
    "price": "It's 4 dollars per staff member a month. There's no annual contract.",
-   "src": "src_core"
+   "src": ["src_core", "src_price", "src_pms", "src_sites"]
   }
  ],
  "stages": [
@@ -118,13 +122,13 @@ An invented company. Rotaly's Knowledge holds four sentences, in four files: "Ro
     {
      "id": "ln_hello",
      "text": "Hi {first name}, it's {rep name} at Rotaly.",
-     "src": null,
+     "src": [],
      "must": false
     },
     {
      "id": "ln_why",
      "text": "I'm calling because {practice} runs {number of clinics} clinics, and rotas get hard across sites.",
-     "src": null,
+     "src": [],
      "must": false
     }
    ],
@@ -182,13 +186,13 @@ An invented company. Rotaly's Knowledge holds four sentences, in four files: "Ro
     {
      "id": "ln_problem",
      "text": "When a practice opens a second site, the rota often ends up in two spreadsheets.",
-     "src": null,
+     "src": [],
      "must": false
     },
     {
      "id": "ln_pitch",
      "text": "We put every clinic on one rota, and staff swap shifts from their phones.",
-     "src": "src_core",
+     "src": ["src_core"],
      "must": false
     }
    ],
@@ -268,7 +272,7 @@ An invented company. Rotaly's Knowledge holds four sentences, in four files: "Ro
     {
      "id": "ln_ask",
      "text": "It's worth a short look at how one rota would work for your clinics.",
-     "src": null,
+     "src": [],
      "must": false
     }
    ],
@@ -318,7 +322,7 @@ An invented company. Rotaly's Knowledge holds four sentences, in four files: "Ro
     {
      "id": "ln_send",
      "text": "I'm sending it now, so you'll see it before we hang up.",
-     "src": null,
+     "src": [],
      "must": false
     }
    ],
@@ -421,7 +425,7 @@ An invented company. Rotaly's Knowledge holds four sentences, in four files: "Ro
     "Can it pull our staff list?"
    ],
    "say": "Yes. It connects with Dentrix and Open Dental to keep staff lists in sync.",
-   "src": "src_pms"
+   "src": ["src_pms"]
   }
  ],
  "qualification": {
@@ -501,4 +505,4 @@ An invented company. Rotaly's Knowledge holds four sentences, in four files: "Ro
 }
 ```
 
-Every fact about Rotaly in it is one of those four sentences. The rest is the rep's slots (`{first name}`, `{day}`), questions about the buyer, and general lines about the role ("the rota often ends up in two spreadsheets").
+Every fact about Rotaly in it comes from those four sentences, and the script uses all four. A real Knowledge base holds far more, and a finished script uses every fact a buyer on this call would ask about. The rest is the rep's slots (`{first name}`, `{day}`), questions about the buyer, and general lines about the role ("the rota often ends up in two spreadsheets").
