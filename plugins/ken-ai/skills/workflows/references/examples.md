@@ -2,7 +2,7 @@
 
 All three are complete `kenWorkflow: "1"` definitions. Copy the one closest to the goal, change the criteria and limits, and run the loop in the skill body (`SKILL.md`): validate, estimate, test, publish. The format rules are in `definition-format.md`.
 
-## 1. Email companies that are hiring or just raised (`general`)
+## 1. Email companies that just raised or show a buying sign (`general`)
 
 This is the definition of the `signals-to-pipeline` template (`workflows(operation="templates-get", client_id=..., template_key="signals-to-pipeline")` reads it). Create it from the template, not by pasting:
 
@@ -10,7 +10,7 @@ This is the definition of the `signals-to-pipeline` template (`workflows(operati
 
 Then replace the `<fill in: your ICP in two sentences>` criteria with an update before you test.
 
-- `trigger.signal@1` starts one run per lead with a hiring, funding, job change or ICP timing signal, at most once per lead every 30 days.
+- `trigger.signal@1` starts one run per lead with a funding, job change or ICP timing signal, at most once per lead every 30 days. No Kenso source produces a `hiring` or `open_roles` signal for a workflow, so to start on companies that are hiring, use `trigger.job_posts@1` (the `hiring-signal-outreach` template).
 - `qualify` scores the lead's company against the criteria on the cheap tier.
 - `fit` sends a score of 70 or more to `promote`. The else arm ends the run.
 - `promote` turns the company into an account. On a lead trigger it runs before the research and the send.
@@ -21,10 +21,10 @@ Then replace the `<fill in: your ICP in two sentences>` criteria with an update 
 ```json
 {
   "kenWorkflow": "1",
-  "name": "Email companies that are hiring or just raised",
+  "name": "Email companies that just raised or show a buying sign",
   "trigger": {
     "type": "trigger.signal@1",
-    "with": { "signals": ["hiring", "funding", "job_change", "icp_timing"], "oncePerRecordDays": 30 }
+    "with": { "signals": ["funding", "job_change", "icp_timing"], "oncePerRecordDays": 30 }
   },
   "steps": [
     {
