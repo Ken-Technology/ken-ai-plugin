@@ -115,7 +115,7 @@ Fields: campaign DTO from `campaign_ops` status unless noted.
 | 12b | Weekend sending | `sendingDays` contains neither 0 (Sunday) nor 6 (Saturday), or the campaign owner asked for weekend sending | WARN | "Campaign sends on weekends (sendingDays includes 0 and/or 6). Ask the campaign owner. Pass confirm_weekend_sending=true only after they ask for weekend days." |
 | 13 | Sending start time | `sendingStartTime` is set (HH:MM) | FAIL | "sendingStartTime not set. Default: '10:00'." |
 | 14 | Sending end time | `sendingEndTime` is set (HH:MM) | FAIL | "sendingEndTime not set. Default: '18:00'." |
-| 15 | Sending timezone | `sendingTimezone` is set (IANA name) | FAIL | "sendingTimezone not set. Default: 'America/New_York'." |
+| 15 | Sending timezone | `sendingTimezone` is set (IANA name, or `prospect` for each lead's own zone) | FAIL | "sendingTimezone not set. Default: 'America/New_York'." |
 | 16 | Max emails/day | `maxEmailsPerDay` > 0 | FAIL | "maxEmailsPerDay not set. Set it: 50 unless the user gave a number." |
 | 17 | Website page selections | If [3, 4] in data enrichments: `campaignWebsitePageSelections` has at least 1 enabled page | FAIL | "Website enrichments enabled but no campaignWebsitePageSelections. Default: Home (pageType=1)." |
 
