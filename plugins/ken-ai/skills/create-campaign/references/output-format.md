@@ -45,7 +45,7 @@ Use this layout for every verify-campaign run. One row per executed check; SKIP 
 | 64 | Prelaunch | Placement test | WARN | No placement test for this campaign yet |
 | 65 | Prelaunch | Merge fields render | PASS | 9 previews over 3 segments, no empty or literal tokens |
 | 66 | Prelaunch | Tracking HTTPS | PASS | Tracking DNS verified, certificate valid |
-| 67 | Prelaunch | Unsubscribe + replies | PASS | Unsubscribe on; replies to the sending inboxes |
+| 67 | Prelaunch | Reply routing | PASS | Replies to the sending inboxes |
 | 69 | Prelaunch | Canary plan | WARN | No canary plan agreed |
 | 70 | List audit | Duplicates | INFO | Dedup against other campaigns: off (scope 1) |
 | 71-73 | List audit | Blocklist, free mail, countries | PASS | Sample of 200: 0 blocklisted, 0 free-mail, 0 excluded countries |
