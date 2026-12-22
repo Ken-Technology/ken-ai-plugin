@@ -78,6 +78,7 @@ The server URL has not changed. Configs that already name the server `ken` keep 
 | `tam-builder` | Size a market and build the list: every company that fits, why it fits, who to write to, saved with its stats. |
 | `today-review` | See what needs you today, draft or fix the touches you flag, snooze or skip the rest. You approve what waits for you. |
 | `workflows` | Build a workflow from a goal: ask for the gaps, map each requirement to a step, fill it step by step, test, publish, recover runs. |
+| `write-prompts` | Write a shared prompt: who qualifies, how to score, what to research, how a line is written. Says where it applies, then saves. |
 | `write-sales-scripts` | Write the workspace's script for one call type from Knowledge and recorded calls, audit every fact, and save a draft or hand over a file. |
 | `write-templates` | Write a reply or WhatsApp template from what it is for, an example or a reply you wrote, and save it for the team. |
 
