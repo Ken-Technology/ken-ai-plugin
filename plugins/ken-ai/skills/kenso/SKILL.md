@@ -83,6 +83,7 @@ Load a skill with `kenso skill show <name>`, or with `load_skill` through the Ke
 | The next-steps email after a call | `next-step-email` |
 | The handoff to the AE after a call | `handoff-to-ae` |
 | A sales call script for the team (cold call, inbound qualification, discovery, demo, closing, follow-up, renewal and upsell), written from Knowledge and recorded calls | `write-sales-scripts` |
+| A reply template or a WhatsApp message template, written from what it is for or from a reply you wrote | `write-templates` |
 | Open deals by stage, and the stuck ones | `pipeline-review` |
 | The deals Ken flagged for you, and why | `deal-watch` |
 | The weekly or monthly results report | `report` |

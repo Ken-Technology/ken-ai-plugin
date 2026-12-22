@@ -130,7 +130,8 @@ The person sends from `https://app.ken.so/<workspace id>/inbox`, or approves one
 
 ## Templates and the reply agent
 
-- When the person sends the same kind of answer twice, offer to save it: `replies(operation="reply-templates-create", name="Pricing - Starter", body="Hi {firstName}, ...")`. Change or delete an existing template, above all one a person wrote, only when the user asks for it.
+- When the person sends the same kind of answer twice, offer to save it: `replies(operation="reply-templates-create", name="Pricing - Starter", body="Hi {firstName}, ...")`. Change or delete an existing template, above all one a person wrote, only when the user asks for it; a changed one then reads `agent` in `authorSource`. Each of these waits for the person's yes: to the name and the whole text before a save, to the template by name before a delete.
+- To write or change a template, load `write-templates`.
 - To change how the reply agent writes, on the user's request: `replies(operation="autonomous-reply-settings-update", changes={"extra_instructions": "Never quote prices. Offer the Thursday demo slot first."})`. Moving it to `draft` mode, setting a reply type to `draft` or `escalate`, or pausing auto-send is always safe. Moving it to `autonomous` or `approve_risky`, setting any `type_rules` entry to `auto_send`, or `auto_send_paused: false` needs the user's explicit words (see the rules).
 
 ## Report back
