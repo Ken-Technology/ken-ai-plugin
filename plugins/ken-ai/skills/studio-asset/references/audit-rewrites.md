@@ -1,15 +1,15 @@
 # Fill guide: `audit-rewrites`, Website audit with rewrites
 
-Starter `audit-rewrites` 1.0.2. Type `audit`, format `page`. Page slug `site-notes`: `https://{host}/pennant/site-notes-for-jo`. Sections: `hero`, `findings`, `rewrites`, `next_steps`. The ask is a booking button, "Book 20 minutes".
+Type `audit`, format `page`. Page slug `site-notes`. Sections: `hero`, `findings`, `rewrites`, `next_steps`. The ask is a booking button, "Book 20 minutes".
 
 Notes on the account's website, read as a buyer who has never heard of them: 4 to 6 lines that get in a buyer's way, quoted word for word, what each costs them, then three rewrites they could paste in today. It judges words only, never design, images or speed.
 
-Read the template's own `studio.json` first (`studio_templates(operation="pull", template_id=41)`): a workspace copy may differ, and its file wins. You recognize this starter by the slug `site-notes` and the steps `site`, `pricing`, `findings`, `rewrites`, `grade`.
+Read the workspace copy's own `studio.json` first: it may have changed slots or steps, and where it differs from this guide, the file wins.
 
 ## Before you run it
 
-- **A homepage the scraper can read**, at the account's primary domain. A pricing page at `/pricing` helps but is optional. When the homepage cannot be read, the prompts are told to say nothing about it: the findings get thin and the page often lands in review. Sites behind a login or a bot wall cannot be audited.
-- **Research is optional.** `findings` reads `account.dossier.summary` for context, nothing else from research.
+- **A homepage the scraper can read**, at the account's primary domain. A pricing page at `/pricing` helps but is optional. When the homepage cannot be read, the findings get thin and the page often lands in review. Sites behind a login or a bot wall cannot be audited.
+- **Research is optional**: `findings` reads only the dossier's summary, for context.
 - **The sender's booking link** for the button.
 
 ## What each field needs
@@ -32,19 +32,20 @@ Read the template's own `studio.json` first (`studio_templates(operation="pull",
 
 ## Your own model (executor `"agent"`)
 
-The first `prepare` runs both scrapes and gives you `findings`, `rewrites` and `grade` in order. Copy every `quote` and `before` exactly from the scraped markdown, write the rest, grade the rewrites in a separate call, and submit. `references/studio-fill.md` has the loop.
+The loop is `references/studio-fill.md`. The first `prepare` runs both scrapes and gives you `findings`, `rewrites` and `grade` in order. Copy every `quote` and `before` exactly from the scraped markdown, write the rest, grade the rewrites in a separate call, and submit.
 
 ## Check before the first link
 
-- `state` is `ready`; `headline`, `findings` and `rewrites` are `filled`. A `headline` on its fallback means the fill had nothing to say: do not send it.
+The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, its latest grade passed, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. A page in review never gets a link. Then:
+
+- `headline`, `findings` and `rewrites` are `filled`. A `headline` on its fallback means the fill had nothing to say: do not send it.
 - Spot-check two quotes against the live site. A misquote is the fastest way to lose the reader.
 - No hype words, no exclamation marks, no claims about design or speed.
-- The grade passed.
 
 ## When it goes wrong
 
 | You see | Why | Do |
 |---|---|---|
 | `needs_review` with thin findings | the homepage could not be read | check the domain loads without a login; audit another account |
-| Findings about the pricing page on a site without one | none should appear: the prompt forbids it | refill; if it repeats, a person edits it on Customize |
-| `rewrites` failed the grade on verbatim | `before` was paraphrased | refill; on the agent path, copy the line exactly |
+| Findings about the pricing page on a site without one | the prompt forbids it, but the model slipped | refill; if it repeats, a person edits it on Customize |
+| `rewrites` failed the grade on verbatim | `before` was paraphrased | refill; when you write it yourself, copy the line exactly |

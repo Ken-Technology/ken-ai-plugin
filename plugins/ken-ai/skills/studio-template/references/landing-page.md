@@ -1,16 +1,16 @@
 # Landing page playbook
 
-A Studio landing page is one page per account on your own link host, so it can do what a generic download page cannot: name their company, pick the proof closest to them, and say what carries over. The `case-study` starter is the worked example. `studio-template-builder.md` (in this folder) holds the bundle format, the kit and every validation rule; this file covers what to build.
+A Studio landing page is one page per account on your own link host, so it can name their company, pick the proof closest to them, and say what carries over. The `case-study` starter is the worked example. The bundle format, the kit and the validation rules are in `studio-template-builder.md` (in this folder).
 
 ## What it is for
 
-The buyer moment: the account fits, but they are cold and have no reason to trust you yet. They need to see that someone like them got a result, or get something useful before any call. The page gives them that, made for them, and asks for a short call.
+The buyer moment: the account fits, but they are cold and have no reason to trust you yet. The page shows them that someone like them got a result, or gives them something useful, and asks for a short call.
 
 Pick it when your proof is customer stories, a method or a guide, and you cannot produce a sample of the work per account (if you can, build a reverse demo). For an interactive tool, read `calculator.md`.
 
 ### Give away the secrets, sell the implementation
 
-The page should give enough that the reader would pay for it if they did not know you. On a per-account page that means showing the whole method on their situation: what the customer changed, step by step, and what happened. Sell doing it for them. A page that hides the useful part reads as a brochure, and brochures do not get booked.
+Show the whole method on their situation: what the customer changed, step by step, and what happened. Sell doing it for them.
 
 ### Score the idea before you build it
 
@@ -24,7 +24,7 @@ Score every concept 1 to 5 on each quality and build only at an average of 3 or 
 | Reveals a bigger problem | The fix points at your core offer | The "why it applies" section and the CTA name the next step |
 | Data-driven | Their own facts and your real numbers | `dataset` rows and `account.dossier`, never invented numbers |
 
-Studio gives you "scalable" and much of "data-driven" for free, because each page is filled from your data and the account's. The other three depend on the idea. Case studies rate 3 stars of 5 in the rankings of create-campaign's `lead-magnet` stage; matching one to the account's industry and size and saying what is different for them is what lifts it.
+Case studies rate 3 stars of 5 in the rankings of create-campaign's `lead-magnet` stage; matching one to the account's industry and size and saying what is different for them is what lifts it.
 
 ### Pick the tier
 
@@ -38,7 +38,7 @@ Proof pages like `case-study` sit beside these: they borrow trust from a custome
 
 ### The hook
 
-The hook sits in the email that carries the link and in the page headline. Five formulas work: the shocking stat, the comparison, the hidden cost, the competitive intelligence, the compliance urgency. On a per-account page, fill the brackets from the account and your dataset row, never from invention: "How a builder your size cut invoice approvals from 19 days to 4" copies `19 to 4` from the row's `result_value`. A stat you cannot point to in your data does not go on the page.
+The hook sits in the email that carries the link and in the page headline. Five formulas work: the shocking stat, the comparison, the hidden cost, the competitive intelligence, the compliance urgency. Fill the brackets from the account and your dataset row, never from invention: "How a builder your size cut invoice approvals from 19 days to 4" copies `19 to 4` from the row's `result_value`. A stat you cannot point to in your data does not go on the page.
 
 ## Sections that work
 
@@ -62,7 +62,7 @@ The hook sits in the email that carries the link and in the page headline. Five 
 
 Optional: `customer` (max 80), `customer_about` (max 140), `parallel` (2 or 3 `{label (max 28), them (max 200), you (max 200)}`), `before` and `after` (40 to 600), `result` (`{metric, value, timeframe}`), `quote` (`{text (max 320), author_title}`). Working slots: `stories` and `size_matches`, the dataset rows.
 
-Only three slots are required and all have Liquid fallbacks, so every page renders. The story slots stay optional: a missing quote hides the quote block, and a thin dossier shrinks the "Why this story" table rather than guessing. `fallback.liquid` shows before the first fill ("still matching a story", then the booking button).
+The story slots stay optional so a missing quote hides the quote block, and a thin dossier shrinks the "Why this story" table rather than guessing. `fallback.liquid` shows before the first fill ("still matching a story", then the booking button).
 
 ## The recipe that fills them
 
@@ -84,13 +84,18 @@ The key steps from the starter, prompt shortened:
   "prompt": "... Step 1, pick one story. ... If both lists are empty, return {} and nothing else. ... result: {metric, value, timeframe}, copied exactly ... quote: copied word for word ... Leave out any line where we know nothing about {{ account.name }}; never guess. ... Never invent customers, people, names, numbers, tools or results ..." }
 ```
 
-The CSV, uploaded as the dataset `case-studies` (`create-upload-url`, PUT the bytes to `url` with exactly the returned `headers`, then `studio_templates(operation="datasets-create", template_id=41, name="case-studies", upload_id="...")`): one row per story with `customer`, `industry`, `size_band`, `problem`, `approach`, `result_metric`, `result_value`, `timeframe`, `quote`, `quote_author_title`. Only customers who agreed to be named. Quotes word for word, or empty. `result_value` under 20 characters, because it prints large. No email addresses, phone numbers, em dashes or en dashes in any cell.
+The CSV, uploaded as the dataset `case-studies` (`create-upload-url`, PUT the bytes to `url` with exactly the returned `headers`, then `studio_templates(operation="datasets-create", template_id=41, name="case-studies", upload_id="...")`): one row per story with `customer`, `industry`, `size_band`, `problem`, `approach`, `result_metric`, `result_value`, `timeframe`, `quote`, `quote_author_title`.
+
+- Only customers who agreed to be named.
+- Quotes word for word, or empty.
+- `result_value` under 20 characters, because it prints large.
+- No email addresses, phone numbers, em dashes or en dashes in any cell.
 
 Credits, in plain words: both `dataset` steps are free. The prompt costs credits for its AI work when Studio runs it (`executor="ken"`) and nothing when your agent fills the page. The page is charged at the rate card's price when its first link is published.
 
 ## The CTA
 
-`{% render 'ken/cta', label: 'Book 20 minutes', kind: 'booking' %}` after the fit section, whose fallback already sets it up: "On a short call I can tell you which parts would carry over to you, and which would not." When the sender has no booking URL the snippet renders nothing, so the sentence before it should work alone.
+`{% render 'ken/cta', label: 'Book 20 minutes', kind: 'booking' %}` after the fit section, whose fallback already sets it up: "On a short call I can tell you which parts would carry over to you, and which would not." With no booking URL the button renders nothing, so the sentence before it should work alone.
 
 If the lead magnet is a file (a guide, a checklist, a template), put it in `assets/` and give it a second button. Render args take a quoted string or a variable, not a filter, so assign the URL first:
 
@@ -103,11 +108,10 @@ If the lead magnet is a file (a guide, a checklist, a template), put it in `asse
 
 ## Common failure modes
 
-- **No story matches.** No row in the account's industry and none in its size band: both lists come back empty, the prompt returns `{}`, and the page shows the generic headline, dek and fit with the story sections hidden. Cover the industries you sell into, and check the CSV with `studio_templates(operation="datasets-list", template_id=41)`.
-- **A number the row does not hold.** The retelling rounds "19 to 4" into "about 80 percent faster". The prompt forbids new numbers; if they still appear, add a `grade` step on `data.headline` and `data.after` that fails any number not in `data.stories` or `data.size_matches` (copy the `check` step from `rd-your-product`).
-- **An invented hook stat.** "78% of companies lose $50K a year" is a formula example, not a fact. Only numbers from your dataset go on the page.
+- **No story matches.** No row in the account's industry and none in its size band: the prompt returns `{}`, and the page shows the generic headline, dek and fit with the story sections hidden. Cover the industries you sell into, and check the CSV with `studio_templates(operation="datasets-list", template_id=41)`.
+- **A number the row does not hold.** The retelling rounds "19 to 4" into "about 80 percent faster". If it happens despite the prompt, add a `grade` step on `data.headline` and `data.after` that fails any number not in `data.stories` or `data.size_matches` (copy the `check` step from `rd-your-product`).
 - **A person's name or contact in the quote.** The template shows the title and company only, and the prompt drops the speaker's name and any email address or phone number in the quote.
-- **A comparison label over 28 characters.** `data-length` fails `parallel`, which is optional, so the whole "Why this story" table disappears. Keep "label is at most 28 characters" in the prompt.
+- **A comparison label over 28 characters.** `data-length` fails `parallel`, so the whole "Why this story" table disappears. Keep "label is at most 28 characters" in the prompt.
 - **A link that hides where it goes.** A download behind bit.ly fails `link-shortener`; button text that names a domain other than the link's fails `link-text-mismatch`; a non-https link fails `link-scheme`. Host files in `assets/` or link the real https URL.
 - **A teaser instead of the method.** Nothing fails validation, but the page reads like marketing. Check the "before" and "after" text: a reader should be able to copy what the customer did.
 

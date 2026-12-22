@@ -1,16 +1,16 @@
 # Recruiting page playbook
 
-A recruiting page talks to one candidate about a role, or about the open roles that fit them. `studio-template-builder.md` (in this folder) holds the bundle format, the kit and every validation rule; this file covers what to build.
+A recruiting page talks to one candidate about a role, or about the open roles that fit them. The bundle format, the kit and the validation rules are in `studio-template-builder.md` (in this folder).
 
 ## What it is for
 
-The moment: a recruiter has a role and a short list of people whose work fits it, and wants each of them to see, on one page, why they were picked, what the job is, what it pays and how to talk about it. A personal page beats a job ad: it names the fit, shows the pay range up front and asks for one small step, a 15-minute call.
+The moment: a recruiter has a role and a short list of people whose work fits it. The page shows each of them why they were picked, what the job is, what it pays and how to talk about it. It asks for one small step, a 15-minute call.
 
-Pick it when the workspace has the `recruiting` flag and the page goes to leads of a recruiting campaign. Without the flag, `template_type="recruiting"` is refused with `feature_disabled` and the recruiting starters are hidden.
+Pick it when the workspace has the `recruiting` flag and the page goes to leads of a recruiting campaign. Without the flag, creating a `recruiting` template, blank or from a starter, is refused with `feature_disabled`.
 
 ## Who it belongs to
 
-One page per candidate (a lead of the recruiting campaign), not per account. There is no company: `account` is empty on the page and during the fill, so never read `account.*` in the template, the recipe or a slot fallback. Read these instead:
+One page per candidate (a lead of the recruiting campaign), not per account. There is no company: `account` is empty on the page and during the fill, so never read `account.*` in the template, the recipe or a slot fallback. Read these instead (`person.current_company` is where they work now, `role.company` is who is hiring):
 
 | Variable | Fields | When |
 |---|---|---|
@@ -18,7 +18,7 @@ One page per candidate (a lead of the recruiting campaign), not per account. The
 | `role` | `title`, `company`, `location`, `remote_policy` (`onsite`, `hybrid`, `remote` or null), `pay_range` (text like "$150k-$180k a year", empty when the role has no pay), `description` (at most 4000 characters), `highlights` (the must-haves, at most 10), `job_url`, `booking_url` | During the fill and on the page. `booking_url` is null during the fill and the candidate's booking link on the page |
 | `roles` | A list shaped like `role`: the campaign's primary role first, then its open extra roles, at most 4 | During the fill and on the page |
 
-Guard every field: `role` is absent when the campaign has no role, and any field can be null. `pay_range` is empty text, not null, when there is no pay, and empty text is true in Liquid, so test it with `{% if role.pay_range and role.pay_range != '' %}`.
+Guard every field: `person` is null on the shared link (`{{ person.first_name | default: 'there' }}`), `role` is absent when the campaign has no role, and any field can be null. `pay_range` is empty text, not null, when there is no pay, and empty text is true in Liquid, so test it with `{% if role.pay_range and role.pay_range != '' %}`.
 
 ## Two starters
 
@@ -58,7 +58,7 @@ Recipe: one cheap `prompt` that reads `roles` and the candidate and writes `intr
 {% render 'ken/cta', label: 'Read the job', href: r.job_url, variant: 'link', id: job_id %}
 ```
 
-The booking button goes to the candidate's own booking link (`link.booking_url`, the same value as `role.booking_url`). It renders nothing when there is no booking link, so the starters guard the last section with `{% if link.booking_url %}` and ask for a reply otherwise. A booking made from the page counts as a meeting with rule `page_booking` in `studio_pages(operation="engagement", asset_id=901)` and shows on the candidate's card in the role's pipeline. Give each button its own `id`, so clicks count per button.
+The booking button goes to the candidate's own booking link (`link.booking_url`, the same value as `role.booking_url`). It renders nothing when there is no booking link, so the starters guard the last section with `{% if link.booking_url %}` and ask for a reply otherwise. Give each button its own `id`, so clicks count per button. A booking made from the page counts as a meeting with rule `page_booking` in `studio_pages(operation="engagement", asset_id=901)` and shows on the candidate's card in the role's pipeline.
 
 ## Video
 
@@ -72,17 +72,13 @@ YouTube uses `https://www.youtube-nocookie.com/embed/` and Vimeo `https://player
 
 ## Samples
 
-A recruiting sample is `{account: null, person, role, roles, sender, brand, data}`. Ship a full sample, a partial one (the headline from `role.title`, the rest from fallbacks) and a shared one (`"person": null`). `studio_templates(operation="preview", template_id=41, sample="samples/maya-backend.json")` renders a sample's `data` with its `role` and `roles`.
+Ship a full sample, a partial one (the headline from `role.title`, the rest from fallbacks) and a shared one (`"person": null`), each with `"account": null`, `role` and `roles`. `studio_templates(operation="preview", template_id=41, sample="samples/maya-backend.json")` renders a sample's `data` with its `role` and `roles`.
 
 ## Common failure modes
 
-- **Reading `account.*`.** It is empty here, so the page prints nothing where the company should be and the prompt writes about no one. Use `person.current_company` and `role.company`.
-- **"Hi null".** `person` is null on the shared link: `{{ person.first_name | default: 'there' }}`.
-- **An empty pay chip.** `{% if role.pay_range %}` alone is true for empty text.
-- **A why line that names a protected trait or invents a project.** Keep the inputs to the work and put the rule in the prompt.
 - **A fit that never shows.** The template matches `fits[].title` to the role's title, so the prompt has to copy titles exactly.
 - **Every page stuck at partial.** A required slot no step fills always falls back. Fill it with a `bind` (the starter binds `role.title` to `headline`) or make it optional with a static fallback.
 
 ## Starters
 
-`studio_templates(operation="create", starter_slug="role-pitch")` or `studio_templates(operation="create", starter_slug="roles-for-you")`, then pin it on the recruiting campaign: `studio_pages(operation="asset-template-put", campaign_id=55, template_id=41)`.
+`studio_templates(operation="create", starter_slug="role-pitch")` or `studio_templates(operation="create", starter_slug="roles-for-you")`, then pin it on the recruiting campaign: `studio_pages(operation="asset-template-put", campaign_id=55, template_id=41)`. Pinning changes what a live campaign sends: on a client's campaign, name the campaign and wait for that person's yes.

@@ -1,17 +1,17 @@
 # Fill guide: `event-invite`, Dinner or webinar invite
 
-Starter `event-invite` 1.0.2. Type `event`, format `page`. Page slug `invite`: `https://{host}/quarry-health/invite-for-elena`. Sections: `invite`, `details`, `agenda`, `rsvp`. The ask is a form, "Save my seat"; each submission becomes a signal on the account.
+Type `event`, format `page`. Page slug `invite`. Sections: `invite`, `details`, `agenda`, `rsvp`. The ask is a form, "Save my seat"; each submission becomes a signal on the account.
 
 A personal invite to a dinner or a webinar. The event details are the same for every account and live in the template as slot fallbacks. The only thing written per account is a short line on why this company belongs in the room.
 
-Read the template's own `studio.json` first (`studio_templates(operation="pull", template_id=41)`): the event details are its fallbacks, and its file wins over this guide. You recognize this starter by the slug `invite` and the steps `why_now`, `why_you`.
+Read the workspace copy's own `studio.json` first: the event details are its fallbacks, and where it differs from this guide, the file wins.
 
 ## Before you run it
 
-- **The event details are set and true.** Pull the template and read the `fallback` of each detail slot. The starter ships example values ("Outbound, over dinner", "Thursday, November 13", Austin, Juniper Table, 5 seats). A template that still holds them would invite people to an event that does not exist. Every date, time, venue, city, platform and seat count comes from the user, never from you. Changing them is template work: the `studio-template` skill (edit the fallbacks, push, publish).
+- **The event details are set and true.** Read the `fallback` of each detail slot in the template's `studio.json`. The starter ships example values ("Outbound, over dinner", "Thursday, November 13", Austin, Juniper Table, 5 seats): a template that still holds them would invite people to an event that does not exist. Every date, time, venue, city, platform and seat count comes from the user, never from you. Changing them is template work, the `studio-template` skill: edit the fallbacks, then publish.
 - **The `why_you` prompt matches the event.** Its line that starts with "The event" describes the event to the writer; it must match the details.
-- **Research on the account** sharpens the personal line: `account.dossier.why_now` binds into `why_now`, and the prompt reads `account.dossier.summary`. Without them the line stays general.
-- No fallback page: every required slot has its own fallback, so the invite always renders.
+- **Research on the account** sharpens the personal line (the dossier's summary and why now). Without it the line stays general.
+- Every required slot has its own fallback, so a page with wrong details still shows as ready.
 
 ## What each field needs
 
@@ -38,9 +38,11 @@ No grade step. The fill is one short model call per account.
 
 ## Your own model (executor `"agent"`)
 
-`prepare` runs the bind and gives you `why_you`. Write one or two plain sentences from the inputs only (no invented news, numbers or names), and submit with no grade results. `references/studio-fill.md` has the loop.
+The loop is `references/studio-fill.md`. `prepare` runs the bind and gives you `why_you`. Write one or two plain sentences from the inputs only (no invented news, numbers or names), and submit with no grade results.
 
 ## Check before the first link
+
+The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. A page in review never gets a link. Then:
 
 - The event details on the page are the user's real event, not the starter's examples.
 - `why_you` is `filled` and says something true about this company. On its fallback the invite still works, but say so.
@@ -52,4 +54,4 @@ No grade step. The fill is one short model call per account.
 |---|---|---|
 | Austin, Juniper Table, November 13 | the starter's example details were never replaced | stop; get the real details from the user and update the template first |
 | A generic `why_you` | no dossier on the account | refresh the research (ask first, it is charged), then refill |
-| The form renders nothing | the page has no published link yet (previews never show the form) | create the link; the form appears on the live page |
+| The form is disabled and says "Preview: not saved" | you are looking at a preview | nothing to fix: the form works on the live page, once its link is created |

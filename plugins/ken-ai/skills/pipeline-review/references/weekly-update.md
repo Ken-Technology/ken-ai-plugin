@@ -1,6 +1,6 @@
 # Weekly sales update: layout and definitions
 
-Reference for the pipeline-review skill, Step 5. Plain text, short enough to read in two minutes. Amounts in the workspace currency from `opportunities(operation="settings-get")`.
+Plain text, short enough to read in two minutes. Amounts in the workspace currency from `opportunities(operation="settings-get")`.
 
 ## Layout
 
@@ -43,7 +43,7 @@ Notes
 | Open deals | deals whose stage category is `open` |
 | Weighted | amount x win probability / 100, summed; the deal's own probability while open, else its stage's |
 | Opened | `createdAt` inside the week |
-| Moved forward | `stageChangedAt` inside the week and the stage is later in the pipeline order; only the latest change is known |
+| Moved forward | each move inside the week to a stage later in the pipeline order, from the deal's `get-stage-history` |
 | Won, lost | `closedAt` inside the week, by stage category |
 | Contacted | distinct contacts reached in the window (the query's `contacted` metric) |
 | Replies | distinct contacts who replied; out-of-office and automated replies are not replies |
@@ -53,8 +53,6 @@ Notes
 ## Rules for the numbers
 
 - A number you could not read is N/A, never 0. Say why in Notes.
-- Never report opens or open rates.
-- If replies are above 0 and interested is 0, the replies may not be classified yet: say so in Notes instead of reporting a 0% positive rate.
 - Rates come with their counts ("4 of 120 contacted"), so a small sample is visible.
 - Do not compare this week with a week that had a CRM import or a backfill without saying so.
 - A won deal's amount is what the deal says. Never round it or add one that is not there.

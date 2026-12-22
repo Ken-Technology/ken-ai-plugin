@@ -9,11 +9,11 @@ A recipe for the meeting's Ask Ken bar: run it as `/objection-log` on a call and
 
 ## Read the call
 
-Work on the meeting in focus: `meeting_id` in the turn's focus (an `mtg_` id; the focus may also hold `calendar_event_id` and `account_id`). With no `meeting_id`, find the meeting the user means with `meetings(operation="list", status="done")` and ask when two could match. A calendar event with no meeting yet has nothing to read: say so.
+Work on the meeting in focus: `meeting_id` in the turn's focus (an `mtg_` id). With none, find the meeting the user means with `meetings(operation="list", status="done")` and ask when two could match. A calendar event with no meeting yet has nothing to read: say so.
 
 1. `meetings(operation="get", meeting_id="mtg_812")`: title, time, `participants` (with `isInternal`) and `accountId`.
 2. `meeting_notes(operation="get-notes", meeting_id="mtg_812")`: Kenso's notes, or the summary a connected notetaker sent with the call. Read `data.enhanced.sections`.
-3. `meetings(operation="get-transcript", meeting_id="mtg_812")`: the turns, each with `startMs`. For a call another recorder imported, `meetings(operation="list-sources", meeting_id="mtg_812")`, then `meetings(operation="get-source-transcript", meeting_id="mtg_812", source_id="msrc_31")`.
+3. `meetings(operation="get-transcript", meeting_id="mtg_812")`: the turns, each with `startMs`. When it has none, `meetings(operation="list-sources", meeting_id="mtg_812")`, then `meetings(operation="get-source-transcript", meeting_id="mtg_812", source_id="msrc_31")`.
 
 If no source gives you notes or a transcript (a 404 from each, or notes still being written), say what is missing and stop: never fill the gap from the title or the guest list.
 

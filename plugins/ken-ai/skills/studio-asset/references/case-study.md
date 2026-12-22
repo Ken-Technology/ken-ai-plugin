@@ -1,16 +1,18 @@
 # Fill guide: `case-study`, Built for you case study
 
-Starter `case-study` 1.0.2. Type `landing_page`, format `page`. Page slug `customer-story`: `https://{host}/harborview/customer-story-for-sam`. Sections: `hero`, `story`, `result`, `fit`, `cta`. The ask is a booking button, "Book 20 minutes".
+Type `landing_page`, format `page`. Page slug `customer-story`. Sections: `hero`, `story`, `result`, `fit`, `cta`. The ask is a booking button, "Book 20 minutes".
 
-One customer story per account: The platform picks the story from the workspace's own case studies that sits closest to the account and retells it so the reader sees their own situation in it: what the customer and the account have in common, where the customer started, what changed, the result, the quote, and why it applies.
+One customer story per account: the platform picks the workspace's own case study that sits closest to the account and retells it so the reader sees their own situation in it: what the two companies have in common, where the customer started, what changed, the result, the quote, and why it applies.
 
-Read the template's own `studio.json` first (`studio_templates(operation="pull", template_id=41)`): a workspace copy may filter on other columns, and its file wins. You recognize this starter by the slug `customer-story` and the steps `same_industry`, `same_size`, `story`.
+Read the workspace copy's own `studio.json` first: it may filter on other columns, and where it differs from this guide, the file wins.
 
 ## Before you run it
 
-- **The `case-studies` dataset.** Check it with `studio_templates(operation="datasets-list", template_id=41)`. One row per story. Columns: `customer`, `industry`, `problem`, `approach`, `result_metric`, `result_value` (required), `size_band`, `timeframe`, `quote`, `quote_author_title`. Only customers who agreed to be named, only approved quotes, no email addresses or phone numbers, no dashes. Uploading it is template work (the `studio-template` skill). Never fill it with made-up stories.
-- **The account's `industry` and `size_band`**, written the way the platform writes them (lowercase LinkedIn industries, bands such as `51-200`). Check with `accounts(operation="get", account_id=3101)`.
-- **Research on the account.** The account side of the comparison comes only from `industry`, `size_band` and the dossier (`summary`, `why_now`). A thin dossier shrinks the "Why this story" table rather than guessing. Read it with `accounts(operation="get", account_id=3101, expand="research")`.
+- **The `case-studies` dataset**, one row per story. Columns: `customer`, `industry`, `problem`, `approach`, `result_metric`, `result_value` (required), `size_band`, `timeframe`, `quote`, `quote_author_title`. Only customers who agreed to be named, only approved quotes, no email addresses or phone numbers, no dashes. Never fill it with made-up stories. Uploading it is template work (the `studio-template` skill).
+- **The account's `industry` and `size_band`** must equal the CSV's values, upper or lower case aside (LinkedIn industries such as `software development`; bands such as `51-200`).
+- **Research on the account.** What the page says about the account comes only from `industry`, `size_band` and the dossier (`summary`, `why_now`). A thin dossier shrinks the "Why this story" table rather than guessing.
+
+Check them with `studio_templates(operation="datasets-list", template_id=41)` and `accounts(operation="get", account_id=3101, expand="research")`.
 
 ## What each field needs
 
@@ -36,11 +38,13 @@ There is no grade step: check the copied fields yourself.
 
 ## Your own model (executor `"agent"`)
 
-`prepare` runs both dataset steps (free) and gives you `story`. Pick one row, copy `customer`, `result` and `quote` exactly, write the rest from that row and the account's fields only, and submit with no grade results. `references/studio-fill.md` has the loop.
+The loop is `references/studio-fill.md`. `prepare` runs both dataset steps (free) and gives you `story`. Pick one row, copy `customer`, `result` and `quote` exactly, write the rest from that row and the account's fields only, and submit with no grade results.
 
 ## Check before the first link
 
-- `headline`, `dek` and `fit` are `filled`, not on their fallbacks. A page on its fallbacks has no story: do not send it.
+The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. A page in review never gets a link. Then:
+
+- `headline`, `dek` and `fit` are `filled`. A page on their fallbacks has no story but still shows as ready: do not send it.
 - `result` and `quote` match the CSV row word for word. No number appears that is not in the row.
 - When the story came from `size_matches` (another industry), `fit` says plainly what is different.
 

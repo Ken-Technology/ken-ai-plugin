@@ -1,6 +1,6 @@
 # The script standard: rules for every call type
 
-A rep reads this script live, with a buyer on the line. Every rule below exists because breaking it makes a script unusable, untrue, or both. Keep all of them. The call type's template (`references/call-types.md`) says what this kind of call must hold on top of them. Field names are the stored document's (`references/format.md`).
+A rep reads this script live, with a buyer on the line. Keep every rule below: breaking one makes a script unusable, untrue, or both. The call type's template (`references/call-types.md`) says what this kind of call must hold on top of them. Field names are the stored document's (`references/format.md`).
 
 ## 1. Only what Knowledge holds
 
@@ -75,11 +75,7 @@ Write each `buyerSays` as two or three ways a real buyer says it. Cover the obje
 ## 8. Cover Knowledge and the people on the call
 
 - Use all of Knowledge, not only the product pages: plans and what each includes, limits and minimums, contract terms and cancellation, onboarding steps and timelines, integrations, compliance, regions served, what the company does not do. Give each question a buyer of this call type would ask a branch, an objection or an `answers` entry that answers it from Knowledge (or says plainly it is not offered).
-- A buyer asks for something Knowledge does not say the company does: the rep says plainly it is not offered or that they will confirm, and does not promise it.
-- Someone new joins mid-call: a branch or objection gives a two-sentence recap of where the call stands and asks what they need to see or decide.
-- The buyer has less time than planned: say what you will cover in the time left, protect the next step, and book the rest with a day and time.
-- "Send me something in writing": agree, name exactly what you will send, and ask for a time to go through it together.
-- A cheaper or competing option: ask what they are comparing and what matters most, then answer with Knowledge's own differences and what the buyer gets for the price.
+- Give each buyer move in `references/buyer-moves.md` that can happen on this call its own branch or objection.
 
 ## 9. Endings
 
@@ -96,13 +92,4 @@ Questions, branches, objection replies and product line conditions use this comp
 
 ## 11. Final check
 
-Go through the script once more and fix anything that fails:
-
-- every claim about the company is in Knowledge and carries a source where Knowledge states it in a sentence you can quote; every quote is exact, 10 to 25 words from one sentence, under the right `ref`, and none is a fragment of a table, list or heading;
-- no spoken sentence over 20 words (18 for a cold call);
-- every objection reply starts with an acknowledgement or a question;
-- every `doneWhen` is a learned fact or an agreement; branches in a stage do not overlap;
-- every `listenFor` has Strong and Vague entries; at least three questions carry a `digDeeper`;
-- the product lines are exactly the lines the user named, one each, or, when they named none, what this company itself sells; each is spelled as Knowledge spells it, none is another company's product, no plan, add-on, role or segment the user did not name is a line, and each line's `fitsWhen` and `notFitWhen` is asked;
-- the call type's required stage kinds are there, an ending can be reached by following `next` and stage branches from the first stage, and the document passes the publish rules in `references/format.md`;
-- every item the call type's template requires is present.
+Run the three passes in `references/check.md` over the finished script and fix every miss: its checks hold these rules, the template's items and the publish rules in `references/format.md`.

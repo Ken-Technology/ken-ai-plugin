@@ -1,12 +1,12 @@
 # Calculator playbook
 
-A calculator puts a number on a cost the account lives with, starting from their own figures, and lets them change every input. Check the Kenso template library for one first: `studio_templates(operation="starters-list", type="calculator")`. `studio-template-builder.md` (in this folder) holds the bundle format, the kit and every validation rule; this file covers what to build, including the one hard constraint: Alpine runs only as its CSP build.
+A calculator puts a number on a cost the account lives with, starting from their own figures, and lets them change every input. Check the Kenso template library for one first: `studio_templates(operation="starters-list", type="calculator")`. The bundle format, the kit and the validation rules are in `studio-template-builder.md` (in this folder).
 
 ## What it is for
 
-The buyer moment: the account half knows a process costs them time or money but has never sized it. The calculator does it in a minute, on a phone, with their numbers already in the boxes. It is a one-step solution: it solves one step (sizing the problem) of a bigger job, and the last line of the math points at the part you take over.
+The buyer moment: the account half knows a process costs them time or money but has never sized it. The calculator does it in a minute, on a phone, with their numbers already in the boxes, and the last line of the math points at the part you take over.
 
-Be honest about the format. The rankings of create-campaign's `lead-magnet` stage put a generic ROI calculator at 1 star and a calculator with benchmarks at 2. What lifts a Studio calculator above that:
+The rankings of create-campaign's `lead-magnet` stage put a generic ROI calculator at 1 star and a calculator with benchmarks at 2. What lifts a Studio calculator above that:
 
 - Inputs prefilled for the account (team size from its size band and the open roles on its site), not blank boxes.
 - A basis line under each input that says where the number came from.
@@ -17,16 +17,20 @@ Score it before you build: 1 to 5 on narrow problem, scalable, quick to consume,
 
 Pick a calculator over a report when the reader's own inputs matter more than peer data.
 
+## Starter
+
+Before you write a file, search the library as above and copy the closest one: `studio_templates(operation="create", starter_slug="roi-calculator")`. `roi-calculator` is a savings worksheet with sliders, payback and a chart (its prices come from Knowledge); there are also quizzes and checklists that end in a score (`benchmark-quiz`, `maturity-assessment`, `readiness-checklist`). When none fits, build your own from the worked example below, a prospecting cost calculator.
+
 ## Sections that work
 
 | `data-section` | What it holds | Reads |
 |---|---|---|
 | `hero` | Brand, "Prospecting cost estimate", account, prepared for, prepared by, the headline, the intro | `data.headline`, `data.intro` |
-| `calculator` | Four inputs, each a number box plus a range slider, help text and a basis line; an "Undo changes" button | `data.reps`, `data.hours`, `data.rep_cost`, `data.basis` |
+| `calculator` | Inputs, each a number box plus a range slider, help text and a basis line; an "Undo changes" button | `data.reps`, `data.hours`, `data.rep_cost`, `data.basis` |
 | `result` | The yearly figure printed large, hours a month, a ledger with each step of the math, a booking button | computed |
 | `booking` | The sender's calendar inline | `ken/booking` |
 
-The result renders twice. Liquid computes it on the server from the prefilled inputs, so the number is on the page at first paint, for a reader whose scripts do not run, and in a print. Alpine then recomputes it as the reader changes an input.
+The result renders twice. Liquid computes it on the server from the prefilled inputs, so the number is there at first paint, without scripts and in a print. Alpine then recomputes it as the reader changes an input.
 
 ## Required slots
 
@@ -42,7 +46,7 @@ Optional: `basis` (`{reps, hours, rep_cost}`, max 120 each). Working slots: `dos
 
 The slot schema has no `minimum` or `maximum`, so ranges live in three places: the prompt ("Clamp every number to its range"), the Liquid at the top of the template (`at_least`, `at_most`), and the inputs' `min` and `max` for what the reader types.
 
-Every required slot has a fallback; ship a `fallback.liquid` too, for the time before the first fill. Keep every `data.*` read in one "inputs" block at the top of `template.liquid`, so `fallback.liquid` is the same file with that block swapped for constants. Keep the two in step when you change the calculator.
+Every required slot has a fallback; ship a `fallback.liquid` too, for the time before the first fill. Keep every `data.*` read in one "inputs" block at the top of `template.liquid`, so `fallback.liquid` is the same file with that block swapped for constants.
 
 ## The recipe that fills them
 
@@ -65,11 +69,11 @@ Credits, in plain words: the binds are free. `scrape.page` is charged for each p
 
 ## Alpine under the CSP
 
-Studio pages run under a Content Security Policy with no `'unsafe-eval'` and no inline script of their own: only Kenso's scripts run inline, each with the response's nonce, and validation refuses a template's inline `<script>` and `on*` handlers (`csp-inline-script`). Standard Alpine turns every directive into code with `new Function`, so it does not run there, and loading it from unpkg fails `csp-script-src`. The only Alpine the policy allows is the CSP build, `https://cdn.jsdelivr.net/npm/@alpinejs/csp@3/dist/cdn.min.js`, which evaluates directives with its own parser. The pattern that works:
+Standard Alpine turns every directive into code with `new Function`, which the page's Content Security Policy blocks, so it does not run there, and loading it from unpkg fails `csp-script-src`. The only Alpine a page runs is the CSP build, `https://cdn.jsdelivr.net/npm/@alpinejs/csp@3/dist/cdn.min.js`, and a template has no script of its own (`csp-inline-script`). The pattern that works:
 
 1. Load the CSP build with `defer`. There is no inline script to register an `Alpine.data` component in.
 2. Put the state in an `x-data` object literal, with the prefilled numbers printed into it by Liquid.
-3. Keep each directive to what the CSP build evaluates: arithmetic, comparisons, ternaries, `!` and `&&`, assignments and method calls on the component's data. No `Math`, `window` or other globals, no arrow functions, no template literals.
+3. Keep each directive to arithmetic, comparisons, ternaries, `!` and `&&`, assignments and method calls on the component's data. No `Math`, `window` or other globals, no arrow functions, no template literals.
 4. Wire events with `x-on:`, never `onclick=` attributes. Bind inputs with `x-model.number`, never `:type` or `:name` on an input (`csp-input-type`).
 
 ```html
@@ -85,7 +89,7 @@ Studio pages run under a Content Security Policy with no `'unsafe-eval'` and no 
 </div>
 ```
 
-The three `assign` lines are the inputs block at the top of the template. The text inside `<b>` is the Liquid-computed figure the reader sees before Alpine starts, with the same formula as the `x-text` (40 hour weeks, 48 weeks a year).
+The three `assign` lines are the inputs block. The text inside `<b>` is the Liquid figure the reader sees before Alpine starts, with the same formula as the `x-text` (40 hour weeks, 48 weeks a year).
 
 ## The CTA: booking under the result
 
@@ -93,19 +97,13 @@ The three `assign` lines are the inputs block at the top of the template. The te
 {% render 'ken/booking' %}
 ```
 
-It embeds the sender's booking page when `link.booking_url` is on the booking allow-list (Calendly, Cal.com, HubSpot Meetings, Chili Piper, SavvyCal), and falls back to a booking button for any other URL. Optional `height` (320 to 1200, default 700) and `title`. The result section also carries `{% render 'ken/cta', label: 'Check these numbers on a call', kind: 'booking' %}`, so the ask sits next to the number even before the reader scrolls to the calendar. The booking copy invites them to bring the figures they changed.
+It embeds the sender's booking page when `link.booking_url` is on the booking allow-list (Calendly, Cal.com, HubSpot Meetings, Chili Piper, SavvyCal, or a Kenso booking link), and falls back to a booking button for any other URL. Optional `height` (320 to 1200, default 700) and `title`. The result section also carries `{% render 'ken/cta', label: 'Check these numbers on a call', kind: 'booking' %}`, so the ask sits next to the number.
 
 ## Common failure modes
 
-- **Nothing reacts to input.** Standard Alpine, an inline `Alpine.data` script, or a global in a directive (`x-text="Math.round(total)"`), under the CSP. The first fails `csp-script-src`, the second `csp-inline-script`; the third passes validation and only fails in the browser console. Use the data's own methods (`total.toFixed(0)`).
-- **Numbers as strings.** The prompt returns `"6"`, `data-type` fails the integer slot, and the page uses the fallback 6. Keep "Return integers, not strings" in the prompt.
-- **Out-of-range inputs.** A prompt answer of 400 reps passes the schema, which cannot hold a range. Clamp in Liquid before printing, and give each input `min` and `max`.
-- **The two files drift.** You change a formula in `template.liquid` and not in `fallback.liquid`, and a reader who opens the link before the fill sees different math. Keep all `data.*` reads in the inputs block and diff the files before you push.
-- **The directive and the server disagree.** The Liquid figure and the `x-text` use different formulas, so the number jumps when Alpine starts. Write the formula once in a comment above both and copy it exactly.
+- **Nothing reacts to input.** Standard Alpine (`csp-script-src`), an inline `Alpine.data` script (`csp-inline-script`), or a global in a directive (`x-text="Math.round(total)"`), which passes validation and only fails in the browser console. Use the data's own methods (`total.toFixed(0)`).
+- **Numbers as strings.** The prompt returns `"6"`, `data-type` fails the integer slot, and the page uses the fallback. Keep "Return integers, not strings" in the prompt.
+- **Out-of-range inputs.** A prompt answer of 400 reps passes the schema. Clamp in Liquid before printing, and give each input `min` and `max`.
+- **The two files drift.** You change a formula in `template.liquid` and not in `fallback.liquid`, and a reader who opens the link before the fill sees different math. Diff the files before you push.
+- **The directive and the server disagree.** The number jumps when Alpine starts. Write the formula once in a comment above both and copy it exactly.
 - **An overclaim.** The share you take over is your claim; default it to 60 percent and let the reader lower it. The prompt never promises a result, and the page calls every figure an estimate.
-- **A calendar that does not embed.** A booking URL outside the allow-list renders as a button, not an iframe. That is expected; your own `<iframe>` from another host fails `csp-iframe-src`.
-- **A placeholder in the preview.** A Studio preview has no link and so no booking link: `ken/booking` shows a dashed box the size of the frame, and a booking `ken/cta` keeps its button with no link. The live page shows the calendar and links the button.
-
-## Starter
-
-Search the Kenso template library with `studio_templates(operation="starters-list", type="calculator")` and copy the closest one. With none there, build from `studio-template-builder.md` and this playbook, and keep the formula in the Liquid and in each `x-text` in step.

@@ -10,15 +10,16 @@ What each `reason` from `analytics(operation="auto-pauses-list")` means, and wha
 | `domain_gmail_spam_rate` | domain | Gmail reports too much of the domain's mail as spam | Domain health and a placement test |
 | `domain_placement_spam` | domain | A placement test found the domain's mail in spam | The test result, then domain health and blocklists |
 | `reply_ingest_dead` | inbox | Replies stopped arriving from the inbox, so its replies would be missed | The inbox's connection: it may need to be reconnected |
-| `uri_blocklist_listed` | domain | History only: the domain was on a blocklist (Spamhaus DBL, SURBL). Since 23 Nov 2026 a listing is tracked and never pauses | Domain health and blocklists. Delisting is requested; sending goes on |
+| `uri_blocklist_listed` | domain | History only: the domain was on a blocklist (Spamhaus DBL, SURBL). A listing is now tracked and never pauses | Domain health and blocklists. Delisting is requested; sending goes on |
+| `domain_dns_unresolvable` | domain | Public DNS cannot resolve the domain | The domain's nameservers, and whether its registration is still active |
 | `tenant_ban` | inbox | The mailbox's Microsoft 365 tenant refuses to send | The mailbox host. Other inboxes on the same tenant will fail too |
 | `mailbox_sender_ndr_rate` | inbox | Too many of the inbox's sends came back as non-delivery reports | The inbox's settings and its sending host |
-| `workspace_breaker` | workspace | A send hold on the whole workspace | Only support releases it. Tell the user to contact support |
-| `send_failures` | campaign | Repeated hard send failures paused the campaign. Kenso does not pause for these today, so this row is rare: a campaign whose sends keep failing stays sending and shows its `sendingError` | The campaign's `sendingError`, then the connection of each inbox it names |
+| `workspace_breaker` | workspace | A send hold on the whole workspace | Only support releases it: tell the user to contact them |
+| `send_failures` | campaign | Repeated hard send failures paused the campaign. Rare: a campaign whose sends keep failing normally stays sending and shows its `sendingError` | The campaign's `sendingError`, then the connection of each inbox it names |
 
 Rules for reading the list:
 
 - `isActive` true means it still blocks. Inactive rows are history: use them to spot a pattern, such as the same inbox paused every week.
-- A domain pause blocks that domain's inboxes, not the campaigns. The campaigns keep sending from their other inboxes.
-- A campaign pause stays until someone resumes it. Resuming needs the cause fixed first, and on a client's campaign a yes that names the client.
+- A domain pause blocks that domain's inboxes. The campaigns keep sending from their other inboxes.
+- A campaign pause stays until someone resumes it: fix the cause first, and on a client's campaign get a yes that names the client.
 - `rate` and `threshold` are fractions. Say them as percentages with the counts when you have them.

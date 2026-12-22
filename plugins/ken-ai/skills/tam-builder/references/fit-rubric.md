@@ -1,6 +1,6 @@
 # TAM builder: the fit rubric
 
-A fit rubric turns "companies like X" into a rule two people would apply the same way. Write it before the first search and keep it with the list (the saved list's description, or a Knowledge file).
+A fit rubric turns "companies like X" into a rule two people would apply the same way. Write it before the first search and keep it with the list (its description, or a Knowledge file).
 
 ## Format
 
@@ -30,7 +30,7 @@ A fit rubric turns "companies like X" into a rule two people would apply the sam
 ## Example: agencies for a white-label offer
 
 ```markdown
-# Fit rubric: outbound agencies, v1, 2026-10-20
+# Fit rubric: outbound agencies, v1, <date>
 
 ## Target
 Agencies that run outbound, lead generation or appointment setting for B2B clients.
@@ -51,8 +51,6 @@ Agencies that run outbound, lead generation or appointment setting for B2B clien
 ## Target phrases
 outbound, lead generation, appointment setting, SDR, cold email, ABM, demand generation, GTM, RevOps, sales development
 ```
-
-That run kept 8,607 core and 7,479 adjacent agencies, set 29,016 apart as maybe, and left out 58,673 as no.
 
 ## Writing a reason
 

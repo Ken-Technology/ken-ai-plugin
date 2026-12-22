@@ -1,20 +1,17 @@
 # Three complete workflows
 
-All three are complete `kenWorkflow: "1"` definitions. Copy the one closest to the goal, change the criteria and limits, and run the loop in the skill body (`SKILL.md`): validate, estimate, test, publish. The format rules are in `definition-format.md`.
+Each is a complete `kenWorkflow: "1"` definition. Copy the one closest to the goal, change the criteria and limits, and run the loop in `SKILL.md`: validate, estimate, test, publish. The format rules are in `definition-format.md`.
 
 ## 1. Email companies that just raised or show a buying sign (`general`)
 
-This is the definition of the `signals-to-pipeline` template (`workflows(operation="templates-get", client_id=..., template_key="signals-to-pipeline")` reads it). Create it from the template, not by pasting:
+This is the `signals-to-pipeline` template. Create it from the template, not by pasting, then replace the `<fill in: your ICP in two sentences>` criteria with an update before you test:
 
 `workflows(operation="create", client_id=..., template_key="signals-to-pipeline")`
 
-Then replace the `<fill in: your ICP in two sentences>` criteria with an update before you test.
-
-- `trigger.signal@1` starts one run per lead with a funding, job change or ICP timing signal, at most once per lead every 30 days. No Kenso source produces a `hiring` or `open_roles` signal for a workflow, so to start on companies that are hiring, use `trigger.job_posts@1` (the `hiring-signal-outreach` template).
-- `qualify` scores the lead's company against the criteria on the cheap tier.
-- `fit` sends a score of 70 or more to `promote`. The else arm ends the run.
-- `promote` turns the company into an account. On a lead trigger it runs before the research and the send.
-- `crm` creates or updates the company in the connected CRM by its domain. It has `"onFailure": "continue"`, so a CRM outage does not stop the research and the email. A workspace with no CRM connected sees `app_not_connected` at publish: connect one, or remove the step.
+- `trigger.signal@1` starts one run per lead with a funding, job change or ICP timing signal, at most once per lead and signal every 30 days. No Kenso source produces a `hiring` or `open_roles` signal for a workflow, so a trigger that names one never starts a run. To start on companies that are hiring, use `trigger.job_posts@1` (the `hiring-signal-outreach` template).
+- `qualify` scores the lead's company against the criteria, and `fit` sends a score of 70 or more to `promote`. The else arm ends the run.
+- `promote` turns the company into an account, which stops its campaign sequences. On a lead trigger it goes before the research and the send.
+- `crm` creates or updates the company in the connected CRM by its domain. `"onFailure": "continue"` keeps a CRM outage from stopping the research and the email. With no CRM connected, publish answers `app_not_connected`: connect one, or remove the step.
 - `research` writes why now from the signal and its details (`{{trigger.payload}}`, such as the funding round), and an angle ready to paste into the email.
 - `email` drafts a first email to the lead (`to: "record"`) with a body built from `{{research.angle}}`. Because it has a body, the touch waits in Today for approval and never sends on its own. Without a body it would stay planned, out of Today, until Ken's writer or a person writes it.
 
@@ -80,11 +77,10 @@ A campaign workflow belongs to one campaign and runs on that campaign's leads. C
 
 Its trigger is `trigger.manual@1` on leads, so it runs when you start it on leads: `workflow_runs(operation="run-on-records", client_id=..., workflow_id=12, records=[{"type": "lead", "id": 4211}], estimate_only=True)`, then again without `estimate_only`.
 
-- `protect` comes first: it checks whether the lead, or anyone at its company (`wholeCompany`), is in an active account play. It changes nothing itself.
-- `qualify` runs only when `protect` returned `protected` false, and scores the lead on the cheap tier.
-- `fit` sends a score of 70 or more to `sequence`. The else arm ends the run.
+- `protect` comes first, before anything paid: it checks whether the lead, or anyone at its company (`wholeCompany`), is in an active account play. It changes nothing itself.
+- `qualify` runs only when `protect` returned `protected` false. `fit` sends a score of 70 or more to `sequence`; the else arm ends the run.
 - `sequence` writes the lead's personalized copy for every step of the campaign's sequence. The campaign charges it as AI personalization per lead written, so the estimate shows it as a `chargedBy: "campaign"` line.
-- `review` puts the copy into the campaign's client review and waits up to 30 days for the decision.
+- `review` puts the lead up for a person's approval and waits up to 30 days for the decision. In a workspace without campaign batches, a campaign with no external approval draft passes at once.
 - `enroll` goes last and runs only when `{{review.approved}} == true`: it hands the lead to the campaign's send path and, with `waitForFirstSend`, waits up to 14 days for its first email.
 
 ```json
@@ -132,12 +128,10 @@ Its trigger is `trigger.manual@1` on leads, so it runs when you start it on lead
 
 ## 3. Skip accounts the CRM already owns (`general`, a code step)
 
-A `code.run@1` step between the trigger and a branch: it asks the workspace's CRM whether it already has the account, and the branch qualifies only the new ones. It needs the `workflows_code` feature and a workspace secret named `CRM_TOKEN` (without the feature, a test or publish reports `feature_disabled`; without the secret, publish reports `missing_secret`). The code steps section of `definition-format.md` has the rules.
+A `code.run@1` step asks the workspace's CRM whether it already has the account, and the branch after it qualifies only the new ones. It needs the `workflows_code` feature (without it, a test or publish reports `feature_disabled`) and a workspace secret named `CRM_TOKEN` (without it, publish reports `missing_secret`). `definition-format.md` (Code steps) has the rules.
 
-- `trigger.manual@1` runs on the accounts you start it on.
-- `crm` gets the account's domain through `inputs` (the code itself is never rendered), skips accounts without one, and calls the CRM over HTTPS. It may reach only `api.example-crm.com`, and reads the token from the `CRM_TOKEN` environment variable. `outputSchema` states what it returns: `owned` and `owner`.
-- `route` sends accounts the CRM does not own to `qualify`. The else arm ends the run.
-- `qualify` scores the account on the cheap tier and saves the score to `account.fitScore`.
+- `crm` gets the account's domain through `inputs` (references inside `code` are never filled), skips accounts without one, and calls the CRM over HTTPS. It may reach only the hosts in `allowedHosts`, and reads the token from the `CRM_TOKEN` environment variable. `outputSchema` states what it returns: `owned` and `owner`.
+- `route` sends accounts the CRM does not own to `qualify`, which saves the score to `account.fitScore`. The else arm ends the run.
 
 ```json
 {

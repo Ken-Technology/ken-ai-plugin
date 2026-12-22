@@ -1,12 +1,12 @@
 # Event invite playbook
 
-An event invite asks one person at one account to a dinner, a roundtable or a webinar, and saves the seat with a form on the page. `studio-template-builder.md` (in this folder) holds the bundle format, the kit and every validation rule; this file covers what to build.
+An event invite asks one person at one account to a dinner, a roundtable or a webinar, and saves the seat with a form on the page. The bundle format, the kit and the validation rules are in `studio-template-builder.md` (in this folder).
 
 ## What it is for
 
-The buyer moment: you host something real with a date, and you want specific people from specific accounts in the room. A personal invite beats a registration page. It names their company, says in one or two sentences why they belong there, and takes the RSVP without sending them anywhere else.
+The buyer moment: you host something real with a date, and you want specific people from specific accounts in the room. The invite names their company, says in one or two sentences why they belong there, and takes the RSVP without sending them anywhere else.
 
-Pick it when the event exists and the details are fixed. The details are the same on every page; only the "why you" line is written per account. That makes it the cheapest recipe of the six types: one `bind` and one short `prompt`.
+Pick it when the event exists and the details are fixed. Only the "why you" line is written per account.
 
 ## Sections that work
 
@@ -19,7 +19,7 @@ Pick it when the event exists and the details are fixed. The details are the sam
 | `agenda` | Time, title and a short note per item | `data.agenda` |
 | `rsvp` | Seats left, the form (a waitlist when full), "Can't make this one? Reply and I'll send you the notes" | `ken/form` |
 
-The decline line matters: a person who cannot come still has an easy reply, and a reply is a signal too.
+Keep the decline line: a person who cannot come still has an easy reply.
 
 ## Required slots
 
@@ -38,11 +38,9 @@ The event details live in slot fallbacks. Edit the `fallback` values in `studio.
 
 Optional, with fallbacks: `city` and `venue` (dinner), `platform` (webinar), `guests` (max 200, roles only, never names). Working slot: `why_now`.
 
-There is no `fallback.liquid`, and that is the right call here: every required slot has a fallback, so the invite is complete the moment the email goes out, even before the fill runs.
+There is no `fallback.liquid`: every required slot has a fallback, so the invite is complete even before the fill runs. Dates are strings, written the way you would say them: the slot schema has no date type (`"type": "date"` fails `slot-schema-invalid`).
 
-Dates are strings written the way you would say them. The slot schema has no date type.
-
-To change a detail on pages that are already live (a new venue, fewer seats), edit the fallback, push, then publish with `studio_templates(operation="publish", template_id=41, update_live="all")`. Live pages stay on their version otherwise. `seats_left` does not count down when people RSVP: lower it by hand as seats go, and remember the workspace gets 50 publishes a day.
+To change a detail on pages that are already live (a new venue, fewer seats), edit the fallback, push, then publish with `studio_templates(operation="publish", template_id=41, update_live="all")`, after the user agrees. Live pages stay on their version otherwise. `seats_left` does not count down when people RSVP: lower it by hand as seats go, and remember the workspace gets 50 publishes a day.
 
 ## The recipe that fills them
 
@@ -62,7 +60,7 @@ The prompt step from the starter, shortened:
 
 Rewrite the line that starts with "The event" whenever you change the event, or every page explains why they belong at a different event.
 
-Credits, in plain words: the `bind` is free. The prompt is short and costs credits for its AI work when Studio runs it (`executor="ken"`), nothing when your agent fills the page. The page is charged at the rate card's price when its first link is published. Form submissions cost nothing.
+Credits, in plain words: the `bind` is free. The prompt costs credits for its AI work when Studio runs it (`executor="ken"`) and nothing when your agent fills the page. The page is charged at the rate card's price when its first link is published.
 
 ## The CTA: the form
 
@@ -72,24 +70,22 @@ Credits, in plain words: the `bind` is free. The prompt is short and costs credi
 
 Webinars swap `dietary` for `title`. How the form works:
 
-- `fields` is a comma list of names. A `*` after a name makes it required: `'name*, email*, company'`. Without `fields` the form asks for `name*, email*`. At most 12 fields.
-- The kit picks the input type from the name: `email`, `phone`/`tel`/`mobile` (tel), `website`/`url`/`site` (url), `message`/`note`/`comments`/`question` (textarea), anything else text. For a select, checkbox, date or number field, pass `fields` an array of `{name, label, type, required, options}`, for example from an optional slot whose static fallback holds that array.
-- The form posts only to the page's own host. A submission becomes a signal on the account and a Today item for the owner, and updates the person when it comes through a person's link.
-- The form posts only on a real link. A Studio preview has no link, so it shows the same fields with the submit disabled and a "Preview: not saved" note. In a local preview, stub it and leave room in the layout.
+- `fields` is a comma list of names. A `*` after a name makes it required: `'name*, email*, company'` requires the first two and leaves company optional. Without `fields` the form asks for `name*, email*`. At most 12 fields.
+- The kit picks the input type from the name: `email`; `phone`, `tel` or `mobile` (tel); `website`, `url` or `site` (url); `message`, `note`, `notes`, `comment` or `question` (textarea); anything else text.
+- For a select, checkbox, date or number field, pass `fields` an array of `{name, label, type, required, options}`, for example from an optional slot whose static fallback holds that array.
+- The form posts only to the page's own host. A submission becomes a signal on the account and a Today item for the owner, and updates the person when it comes through a person's link. Form submissions cost nothing.
+- The form posts only on a real link. A Studio preview has no link, so it shows the same fields with the submit disabled and a "Preview: not saved" note.
 - At `seats_left` 0 the starter's copy turns the same form into a waitlist ("If a seat opens up, it goes to you first").
 
-What a form may never ask for: passwords, card numbers, security codes, bank account or routing numbers, social security, tax, national ID, passport or driver's license numbers. The kit drops those fields whatever the template asks, the submit handler drops any value that looks like a card number, and validation rejects them in your own HTML (`csp-input-type`).
+What a form may never ask for: passwords, sign-in codes, card numbers, security codes, bank account or routing numbers, social security, tax, national ID, passport or driver's license numbers. The kit drops those fields whatever the template asks, so they silently disappear from the form, the submit handler drops any value that looks like a card number, and validation rejects them in your own HTML (`csp-input-type`). A page with a form may not say "sign in", "log in" or "enter the code" either (`form-sign-in-copy`).
 
 ## Common failure modes
 
-- **Your own `<form>`.** A form whose `action` points anywhere but the page's host fails `csp-form-action`. Use `ken/form`; it posts to the right place and records the signal.
-- **A sensitive field.** `<input type="password">`, `autocomplete="cc-number"` or a field named `card_number` fails `csp-input-type`. In `fields`, the same names silently disappear from the form.
+- **Your own `<form>`.** A form whose `action` points anywhere but the page's host, such as the user's own form tool, fails `csp-form-action`; one that posts to the page stores nothing. Use `ken/form`: it posts to the right place and records the signal.
 - **"An invitation for null".** `person` is null on the shared link. The starter branches: `{% if person.first_name %}An invitation for ...{% else %}An invitation for the team{% endif %}`.
-- **A date slot.** `"type": "date"` fails `slot-schema-invalid`. Use a string and write the date out.
 - **A fallback outside its enum.** `"fallback": "Dinner"` on the lowercase `format` enum fails `slot-fallback-invalid`.
-- **The note names other guests.** Telling one prospect who else is coming leaks your list. The prompt forbids it; keep `guests` to roles ("heads of sales, RevOps leads").
-- **A flattering or generic note.** "Love what you're building" reads like a mass invite. The prompt bans flattery and asks for one fact from the dossier tied to the topic of the room. If the dossier is empty, the fallback line is better than a vague one.
-- **Stale seat count.** The stamp says 5 seats on the day the table filled. Update the fallback and publish with `update_live` as seats go.
+- **The note names other guests.** Telling one prospect who else is coming leaks your list. Keep `guests` to roles ("heads of sales, RevOps leads").
+- **A flattering or generic note.** The prompt bans flattery and asks for one fact from the dossier tied to the topic of the room. If the dossier is empty, the fallback line is better than a vague one.
 
 ## Starter
 

@@ -5,7 +5,7 @@ description: "Use for any outbound work in Kenso: leads, lists, campaigns, seque
 
 # Kenso: start here
 
-This skill comes first for any work in Kenso. It sends you to the skill for the job and sets the rules every other Kenso skill follows: the workspace, spend, sends and the final reply. When another skill says "the spend rules", it means section 5 below.
+This skill comes first for any work in Kenso. It sends you to the skill for the job and sets the rules every other Kenso skill follows. When another skill says "the spend rules", it means section 5 below.
 
 **Rules that hold in every Kenso job:**
 
@@ -24,7 +24,7 @@ kenso credits balance
 
 - `kenso doctor` checks the CLI, the key, the skills and the MCP. When a check fails, run its `next` before anything else.
 - No key, or `key_valid` failed: hand the sign-in to the person. `kenso login --no-wait` prints a link and a code; give both to the person, and once they say they approved it, run `kenso auth wait`.
-- `kenso whoami` shows the workspace this folder and key use (`activeWorkspace`, with its `id` and `name`) and where it comes from (`workspaceSource`); `kenso workspace list` lists every workspace the key reaches. Before any change, tell the person: "I will work in <name> (<id>)."
+- `kenso whoami` shows the workspace this folder and key use (`activeWorkspace`, with its `id` and `name`) and where it comes from (`workspaceSource`); `kenso workspace list` lists every workspace the key reaches.
 - `kenso credits balance` shows the credits `available`. Read it before you plan anything that charges.
 
 ## 2. The loop
@@ -34,18 +34,18 @@ kenso discover "find work emails for a list of people"
 kenso describe email-finds create
 ```
 
-1. `kenso discover` with the request in plain words finds the command, doc, skill or workflow step for it, offline. Each hit has its `effect` (read, write, spend, send or destructive), its cost line and the `describe` command to run next.
+1. `kenso discover` with the request in plain words finds the command, doc, skill or workflow step for it. Each hit has its `effect` (read, write, spend, send or destructive), its cost line and the `describe` command to run next.
 2. `kenso describe <resource> <action>` prints the command's flags, body, `effect` and `cost` as JSON.
-3. Run it with `--dry-run` and read the plan: what it would send and, for paid work, `credits` with `needed`, `available` and `sufficient` (`null` where the CLI could not read or price it). A `null` `needed` is unknown, never free: ask before you run it.
+3. Run it with `--dry-run` and read the plan: what it would send and, for paid work, `credits` with `needed`, `available` and `sufficient`. A `null` `needed` means the CLI could not price it, never that it is free: ask before you run it.
 4. Run it for real only as the rules below allow, with the plan's `next`.
 
 Run `kenso` commands without a pipe, so the exit code and stderr stay visible. Trim the output with `-o json` and `--query <JMESPath>` instead of `head`, `cut` or `grep`.
 
-While you only look around, set `KENSO_READ_ONLY=1`: any command that is not a read is then refused before it sends anything, and a `--dry-run` still prints its plan.
+While you only look around, set `KENSO_READ_ONLY=1`: any command that is not a read is then refused, and a `--dry-run` still prints its plan.
 
 ## 3. Which skill
 
-Load a skill with `kenso skill show` and its name, for example `kenso skill show workflows`, or with `load_skill` through the Kenso MCP. `kenso skill list` shows the ones this workspace can use.
+Load a skill with `kenso skill show <name>`, or with `load_skill` through the Kenso MCP. `kenso skill list` shows the ones this workspace can use.
 
 | Need | Skill |
 |---|---|
@@ -82,7 +82,7 @@ Load a skill with `kenso skill show` and its name, for example `kenso skill show
 | The objections raised on a call | `objection-log` |
 | The next-steps email after a call | `next-step-email` |
 | The handoff to the AE after a call | `handoff-to-ae` |
-| A sales call script for the team (cold call, inbound qualification, discovery, demo, closing, follow-up, renewal and upsell), written on your own model from Knowledge and recorded calls | `write-sales-scripts` |
+| A sales call script for the team (cold call, inbound qualification, discovery, demo, closing, follow-up, renewal and upsell), written from Knowledge and recorded calls | `write-sales-scripts` |
 | Open deals by stage, and the stuck ones | `pipeline-review` |
 | The deals Ken flagged for you, and why | `deal-watch` |
 | The weekly or monthly results report | `report` |
@@ -107,18 +107,16 @@ They lead to `tam-builder`, `delivery-setup` and `create-campaign`; for the four
 
 ## 4. Workspace
 
-Name the workspace before the first change, and again whenever it changes. A yes that does not name the workspace is not a yes: ask again, with its name. Under a coding agent, every command that is not a read prints `workspace: <id> (<source>)` on stderr: stop when it is not the workspace the person approved. A `kenso.json` in a folder holds that folder's workspace.
+Name the workspace again whenever it changes. A yes that does not name the workspace is not a yes: ask again, with its name. Under a coding agent, every command that is not a read prints `workspace: <id> (<source>)` on stderr: stop when it is not the workspace the person approved. A `kenso.json` in a folder holds that folder's workspace.
 
 ## 5. Spend
 
-These rules hold in every Kenso skill.
-
 - A bounded request ("find emails for these 200 people") covers that scope and nothing wider. An open one ("find me leads") needs a row count and a budget from the person first.
-- Sample first. When a paid step covers more than 25 records, or the estimate's `credits.needed` is over 10, run 3 to 5 records first, show the result and the projected cost of the rest, and ask before the rest. These four numbers are thresholds of this contract, not prices.
+- Sample first. When a paid step covers more than 25 records, or the estimate's `credits.needed` is over 10, run 3 to 5 records first, show the result and the projected cost of the rest, and ask before the rest.
   - A workflow samples on the full ids file, never on a separate file of a few ids, which the full run would start again: `kenso workflows run` with a `--max-credits` that covers 3 to 5 records starts only those. After the yes, run the same command with only `--max-credits` changed: it stops with `already_started`, and its `next` runs only the records the sample did not start.
   - Any other paid batch: sample with a file of 3 to 5 rows, then run the rest from a file without them.
 - Prices come from a `--dry-run`, `kenso credits quote` or `kenso credits rate-card`, never from memory or from a skill.
-- `Effect: write.` or `Effect: send.` in a command's help is not proof that it is free: not every route that charges is marked, and `kenso workflows run` is a send that charges for its steps. The dry run or `kenso credits quote` is the authority.
+- `Effect: write.` or `Effect: send.` in a command's help does not mean it is free: `kenso workflows run` is a send that charges for its steps. Trust the dry run or the quote.
 - Ask once, with one approval block, and wait for the yes, also when `credits.needed` is 0:
 
 ```text
@@ -147,7 +145,7 @@ Sends, launches, CRM writes and schedule changes need a yes that names the campa
 - A **signal** is an event that starts a workflow: hiring, funding, a job change, a website visit, a reply. `kenso signals types` lists them; the `signals` skill watches for them.
 - A **tool** is one command you run yourself (`kenso discover` finds it) or one MCP operation.
 
-The first run of a workflow template is five commands: `init --template`, `push`, `test`, `push --publish --expected-hash` with the hash `test` printed, and `run`. Check the file after every edit, and dry-run the run before the paid one:
+The first run of a workflow template. Check the file after every edit, and dry-run the run before the paid one. `--expected-hash` takes the hash `test` printed:
 
 ```bash
 kenso workflow-templates list
@@ -160,15 +158,22 @@ kenso workflows run qualify.workflow.json --ids ids.txt --max-credits <cap> --dr
 kenso workflows run qualify.workflow.json --ids ids.txt --max-credits <cap> --wait --out results.csv --yes
 ```
 
-Queued runs can wait up to 15 minutes before they start, longer than many coding agents let one command run. So run the `--wait` command in the background with no pipe and read its result when it ends, or add `--timeout 5m` and run the same command again while the summary's `waiting` is above 0: a rerun starts nothing again, follows only this input's runs and rewrites the `--out` file. A run still queued or running is not a failure: say so in the final reply, with that command to check it.
+A queued AI step can wait up to 15 minutes, longer than many coding agents let one command run. So run the `--wait` command in the background with no pipe and read its result when it ends, or add `--timeout 5m` and run the same command again while the summary's `waiting` is above 0: a rerun starts nothing again and rewrites the `--out` file. A run still queued or running is not a failure: say so in the final reply, with that command to check it.
 
 ## 8. Your own agent plan: kenso work
 
-Every workspace has `kenso work`: it runs Kenso AI steps, each lead's campaign image included, on your own Claude or Codex plan, at no Kenso cost. A member picks My agent per kind in Settings > AI work. A sales script write Kenso starts for your agent waits there too: its model calls are Background AI (`background_ai`) items for the member who started it, whatever that kind is set to. Once they are answered, the write ends `succeeded` with the script document in its job `result`, and no script is saved yet. To keep it, save it with `kenso call-scripts create`, `result.document` (not the whole `result`) as the body's `document` and `source` `written`, or with Open in editor in the app, unless `result.scriptId` is set: then the server saved the draft, open it with `call_scripts get` and create nothing. Check with `kenso work status`: it lists what waits for your agent, and answers `not_found` only where agent work is turned off for the workspace. When most of an estimate is AI steps, name this to the person as an option before they approve.
+Every workspace has `kenso work`: it runs Kenso AI steps, each lead's campaign image included, on your own Claude or Codex plan, at no Kenso cost. A member picks My agent per kind in Settings > AI work. When most of an estimate is AI steps, name this to the person as an option before they approve.
 
 ```bash
 kenso work status
 ```
+
+It lists what waits for your agent, and answers `not_found` only where agent work is turned off for the workspace.
+
+A sales script write Kenso starts for your agent waits there too, as Background AI (`background_ai`) items for the member who started it, whatever that kind is set to. Once they are answered, the write ends `succeeded` with the script document in its job `result`:
+
+- `result.scriptId` is set: the server saved the draft. Open it with `call_scripts get` and create nothing.
+- Otherwise no script is saved yet. To keep it, use Open in editor in the app, or `kenso call-scripts create` with `result.document` (not the whole `result`) as the body's `document` and `source` `written`.
 
 ## 9. The final reply
 

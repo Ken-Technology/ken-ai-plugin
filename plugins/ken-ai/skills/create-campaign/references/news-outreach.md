@@ -33,9 +33,7 @@ A story names a company when it is about a specific vendor, customer or competit
 3. **Make no accusation of your own.** Never call the company negligent, insecure, failing or at fault, and quote no one you did not read in a source.
 4. **Never blame the reader's vendor beyond the report.** The reader chose that vendor. Write about what the reader can do now, never that they chose badly or should leave.
 5. **No fear.** No "you could be next", no countdowns, no worst case the report does not give.
-6. **Leave the named company out of the audience.** Never write to its own staff about its own trouble.
-
-The person who reviews the plan sees a "names a company" warning, and the plan summary says the story names a company.
+6. **Leave the named company out of the audience.** Never write to its own staff about its own trouble: put it in `excludeCompanies`.
 
 ## Rules for every story
 
@@ -48,7 +46,7 @@ The person who reviews the plan sees a "names a company" warning, and the plan s
 ## The plan
 
 - **Angle.** Each segment's angle carries the story, because the copy is written from the segment: what happened, the outlet and the date ("The Compliance Wire reported on 12 November that ..."), why it matters to that buyer, and, for a story that names a company, the rule "state only what the outlet reported; no blame". Keep each angle under 400 characters.
-- **Audience.** A `direct` story starts from the story's suggested industries, countries and keywords, plus the buyer titles; check each value before you count. A `vendor` story starts from the vendor's customers: their company names in the `currentCompanies` filter, plus the buyer titles. Offer the customers of similar vendors as an optional second segment, never by default. Put the named company in `excludeCompanies`.
+- **Audience.** A `direct` story starts from the story's suggested industries, countries and keywords, plus the buyer titles; check each value before you count. A `vendor` story starts from the vendor's customers: their company names in the `currentCompanies` filter, plus the buyer titles. Offer the customers of similar vendors as an optional second segment, never by default. Put every company the story names in `excludeCompanies`, for either angle type.
 - **Segments.** One to three, by buyer. Split by vendor only when the copy would really differ.
 - **Summary.** One line names the story, the outlet and the date, and says so when the story names a company.
 
@@ -87,7 +85,7 @@ Audience: compliance leads at Fieldstone's customers. Fieldstone itself is exclu
 >
 > Hi Sam, The Compliance Wire reported on 12 November that Fieldstone Compliance took its evidence portal offline for two days after a security incident. If your audit is close, an independent check that your evidence is complete may help. We run that review in a week. [One proof point.] Open to a short call?
 
-What it does not say: that Fieldstone was at fault, that customer data leaked, or that Sam should leave Fieldstone. The report said none of it.
+What it does not say, because the report did not: that Fieldstone was at fault, that customer data leaked, or that Sam should leave Fieldstone.
 
 ### A trend story (`direct`)
 

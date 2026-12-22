@@ -1,10 +1,10 @@
 # Plan Templates
 
-The plan keeps a single top-level `# {Campaign Name}` H1. That name is the created campaign's name. Segments are platform rows, so the plan never names local paths.
+The plan keeps a single top-level `# {Campaign Name}` H1. That name is the campaign's name.
 
 ## Where the plan lives
 
-With Knowledge, the plan is the body of the campaign's one Knowledge file, `Campaign plan - <campaign name>`, in the workspace's top folder, tagged `campaign-plan` and `campaign-<campaign id>` (campaign-planning's Store the Plan section has the calls). Without Knowledge, the plan stays in the conversation and is not saved in the workspace.
+With Knowledge, the plan is the campaign's one Knowledge file, `Campaign plan - <campaign name>`, in the workspace's top folder, tagged `campaign-plan` and `campaign-<campaign id>` (campaign-planning's Store the Plan section has the calls). Without Knowledge, it stays in the conversation and is not saved in the workspace.
 
 Later stages add their notes to the same file, each under its own `##` heading, so a section update (`section={"heading": ..., "body": ...}`) changes one part and keeps the rest:
 
@@ -25,7 +25,7 @@ Later stages add their notes to the same file, each under its own `##` heading, 
 [dated entries, newest last]
 ```
 
-Inside a section, use `###` and deeper: the next `##` heading ends the section.
+Inside a section, use `###` and deeper: the next `##` heading ends the section. The plan never names local paths.
 
 ## AI mode (sub-ICP segments, default)
 
@@ -84,10 +84,7 @@ Inside a section, use `###` and deeper: the next `##` heading ends the section.
 - **Sequence outline**: {2-6 steps, one line each}
 
 ### Segment 2: {Name}
-- **Sub-ICP**: {Who}
-- **Angle**: {How}
-- **Relevant Proof**: {What proof}
-- **Sequence outline**: {Steps}
+[Same four lines, for each further segment]
 ```
 
 ## Percentage mode (sequence A/B test)
@@ -102,7 +99,7 @@ percentage
 
 ### Default Segment (baseline / control arm)
 - **Weight**: 34
-- **Role**: The variant the other arms are measured against. Gets its share of traffic and runs its own sequence.
+- **Role**: The arm the others are measured against. Gets its share of traffic and runs its own sequence.
 
 ### Arm 1: {Name}
 - **Weight**: 33
@@ -110,10 +107,12 @@ percentage
 
 ### Arm 2: {Name}
 - **Weight**: 33
-- **Sequence hypothesis**: {...}
+- **Sequence hypothesis**: {What it tests}
 ```
 
 ## Improvement-driven plan
+
+Same plan, with these parts changed:
 
 ```markdown
 # {Campaign Name} - Iteration [N]
