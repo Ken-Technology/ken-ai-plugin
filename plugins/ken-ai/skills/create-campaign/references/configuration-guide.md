@@ -126,7 +126,7 @@ AI variables are **per segment**. Campaign-level variables are a fallback only f
 
 Qualification, segmentation, and lead scoring share one evaluation-only model pass per contact:
 
-- The first qualification, segmentation, or scoring pass that finds a contact not yet evaluated makes one call covering every lane the campaign has on. Later lanes skip already-evaluated contacts.
+- The first qualification or segmentation pass that finds a contact not yet evaluated makes one call covering every lane the campaign has on. Later lanes skip already-evaluated contacts. A manual scoring run asks only the score, and the segment when segmentation is on: a contact with no verdict still waits for the qualification pass.
 - **Qualification** (workflow 1 on): one yes/no "qualified" question built from the audience, qualification, and disqualification fields. A probability above 0.40 stores qualified.
 - **Segmentation** (workflow 4 on, at least two buildable segments): one choice over the segment descriptions, with Default listed last. Confidence at or above 0.6 stores the chosen segment; below that, or on an unrecognized choice, the contact goes to Default.
 - **Lead score**: included whenever either lane runs, and always in manual scoring runs. Scores persist 1-10 (1 = no fit, 10 = perfect fit) and do not change qualification.
