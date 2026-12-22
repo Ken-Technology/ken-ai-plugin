@@ -33,7 +33,8 @@ It answers `passed` and `faults`. Each fault has a `code`, a `severity` (`hard` 
 1. Fix every `hard` fault at its `path`, as its `message` and "Repairs" below say, and nothing else: the same ids, the same stages, the same words wherever a fault does not touch them.
 2. Call `check` again on the fixed document. Fix and check again at most 3 rounds. When `hard` faults are still there after the third round, stop: save nothing, tell the person each one by its `message`, and offer to keep fixing them or to hand the script over as the two files of step 6.
 3. A `soft` `quote` fault means `check` did not read that file (it reads 20 whole at most): look the quote up yourself in the text `knowledge(operation="get", file_id=...)` returns, and when it is not there word for word, repair it as a `hard` one. Never leave it for the person.
-4. Fix any other `soft` fault when the fix is plain, such as a long sentence or a long default path. Leave the rest for the person, in step 7.
+4. A `stale_quote` fault is soft too: the Knowledge file held the quote and changed since. Its `message` names the file and holds the old quote. Repair it as a quote that is not word for word: the file may say something else now.
+5. Fix any other `soft` fault when the fix is plain, such as a long sentence or a long default path. Leave the rest for the person, in step 7.
 
 When the `call_scripts` tool has no `check` operation, or `check` answers 404 (call scripts are off for this workspace, or you are not an Admin), you cannot save the script either, so it goes to the person as files. Read it once against the publish rules in `references/format.md`, the call type's required stages in `references/call-types.md` and the limits in `references/standard.md`, look up every quote word for word in the item its `ref` names, as the tool returned it, and tell the person it did not go through the server's script checks.
 
