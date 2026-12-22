@@ -58,7 +58,7 @@ Every `id` (product lines, stages, lines, questions, follow-ups, branches, objec
 - `answers[]`: `{id, buyerAsks, say, src}`. `buyerAsks` lists the ways the question comes; `say` answers it from Knowledge; `src` the ids of its sources. A worry or pushback ("What if it doesn't work out?") is an objection, not an answer.
 - `qualification`: `{mustLearn, disqualifiers}`. A disqualifier is `{id, when, say, goTo}`, where `goTo` is a `not_fit` or `not_now` ending.
 - `endings[]`: `{id, kind, when, say, nextStep}`. `kind` is `next_step`, `closed_won`, `not_fit`, `not_now` or `handoff`; `when` is how the call went to end this way; `say` the closing words; `nextStep` what happens after the call (may be `""` for `not_fit`).
-- `sources[]`: `{id, ref, quote}`. `ref` names where the quote is in Knowledge (the item's `citationId`, or its file); `quote` is 10 to 25 words copied exactly from one sentence there, never fewer: a price, number or term Knowledge gives only in a table, a list, a heading or a shorter sentence gets no source (`references/standard.md`, section 2). A source backs the wording; it never widens what the script may claim. A recorded call is never a source for a fact about the company.
+- `sources[]`: `{id, ref, quote}`. `ref` is where the quote is: `k:f<fileId>` for a Knowledge file (a `citationId` of `kfl_812` or `kfl_812_l14` gives `k:f812`; for any other `citationId`, such as a fact's `kfa_812`, quote the file that says it), or `call:<meetingId>` for a recorded call (`mtg_812` gives `call:812`). Any other form is a fault, a `citationId` or a file name included. `quote` is 10 to 25 words copied exactly from one sentence there, never fewer: a price, number or term Knowledge gives only in a table, a list, a heading or a shorter sentence gets no source (`references/standard.md`, section 2). A source backs the wording; it never widens what the script may claim. A recorded call is never a source for a fact about the company.
 - `src`, on a product line, a line or an answer, is always a list of source ids, `[]` when the item relies on no company fact: `"src": ["src_price", "src_terms"]`. The API saves the document as written and no publish rule reads `src`; a list is what Ken's own script writer stores, so write a list, never a bare id or `null`.
 
 ## How the call flows
@@ -80,7 +80,7 @@ The publish does not check two more rules this standard needs, so check them too
 
 ## Worked example
 
-An invented company. Rotaly's Knowledge holds four sentences, in four files: "Rotaly puts every clinic on one rota, and staff swap shifts from their phones without calling the office." (Product overview), "Rotaly costs 4 dollars per staff member a month, billed monthly with no annual contract." (Pricing), "Rotaly is built for dental and medical practices with two to forty sites that share staff." (Who we serve), and "Rotaly connects with Dentrix and Open Dental to keep staff lists in sync." (Integrations). Its cold call for practice managers, 4 minutes:
+An invented company. Rotaly's Knowledge holds four sentences, in four files: "Rotaly puts every clinic on one rota, and staff swap shifts from their phones without calling the office." (Product overview, `kfl_311`), "Rotaly costs 4 dollars per staff member a month, billed monthly with no annual contract." (Pricing, `kfl_312`), "Rotaly is built for dental and medical practices with two to forty sites that share staff." (Who we serve, `kfl_318`), and "Rotaly connects with Dentrix and Open Dental to keep staff lists in sync." (Integrations, `kfl_325`). Its cold call for practice managers, 4 minutes:
 
 ```json
 {
@@ -483,22 +483,22 @@ An invented company. Rotaly's Knowledge holds four sentences, in four files: "Ro
  "sources": [
   {
    "id": "src_core",
-   "ref": "Product overview",
+   "ref": "k:f311",
    "quote": "Rotaly puts every clinic on one rota, and staff swap shifts from their phones without calling the office."
   },
   {
    "id": "src_price",
-   "ref": "Pricing",
+   "ref": "k:f312",
    "quote": "Rotaly costs 4 dollars per staff member a month, billed monthly with no annual contract."
   },
   {
    "id": "src_sites",
-   "ref": "Who we serve",
+   "ref": "k:f318",
    "quote": "Rotaly is built for dental and medical practices with two to forty sites that share staff."
   },
   {
    "id": "src_pms",
-   "ref": "Integrations",
+   "ref": "k:f325",
    "quote": "Rotaly connects with Dentrix and Open Dental to keep staff lists in sync."
   }
  ]

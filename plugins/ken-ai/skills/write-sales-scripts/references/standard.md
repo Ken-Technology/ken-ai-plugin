@@ -25,7 +25,7 @@ Before you finish, reread every spoken line, pitch, proof, price, objection repl
 - `quote` is copied character for character from ONE sentence of the Knowledge text, 10 to 25 words long: same spelling, apostrophes, digits and symbols. No ellipses, no joining two sentences, no edits.
 - Take quotes from plain prose sentences, not from a table, a list, a heading or text holding markdown. A price, a number or a term is quoted inside its whole sentence, never as a fragment (`$40/mo base + $6/mo per user`, `Starting at $300 per month`). When Knowledge gives it only in a table, a list, a heading or a sentence under 10 words, the line still says Knowledge's figure and carries no source for it: never save a quote under 10 words.
 - A quote you cannot find word for word in the item its `ref` names is left out, together with the claim that leans on it.
-- `ref` names where the quote is: the Knowledge item's `citationId`, or the file it is in.
+- `ref` names the Knowledge file the quote is in, as `k:f<fileId>`, never a `citationId` or a file name: see `sources[]` in `references/format.md`.
 - Never cite a recorded call for a fact about the company. A call can back only how a buyer words something.
 
 ## 3. Spoken words
