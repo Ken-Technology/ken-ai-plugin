@@ -82,7 +82,7 @@ A queued email reply waits 5 minutes before it sends. `threads(operation="cancel
 - `replies(operation="reply-templates-list")` and `replies(operation="reply-templates-get", reply_template_id=12)`: `name`, `description`, `body`, `authorSource` (`user` or `agent`).
 - `channel="email"` lists only email templates and `channel="imessage"` only iMessage ones; with no channel the list has the email templates only. An iMessage template carries `channel` `imessage` and `firstTextSafe`: true when its body has no link, email address, phone number or money amount, so it can start a conversation.
 - Bodies keep raw tokens such as `{firstName}`. You fill them yourself: the app does it only when a person inserts a template.
-- An edit or a delete works on a template a person wrote too, and an edit then reads `authorSource` `agent`. Do either only when the user asks.
+- An edit or a delete works on a template a person wrote too, and an edit then reads `authorSource` `agent`. Do either only when the user asks, and once they say yes.
 
 ## Reply agent settings
 

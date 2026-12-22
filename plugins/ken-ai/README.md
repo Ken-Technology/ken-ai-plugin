@@ -79,5 +79,6 @@ The server URL has not changed. Configs that already name the server `ken` keep 
 | `today-review` | See what needs you today, draft or fix the touches you flag, snooze or skip the rest. You approve what waits for you. |
 | `workflows` | Build a workflow from a goal: ask for the gaps, map each requirement to a step, fill it step by step, test, publish, recover runs. |
 | `write-sales-scripts` | Write the workspace's script for one call type from Knowledge and recorded calls, audit every fact, and save a draft or hand over a file. |
+| `write-templates` | Write a reply or WhatsApp template from what it is for, an example or a reply you wrote, and save it for the team. |
 
 Generated from `mcp/src/ken_mcp/skills` in ken-backend by `mcp/scripts/build_skill_packages.py`; do not edit by hand.
