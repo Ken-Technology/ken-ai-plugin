@@ -21,7 +21,7 @@ Every call takes `client_id`, the workspace id. Send it on every call when the u
 
 ## Step 0 - Check what you can use
 
-Each part has its own switch: Meetings (briefs, transcripts, the CRM preview), Kenso Notetaker (its own recordings and call scores), a connected calendar (events and open times), Scheduler (booking links), Accounts, Opportunities and Knowledge. Reading meetings needs Meetings view; saving a brief, scoring a call and creating or updating an event need Meetings edit. Every member who can reply reads and drafts on email threads.
+Each part has its own switch: Meetings (briefs, transcripts, the CRM preview), Kenso Notetaker (its own recordings), a connected calendar (events and open times), Scheduler (booking links), Accounts, Opportunities and Knowledge. Reading meetings needs Meetings view; saving a brief and creating or updating an event need Meetings edit. Every member who can reply reads and drafts on email threads.
 
 When an operation is not listed for you, or answers 404 `not_found` on every id, that part is off for this workspace or this seat. Skip it, tell the user in one sentence which part is not on, and carry on with the rest. Do not retry it. If `meetings` itself is missing, say meeting briefs are not available to this connection and send the user to their calendar in Kenso: `https://app.ken.so/<workspace id>/calendar`.
 
@@ -96,8 +96,8 @@ From the transcript only, with the minute it was said:
 
 When the user wants coaching on the call:
 
-- With the `coaching` tool: `coaching(operation="get-review", meeting_id="mtg_812")` returns each scorecard criterion scored 1 to 5 with the words behind it, and up to three moments to handle differently; `coaching(operation="review-call", meeting_id="mtg_812")` reviews the call now when it has none. Lead with the moments. A 404 that names the `call_coaching` flag means coaching is off in that workspace: score the call instead.
-- Without it: `meeting_notes(operation="score-call", meeting_id="mtg_812")` scores the transcript against the workspace's rubric, or Kenso's default, and saves the score; `meeting_notes(operation="get-score", meeting_id="mtg_812")` reads a saved one (404 "never scored" when there is none). Lead with the two lowest criteria and their reasons. A 409 `no_transcript` means there is nothing to score. A 409 `conflict` that names the coaching review means the workspace has call coaching, which replaced this score: nothing was scored. Do not retry: tell the user so, and send them to the meeting's Coaching tab in Kenso. Read the rubric with `meeting_notes(operation="notetaker-score-rubric-get")`, and change it only when an admin asks.
+- With the `coaching` tool: `coaching(operation="get-review", meeting_id="mtg_812")` returns each scorecard criterion scored 1 to 5 with the words behind it, and up to three moments to handle differently; `coaching(operation="review-call", meeting_id="mtg_812")` reviews the call now when it has none. Lead with the moments. A 404 that names the `call_coaching` flag means coaching is off, or the meeting or its review is not the user's to see: name the two weakest moments as below, and leave the Coaching tab out.
+- Without it: name the two weakest moments from the transcript (the money layer skipped, a next step without a date, an objection left open), each with the minute it was said, and add that the meeting's Coaching tab in Kenso holds the full review where coaching is on.
 
 ### 3. Show the CRM changes
 
