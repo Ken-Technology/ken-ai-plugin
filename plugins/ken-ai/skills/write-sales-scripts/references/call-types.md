@@ -31,7 +31,6 @@ Stage order (required kinds: open, qualify, next_step): open -> qualify -> (a sh
 Must have:
 - Open: rep name and company, names exactly what the lead did (from the CRM or what the user said), checks that now still works, and asks what prompted it, all in the open stage: "What made you {fill in the form} this week?"
 - Qualification is 3 to 6 questions in total, no more, that decide fit and urgency for this company: the need, who decides and who else is involved, timing, and Knowledge's own rule-ins and rule-outs (size, region, plan, use case). Questions about company size, tools in use or role carry skipIfKnown (the form often holds them).
-- `mustLearn` lists what the person taking the next call needs, so the buyer is not asked twice.
 - Which product line fits is decided by the answers: a branch per answer that sends to one line.
 - The rep recommends ONE next step that fits what the lead said (demo, trial, specialist call, self-serve start) and books it on the call with a specific day and time, and who will be on it.
 - A lead who asks the price before qualification: say Knowledge's price plainly, or why two or three answers are needed first, or that Knowledge has no list price and how they get a quote, as Knowledge describes it.
@@ -48,10 +47,9 @@ Stage order (required kinds: open, agenda, discover, recap, next_step): open -> 
 
 Must have:
 - Agenda: says how long the call takes, what will happen (I'll ask about X, share what's relevant, agree whether a next step makes sense), says plainly that a no is a fine outcome too, and asks the buyer to agree or add to it.
-- Problem in depth: for a problem the buyer names, ask for a recent example, how long it has gone on or what they tried, and what it costs in money, time or people, before moving to another problem. digDeeper on at least three questions.
+- Problem in depth: for a problem the buyer names, ask for a recent example, how long it has gone on or what they tried, and what it costs in money, time or people, before moving to another problem.
 - Ask what happens if nothing changes, and what a good outcome would look like in their own words.
 - Decision: who else is involved, how and by when they decide, and whether money is set aside or how it gets approved.
-- Questions about size, tools in use and role carry skipIfKnown.
 - Nothing about the product is pitched before the recap: no line, question or branch `say` before it names a product line, plan, price, result or what the company does. Only an objection the buyer raises ("just tell me what you do", "what does it cost") answers that early. The recap plays back situation, problem and impact with slots for the buyer's own words ("You said {problem}, it costs {impact}, and you want {outcome} by {date}") and asks them to confirm or correct it.
 - After the recap, present only the one line or part that answers what they named, under two minutes, chosen by a branch on their answers.
 - A buyer who asks the price early: give it plainly if Knowledge states it, or say honestly why two or three answers are needed first, or that Knowledge has none and how they get a quote, as Knowledge describes it.
@@ -72,11 +70,10 @@ Must have:
 - Each demo stage: names the problem it answers in the buyer's words, shows the outcome (not a tour of screens), stays under a minute of rep speech (at most 4 short lines) before a specific check-in question such as "Would that replace {their current step}?".
 - Order follows the buyer's priorities: a branch in the recap sends the rep to the stage for their top priority first.
 - Say what to leave out: parts the buyer did not raise are skipped or offered as a choice ("We can also look at X, or skip it. Your call."), not toured.
-- A buyer asks for something Knowledge does not say the company does: say plainly it is not offered or that you will confirm by a day, and do not promise it.
 - Price: when the buyer asks, give Knowledge's price for the line that fits, plainly, then ask a question; or say honestly Knowledge has no list price and how they get a quote, as Knowledge describes it.
 - Next step: time is kept for it. Propose one specific step tied to how this buyer decides (a trial, a proposal review with the decider, a technical call) with a date and who attends.
 
-Objections or branches (at least 5): how are you different from {an alternative Knowledge names}; what does it cost, asked before the script reaches price (Knowledge's price for the line that fits, or why one answer is needed first, or who sends the quote or how it is requested, as Knowledge describes it, never a time Knowledge does not give); the price is more than they expected; I need to show this to someone else (book them in); a second person joins who was not in earlier calls (two-sentence recap, ask what they need to see); we don't have time for this now; does it do X (not in Knowledge).
+Objections or branches (at least 5): how are you different from {an alternative Knowledge names}; what does it cost, asked before the script reaches price (Knowledge's price for the line that fits, or why one answer is needed first, or who sends the quote or how it is requested, as Knowledge describes it, never a time Knowledge does not give); the price is more than they expected; I need to show this to someone else (book them in); a second person joins who was not in earlier calls (two-sentence recap, ask what they need to see); we don't have time for this now; does it do X, when Knowledge does not say so (say plainly it is not offered or that you will confirm by a day, and do not promise it).
 
 Endings: dated next step (next_step), not a fit (not_fit), not now with a date (not_now), handoff to a specialist with a booked time (handoff).
 

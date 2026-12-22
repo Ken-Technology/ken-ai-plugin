@@ -5,15 +5,13 @@ description: Build, edit and manage Studio templates - start one from the Kenso 
 
 # Studio templates
 
-Studio is Library > Studio in Kenso. A template is built once (a reverse demo, audit, report, landing page, event invite, calculator, recruiting page or cold email) and Kenso fills a copy of it for each account: a Studio page on the workspace's own link host. This skill covers the template itself: start it, write its files, check them, preview them on real accounts, publish, and manage versions, datasets and campaign pins.
-
-Filling a template for one account, prospect or candidate, and sending each person their link, is the `studio-asset` skill.
+Studio is Library > Studio in Kenso. A template is built once and Kenso fills a copy of it for each account: a Studio page on the workspace's own link host. This skill covers the template itself. Filling one for an account, prospect or candidate, and sending each person their link, is the `studio-asset` skill.
 
 Every call takes `client_id`, the workspace id. Send it on every call when the user can see more than one workspace.
 
 ## Step 0 - Check Studio is on
 
-Studio is in beta behind the workspace's `studio` flag, and its operations are staff exposure until the flag is on for the workspace.
+Studio is in beta behind the workspace's `studio` flag.
 
 - If `studio_templates` is not in your tool list, or `studio_templates(operation="list")` answers 404, Studio is not on for this workspace. Say so in one sentence and point to https://app.ken.so/<workspace id>/studio. Do not retry, and never read the 404 as "no templates".
 - A 404 on one id while other calls work means the id belongs to another workspace or was deleted. Check `client_id` and the id.
@@ -25,10 +23,10 @@ The "Build with your agent" and "Edit with your agent" buttons in Studio hand th
 
 | The user says | Start at |
 |---|---|
-| "Build a new Kenso Studio template." | Step 1 |
-| "Build Kenso Studio template 41." or "Edit Kenso Studio template 41." | `studio_templates(operation="get", template_id=41)`, `studio_templates(operation="pull", template_id=41)`, then Step 3. Ask what to change when the user has not said |
+| "Build a new Studio template." | Step 1 |
+| "Build Studio template 41." or "Edit Studio template 41." | `studio_templates(operation="get", template_id=41)`, `studio_templates(operation="pull", template_id=41)`, then Step 3. Ask what to change when the user has not said |
 | "Which templates do we have?" | `studio_templates(operation="list")`, then "Manage templates" |
-| "Fill the pages waiting for your agent on template 41." | The `studio-asset` skill |
+| "Fill the pages waiting for your agent on Studio template 41." | The `studio-asset` skill |
 
 Work through to the end of the ask without stopping between steps. A build ends with a pushed draft that validates and 3 previews (Step 5). Publish (Step 6) only when the user asked for it.
 
@@ -40,18 +38,18 @@ Ask, or read from the conversation:
 2. What the reader should do next: book a call, reply, save a seat, run the numbers.
 3. Which accounts it runs on: named accounts, a stage, or a campaign's companies or candidates.
 
-Pick the type and the closest starter:
+Pick the type:
 
-| `template_type` | Pick it when the page | Starter |
-|---|---|---|
-| `reverse_demo` | shows the account work you already did for them | `rd-doc` (doc with PDF), `rd-ken-native`, `rd-your-product` (your own endpoint) |
-| `audit` | lists what gets in a buyer's way on their own site, with fixes | `audit-rewrites` |
-| `report` | puts the account next to its peers, from your data | `benchmark-report` |
-| `landing_page` | retells your closest customer story for them | `case-study` |
-| `event` | invites them to a dinner or webinar and saves the seat | `event-invite` |
-| `calculator` | lets them run the numbers, then book | none for now, see `references/calculator.md` |
-| `recruiting` | pitches a role to one candidate, or shows the roles that fit them (flag `recruiting`) | `role-pitch`, `roles-for-you` |
-| `other` | fits none of these, or is a cold email (`template_format="email"`, flag `studio_email`) | none, start blank |
+| `template_type` | Pick it when the page |
+|---|---|
+| `reverse_demo` | shows the account work you already did for them |
+| `audit` | lists what gets in a buyer's way on their own site, with fixes |
+| `report` | puts the account next to its peers, from your data |
+| `landing_page` | retells your closest customer story for them |
+| `event` | invites them to a dinner or webinar and saves the seat |
+| `calculator` | lets them run the numbers, then book |
+| `recruiting` | pitches a role to one candidate, or shows the roles that fit them (flag `recruiting`) |
+| `other` | fits none of these, or is a cold email (`template_format="email"`, flag `studio_email`): start blank, since the Kenso template library has no email template yet |
 
 `template_format` is `page` (web only), `doc` (web plus a PDF download) or `email`.
 
@@ -65,7 +63,21 @@ Check what exists first: `studio_templates(operation="list", template_type="audi
 
 The copy gets the source's latest published files (else its draft) and its datasets as draft version 1. Pages and links are not copied.
 
-To start from the Kenso template library, search it with `studio_templates(operation="starters-list", q="deal room")` (filters `type`, `category`, `needs` and `featured`; each template has `slug`, `name`, `type`, `format`, `description`, `category`, `tags`, `needs`, `coverUrl` and `samples` with a preview `url`). Read one's sections and recipe with `studio_docs(operation="starters-get", slug="deal-room")`, then copy it:
+Each type has a starter you copy by slug, and a playbook that explains it (Step 3): `studio_templates(operation="create", starter_slug="audit-rewrites", name="Site notes")`.
+
+| `template_type` | Starter |
+|---|---|
+| `reverse_demo` | `rd-doc` (doc with PDF), `rd-ken-native`, `rd-your-product` (your own endpoint) |
+| `audit` | `audit-rewrites` |
+| `report` | `benchmark-report` |
+| `landing_page` | `case-study` |
+| `event` | `event-invite` |
+| `calculator` | `roi-calculator` |
+| `recruiting` | `role-pitch`, `roles-for-you` |
+
+Except for `roi-calculator`, `starters-list` does not show these, and `starters-get` answers 404 for them.
+
+The Kenso template library has more. Search it with `studio_templates(operation="starters-list", q="deal room")` (filters `type`, `category`, `needs` and `featured`), read one's sections and recipe with `studio_docs(operation="starters-get", slug="deal-room")`, then copy it:
 
 `studio_templates(operation="create", starter_slug="deal-room", name="Deal room for Brightwave")`
 
@@ -75,16 +87,18 @@ Then read the files with `studio_templates(operation="pull", template_id=41)`. T
 
 ## Step 3 - Write the bundle
 
-Open the bundle reference before you write or fix any file: `load_skill("studio-template", reference="references/studio-template-builder.md")`. It holds `studio.json`, the slot schema subset, fallbacks, Liquid, Kenso variables, the four kit snippets, the Content Security Policy, links, recipe steps and every validation rule id with its fix. Then open the playbook for your type: `references/reverse-demo.md`, `audit.md`, `report.md`, `landing-page.md`, `event.md`, `calculator.md`, `recruiting.md` or `email.md`.
+Open the bundle reference before you write or fix any file: `load_skill("studio-template", reference="references/studio-template-builder.md")`. Then open the playbook for your type: `references/reverse-demo.md`, `audit.md`, `report.md`, `landing-page.md`, `event.md`, `calculator.md`, `recruiting.md` or `email.md`.
 
 The bundle is `studio.json`, `template.liquid`, an optional `fallback.liquid`, `assets/` and `samples/`. Keep three samples: a full one, a shared one (`"person": null`) and a partial one (some slots missing).
 
 - With no shell (Claude Desktop, claude.ai, ChatGPT), keep the files in the conversation and send them inline in `text_files`. Add an image from a public URL with `files={"assets/logo.png": {"fromUrl": "https://example.com/logo.png"}}` (5 MB at most).
 - Reference assets as `{{ asset_url | append: '/logo.png' }}`, never as a relative `assets/logo.png`.
 - Recipe prompts use facts from their inputs only. Put a `requires` on every prompt that writes from a search or tool result, so an empty result falls back instead of inventing people.
-- Recipes read Knowledge through the `knowledge.context` pack: bind `knowledge.stable` (instructions, company files, the same for every account) or `knowledge.scoped` (the page's account's files, signals and facts). There is no flat `knowledge.offer`, so that bind falls back. With the `knowledge` flag off the pack is empty and a `knowledge.*` bind falls back too.
+- Recipes read Knowledge through `knowledge.stable` (instructions, company files, the same for every account) or `knowledge.scoped` (the page's account's files, signals and facts). There is no flat `knowledge.offer`, so that bind falls back. With the `knowledge` flag off the pack is empty and a `knowledge.*` bind falls back too.
 
-**Brand kit.** Style the page from the workspace brand kit, never from a color or font you pick: `brand.colors.primary`, `brand.colors.accent`, `brand.fonts.heading`, `brand.fonts.body`, `brand.logo_url`, `brand.icon_url` and `brand.name`. Any of them can be null, so give each a `| default:`, assigned once at the top of `template.liquid`: `{%- assign accent = brand.colors.primary | default: '#4f00d0' -%}`. Never hard-code a brand color or font the kit has. Read the kit with `studio_docs(operation="brand-kit-get")` (flag `brand_kit`). When it is empty, offer `studio_docs(operation="brand-kit-suggest")`, which reads the workspace's website and saves nothing, and save only what the user agrees to with `studio_docs(operation="brand-kit-update", fill_empty_only=True, ...)`.
+**Brand kit.** Style the page from the workspace brand kit, never from a color or font you pick: `brand.colors.primary`, `brand.colors.accent`, `brand.fonts.heading`, `brand.fonts.body`, `brand.logo_url`, `brand.icon_url` and `brand.name`. Any of them can be null, so give each a `| default:`, assigned once at the top of `template.liquid`: `{%- assign accent = brand.colors.primary | default: '#4f00d0' -%}`. Never hard-code a brand color or font the kit has.
+
+Read the kit with `studio_docs(operation="brand-kit-get")` (flag `brand_kit`). When it is empty, offer `studio_docs(operation="brand-kit-suggest")`, which reads the workspace's website and saves nothing. Save only what the user agrees to with `studio_docs(operation="brand-kit-update", fill_empty_only=True, ...)`.
 
 ## Step 4 - Validate, then push
 
@@ -96,13 +110,15 @@ The files are laid over the stored draft, as a push would. `delete_missing=True`
 
 When `ok` is true, store the draft:
 
-`studio_templates(operation="push", template_id=41, text_files={"studio.json": "...", "template.liquid": "..."}, message="Hero, shortlist and first emails")`
+`studio_templates(operation="push", template_id=41, text_files={"studio.json": "...", "template.liquid": "..."}, message="Hero, shortlist and first emails", expected="<bundleSha256 from your last pull, or version.bundleSha256 from your last push>")`
 
-Push returns the draft `version` and its `validation`. It stores files even with errors; publish refuses them. A push after the latest version is published starts the next draft. Binaries go up through `studio_templates(operation="create-upload-url", ...)`, as the bundle reference shows.
+- Push returns the draft `version` and its `validation`. It stores files even with errors; publish refuses them. A push after the latest version is published starts the next draft.
+- 409 `concurrent_change` means the draft is not the one your `expected` names: someone else saved it, or you sent the hash from before your own last push. Take `expected` from your last push's `version.bundleSha256`. If it still fails, pull again and re-apply your change, never push your old copy over theirs.
+- Binaries go up through `studio_templates(operation="create-upload-url", ...)`, as the bundle reference shows.
 
 ## Step 5 - Preview on 3 accounts
 
-Preview renders the stored draft on the workspace's own link host. Push first: preview reads the stored version, not your working copy.
+Preview renders the stored draft on the workspace's own link host, so push first:
 
 `studio_templates(operation="preview", template_id=41, account_ids=[3101, 3102, 3103], sample="samples/full.json")`
 
@@ -111,7 +127,7 @@ Pick 3 accounts that match the brief with `accounts(operation="list", q="Fernway
 Preview in both modes before you call the build done:
 
 - **Filled layout:** with `sample`, each account renders that sample's `data` with its own Kenso variables.
-- **Fallback:** without `sample`, an account with no page renders every slot on its fallback, which is what a reader sees before the fill.
+- **Fallback:** without `sample`, an account with no page renders every slot on its fallback: what a reader sees before the fill.
 
 Each entry in `previews` has `url` (signed for 24 hours; give it to the user), `screenshots.desktop` and `screenshots.mobile` (open both when you can show images), and `consoleErrors` (must be empty). `linkIssues` lists links that block a publish. For a calculator or form, add `interact` steps and read `interact.finalScreenshot`. An email template returns `emailPreviews` instead.
 
@@ -139,17 +155,14 @@ Publish refuses with 409 `invalid_state` on validation errors (each detail names
 
 | Ask | Do |
 |---|---|
-| Which templates exist | `studio_templates(operation="list")`, filter with `template_type` |
-| One template | `studio_templates(operation="get", template_id=41)` |
 | Rename, retype, change format, slug or description | `studio_templates(operation="update", template_id=41, changes={"name": "Site notes"})`. Files change only through push |
 | Version history | `studio_templates(operation="list-versions", template_id=41)`: status, `builtBy` (`ken` or `customer_agent`) and validation per version |
 | One version | `studio_templates(operation="get-version", template_id=41, version_id=57)` for its file list and manifest; `studio_templates(operation="pull", template_id=41, version=57)` for its files |
-| Go back to an older version | `studio_templates(operation="restore-version", template_id=41, version_id=57)` copies that published version's files, binaries included, into the draft as a new version. It does not publish: validate, preview, then publish. Live pages move only with `update_live` |
+| Go back to an older version | `studio_templates(operation="restore-version", template_id=41, version_id=57)` copies that published version's files into the draft as a new version. It does not publish: validate, preview, then publish. Live pages move only with `update_live` |
 | Move one page to the new version | `studio_pages(operation="update-version", asset_id=901)`: a live page refills only the changed steps and stays on its links. Costs like a refill, so ask first |
-| Copy a template | `studio_templates(operation="duplicate", template_id=41)` |
 | Delete | only when the user asks. `studio_templates(operation="delete", template_id=41)` fails while pages are live; `force=True` retires them first, so ask before you send it |
 
-**Datasets** (CSV rows a `dataset` recipe step picks from, such as `peers` or `case-studies`): upload with `studio_templates(operation="create-upload-url", template_id=41, path="peers.csv", content_type="text/csv", size_bytes=48210)`, PUT the bytes with the returned headers, then `studio_templates(operation="datasets-create", template_id=41, name="peers", upload_id="<uploadId>")`. List them with `studio_templates(operation="datasets-list", template_id=41)`. `studio_templates(operation="datasets-delete", dataset_id=12)` removes one: pages that pick from it fall back, so ask first.
+**Datasets** (CSV rows a `dataset` recipe step picks from, such as `peers` or `case-studies`): upload with `studio_templates(operation="create-upload-url", template_id=41, path="peers.csv", content_type="text/csv", size_bytes=48210)`, PUT the bytes to the returned `url` within 15 minutes with exactly the returned `headers`, then `studio_templates(operation="datasets-create", template_id=41, name="peers", upload_id="<uploadId>")`. List them with `studio_templates(operation="datasets-list", template_id=41)`. `studio_templates(operation="datasets-delete", dataset_id=12)` removes one: pages that pick from it fall back, so ask first.
 
 **Webhook steps** (your own endpoint fills slots, as in `rd-your-product`): the endpoint checks each call with the template's signing secret. Kenso gives that secret to a person only, never to an agent: the person reads it with their own API key (`GET /v1/asset-templates/41/webhook-secret`) and sets it on the endpoint themselves. Never ask for it in a chat, and never put it in a file in the bundle or the page.
 
@@ -168,25 +181,21 @@ Pinning, unpinning or pinning an email template to a sequence step changes what 
 - Publish, `update_live`, `update-version`, `force=True` and dataset deletes change live pages: ask first and say the cost.
 - Never invent prices, customers, numbers or quotes in fallbacks, samples or prompts. Fallbacks read only Kenso variables.
 - Vendor names (the scraper, the search provider, the model) never appear on a page a prospect reads.
-- Prospects never read "reverse demo" or "demo": the Kenso template library bans both in its grade checks; keep that.
+- Prospects never read "reverse demo" or "demo". The `rd-doc` starter bans both in its grade step's `checks`: keep that, and add it to a recipe that writes outreach.
 - A structural change to a live template (new sections, new slots, a new recipe) is a new version and a publish, never a hand edit on single pages.
 - Every write is recorded as the connected user through your client, for example "Maya via Claude Code". A script that calls the MCP endpoint directly sends the header `X-Ken-Mcp-Client` with its client name.
 
 ## Credits
 
-Previews, validation, pushes, hosting and PDFs are free. Publishing is free. Pages are charged on their first link, and fills cost credits for their AI work when Kenso writes them: the `studio-asset` skill has the full table.
-
-## What this skill cannot do yet
-
-- No email template is in the Kenso template library; email templates start blank.
+Previews, validation, pushes, publishing, hosting and PDFs are free. Pages are charged on their first link, and fills cost credits for their AI work when Kenso writes them: the `studio-asset` skill has the full table.
 
 ## References
 
 Open with `load_skill("studio-template", reference="references/<file>")`:
 
-- `studio-template-builder.md`: the bundle reference (format, schema, Liquid, kit, CSP, recipe steps, every validation rule).
+- `studio-template-builder.md`: the bundle reference (format, schema, Liquid, variables, the five kit snippets, CSP, links, recipe steps, every validation rule and its fix).
 - `studio.md`: the whole Studio loop in one guide, from brief to link, runs, credits and troubleshooting.
-- Type playbooks: `reverse-demo.md`, `audit.md`, `report.md`, `landing-page.md`, `event.md`, `calculator.md`, `recruiting.md`, `email.md`.
+- The type playbooks from Step 3.
 
 ## No Kenso account yet
 

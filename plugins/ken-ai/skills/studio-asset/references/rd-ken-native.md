@@ -1,14 +1,14 @@
 # Fill guide: `rd-ken-native`, We built you a campaign
 
-Starter `rd-ken-native` 1.1.1. Type `reverse_demo`, format `page`. Page slug `campaign-preview`: `https://{host}/fernway/campaign-preview-for-maria`. Sections: `hero`, `audience`, `people`, `emails`, `cta`. The ask is a booking button, "Book 20 minutes".
+Type `reverse_demo`, format `page`. Page slug `campaign-preview`. Sections: `hero`, `audience`, `people`, `emails`, `cta`. The ask is a booking button, "Book 20 minutes".
 
-A one-page campaign preview for an account: who they should email first, six real people from Kenso Search, and the first emails to two or three of them. Lighter than `rd-doc` (no strategy, segments or funnel, no PDF), and its email core is written once by the platform's copy step and personalized per person. Like every reverse demo, the campaign sells the account's own product to the account's buyers.
+A one-page campaign preview for an account: who they should email first, six real people from Kenso Search, and the first emails to two or three of them. Lighter than `rd-doc`: no strategy, segments, funnel or PDF. It sells the account's own product to the account's buyers, never anything to the account.
 
-Read the template's own `studio.json` first (`studio_templates(operation="pull", template_id=41)`): a workspace copy may differ, and its file wins. You recognize this starter by the slug `campaign-preview` and the steps `dossier`, `why_now`, `target`, `find`, `write`, `pick`, `grade`.
+Read the workspace copy's own `studio.json` first: it may have changed slots or steps, and where it differs from this guide, the file wins.
 
 ## Before you run it
 
-- **Research on the account.** This starter reads no website. Everything it knows about the account comes from `account.dossier.summary`, `account.dossier.why_now`, `account.industry` and `account.size_band`. Check the dossier with `accounts(operation="get", account_id=3101, expand="research")`. With no dossier the targeting is a guess from industry and size: refresh the research first (`committee(operation="research", account_id=3101)`, flag `accounts_research`, charged, so ask), or pick `rd-doc`, which reads the site. A campaign page built for a lead's company has no dossier.
+- **Research on the account.** This starter reads no website. All it knows is the account's dossier, why now, `industry` and `size_band`. With no dossier the targeting is a guess from industry and size: refresh the research first (flag `accounts_research`, charged, so ask), or pick `rd-doc`, which reads the site. A campaign page built for a lead's company has no dossier.
 - **Buyers in Kenso Search's countries**: the United States, the United Kingdom, Canada, Australia, Ireland and New Zealand.
 - **The sender's booking link** for the button.
 
@@ -32,21 +32,21 @@ Read the template's own `studio.json` first (`studio_templates(operation="pull",
 1. `dossier` and `why_now` bind.
 2. `target` (prompt) writes `search`, `brief` and `audience`.
 3. `find` (Kenso Search people, requires `search`, 12) fills `people`.
-4. `write` (the `ken.copy` tool, requires `brief` and `audience`) writes `draft`. It is a model call the platform runs on every path, so it costs tokens even when your own agent fills the page. For a token-free fill, edit the template so a `prompt` step writes `draft` instead.
+4. `write` (the `ken.copy` tool, requires `brief` and `audience`) writes `draft`. The platform runs it on every path, so it is charged even when your own agent fills the page. For a token-free fill, edit the template so a `prompt` step writes `draft` instead.
 5. `pick` (prompt, requires `people` and `draft`) writes `headline`, `intro`, `shortlist` and `emails`.
 6. `grade` judges `emails` (pass at 7.5, 1 retry). Automatic fails: a dash, "reverse demo" or "demo", an email address, phone number or price, a subject of 6 words or more, or a first line that opens with "I noticed", "I saw" or "I came across".
 
 ## Your own model (executor `"agent"`)
 
-The first `prepare` runs the two binds and gives you `target` and `grade`; `find`, `write` and `pick` wait. Write `search`, `brief` and `audience`, then prepare again with them: The platform runs the search and the copy step and gives you `pick` with `people` and `draft`. Write its four slots, grade the emails in a separate call, and submit. `references/studio-fill.md` has the loop and a worked example of exactly this starter.
+`references/studio-fill.md` has the loop and a worked example of exactly this starter. The first `prepare` runs the two binds and gives you `target` and `grade`. Write `search`, `brief` and `audience`, then prepare again with them: the platform runs the search and the copy step and gives you `pick` with `people` and `draft`. Write its four slots, grade the emails in a separate call, and submit.
 
 ## Check before the first link
 
-- `state` is `ready`; `shortlist` and `emails` are `filled`. `headline` and `intro` may show their fallbacks; read them and say so.
-- The grade passed.
+The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, its latest grade passed, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. A page in review never gets a link. Then:
+
+- `shortlist` and `emails` are `filled`. `headline` and `intro` may show their fallbacks; read them and say so.
 - Every person on the shortlist came from `people`; none works at the account.
-- No email address, phone number, price, vendor or tool name, and no "demo".
-- Read the page once through its `previewUrl` (`studio_pages(operation="get", asset_id=901)`).
+- No price anywhere.
 
 ## When it goes wrong
 
@@ -54,4 +54,4 @@ The first `prepare` runs the two binds and gives you `target` and `grade`; `find
 |---|---|---|
 | `shortlist` and `emails` on fallback | the search found no one, or `target` had nothing to go on | check the dossier and the account's market; refill once, then tell the user |
 | Generic targeting | no dossier on the account | refresh the research (ask first), then refill |
-| `needs_review` | the emails failed the grade after the retry | read the reasons; refill, or a person edits it on Customize |
+| `needs_review` with both filled | the emails failed the grade after the retry | read the reasons; refill, or a person edits it on Customize |

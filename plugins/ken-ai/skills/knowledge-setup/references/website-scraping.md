@@ -1,17 +1,13 @@
 # Website Scraping Skill
 
-Pick the pages of a company website that explain what it sells and to whom, and scrape them as markdown with the platform `web` tool (Kenso's own page reader: a saved copy first, then Kenso's proxies, then the paid `cloud` and `premium` sources; each page is charged once per workspace, at the rate card's price). The pages feed client research, campaign strategy, and copy.
+Pick the pages of a company website that explain what it sells and to whom, and scrape them as markdown with the platform `web` tool. Each page is charged once per workspace, at the rate card's price. The pages feed client research, campaign strategy, and copy.
 
-When the workspace has Knowledge on, the pages Kenso keeps reading on its own are a separate list, the watched pages in the knowledge-setup skill. This playbook is for one-off reads that feed research and copy now.
+This playbook is for one-off reads that feed research and copy now. When the workspace has Knowledge on, the pages Kenso keeps reading on its own are a separate list: the watched pages in the knowledge-setup skill.
 
 ## Tools
 
-`web` takes an `operation` plus a `body` (the request, camelCase keys):
-
-- `web(operation="map", body={"url": <site_url>, "limit": 100, "includeSubdomains": false})` - list the site's URLs. Add `"search": "<term>"` to rank them by a term.
-- `web(operation="scrape", body={"url": <page_url>, "formats": ["markdown"], "onlyMainContent": true})` - scrape one page. This is the workhorse.
-
-Scrape one URL per `scrape` call. For 8 pages it is the simplest and the most reliable path.
+- `web(operation="map", body={"url": <site_url>, "limit": 100, "includeSubdomains": false})` - list the site's URLs. `"search": "<term>"` ranks them by a term, but runs the map on a paid cloud source at that source's price: leave it out unless you need it.
+- `web(operation="scrape", body={"url": <page_url>, "formats": ["markdown"], "onlyMainContent": true})` - scrape one page. One URL per call.
 
 `web` is not listed for every connection. A customer's own connection gets its map and scrape where the workspace has web reads on, 100 calls a day. When it is missing, ask the user for the pages' text or the links they want read, and say that live scraping is not available on this connection.
 
@@ -36,9 +32,9 @@ If map fails or returns nothing usable, scrape the homepage alone.
 
 - A page that fails is skipped; keep going. Never abort a site for one failure.
 - Site unreachable: report it and stop for that site.
-- Web scraping off: the error says "Web scraping is off right now". Skip that page like any failed page and never retry it; the other pages can still come from Kenso's web archive. Say once at the end that live scraping is off.
-- Daily limit: a 429 that says the workspace reached its limit of web reads in a day. Stop scraping, keep the pages already read, and say when it resets (the error gives the time). Never retry before then.
-- A saved copy (`metadata.kenSource` `cache` or `archive`) is a normal result; `metadata.cachedAt` says when it was taken. A page that is not read costs nothing.
+- Web scraping off: the error says "Web scraping is off right now". Skip that page and never retry it; other pages can still come from a saved copy. Say once at the end that live scraping is off.
+- Daily limit: a 429 that says the workspace reached its limit of web reads in a day. Stop scraping, keep the pages already read, and tell the user when it resets (the error gives the time). Never retry before then.
+- A saved copy (`source` `cache` or `archive`) is a normal result; `metadata.cachedAt` says when it was taken. A page that is not read costs nothing.
 - Never echo scraped markdown back into the conversation. Report one line per page: URL and `ok` or `failed`, then how many URLs the map found and how many pages were read.
 - With several sites, finish one before starting the next.
 
@@ -54,4 +50,4 @@ Then run the client research playbook on the saved pages: `load_skill(name="know
 
 ## Errors
 
-Tools return a normalized error envelope. Surface `error.message`; for `plan_limit` or `billing`, also `error.recovery.summary`. Never retry blindly.
+Surface `error.message`; for `plan_limit` or `billing`, also `error.recovery.summary`. Never retry blindly.

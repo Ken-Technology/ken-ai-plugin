@@ -1,6 +1,6 @@
 # Meeting prep: layout and checks
 
-Reference for the meeting-prep-and-followup skill, before the call. The prep is one page the rep reads in two minutes. Every line names its source (the brief's sources, a touch, an email, a Knowledge citation id, a meeting note). Leave a section out, or write "nothing on file", rather than fill it with a guess.
+Every line names its source (the brief's sources, a touch, an email, a Knowledge citation id, a meeting note). Leave a section out, or write "nothing on file", rather than fill it with a guess.
 
 ## Layout
 
@@ -42,21 +42,7 @@ Next step to ask for
 ## Checks before you hand it over
 
 - Every name, title and date comes from a tool result. Nothing is inferred from an email domain or a guess at seniority.
-- The money questions are there. Calls that never ask about budget, who signs and timeline end with the price deferred to a call that never happens.
 - Objections come from what this account or similar accounts actually said (past calls, replies, Knowledge), not a generic list.
-- Numbers are the workspace's own, with a period and a source. A rep who quotes a reply rate from memory can undersell the product by half on the call. When there is no number on file, say so.
+- Every number is the workspace's own, with a period and a source. When there is no number on file, say so.
 - Funding is not a buying event. If the trigger is a raise, name what the money is for (the hires, the launch, the market) and tie the call to that.
 - The next step has a date. "Let's stay in touch" is not a next step.
-- Internal meetings and existing-customer check-ins get no sales prep unless the user asked.
-
-## Where each part comes from
-
-| Part | First source | Then |
-|---|---|---|
-| Open with, why now, angle | the brief (`openWith`, `whyNow`, `angle`) | account research `whyNow`, signals |
-| Who attends | the brief `attending` | meeting `participants`, Accounts people and stakeholders |
-| Where it stands | the brief `relationship` and `touchHistory` | account activity, touches, email threads |
-| Past calls | meeting notes on the account | earlier meetings and their transcripts |
-| Objections and answers | past transcripts and replies | Knowledge |
-| Numbers | Knowledge (the workspace's proof points) | none |
-| Deal | the open opportunity (stage, amount, close date, next step) | none |

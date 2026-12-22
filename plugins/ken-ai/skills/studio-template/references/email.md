@@ -1,15 +1,15 @@
 # Email format
 
-A template with `"format": "email"` is a cold email, not a page. A published version is pinned to a sequence step, and each lead gets the template rendered for them one step ahead of the send. Needs the workspace's `studio` and `studio_email` flags, and `html_steps` to pin. Without `studio_email`, `studio_templates(operation="create", template_format="email")` answers 400 `feature_disabled`. No email template is in the Kenso template library yet (`studio_templates(operation="starters-list")` lists none), so start blank: `studio_templates(operation="create", name="Personal note", template_type="other", template_format="email")`.
+A template with `"format": "email"` is a cold email, not a page. A published version is pinned to a sequence step, and each lead gets the template rendered for them one step ahead of the send. Needs the workspace's `studio` and `studio_email` flags, and `html_steps` to pin. Without `studio_email`, creating one answers 400 `feature_disabled`. No email template is in the Kenso template library yet, so start blank: `studio_templates(operation="create", name="Personal note", template_type="other", template_format="email")`.
 
 ## The bundle
 
 Same bundle as a page (`studio.json`, `template.liquid`, optional `fallback.liquid`, `samples/`, `README.md`), with these differences:
 
-- `studio.json` has `"format": "email"` and a `subject`: one line of Liquid over the same variables, such as `"{{ person.first_name | default: 'Hi' }}, a note on {{ account.name }}"`. A blank subject fails `email-subject`.
-- No `sections` (`email-sections` warns): an email has no tracked sections.
+- `studio.json` has `"format": "email"` and a `subject`: one line of Liquid over the same variables, such as `"{{ person.first_name | default: 'Hi' }}, a note on {{ account.name }}"`.
+- No `sections`: an email has no tracked sections.
 - `template.liquid` is an email body, not a document: a `<div>` or `<table>` with inline styles. No `<html>`, `<head>`, viewport meta or `</body>` is needed.
-- `assets/` files load from the workspace's link host: `{{ asset_url | append: '/logo.png' }}`. An absolute `https` image works too. Never an image on a Kenso host (`email-image-source`).
+- `assets/` files load from the workspace's link host: `{{ asset_url | append: '/logo.png' }}`. An absolute `https` image works too. Never an image on a Kenso host.
 
 ## Rules (the email validator)
 
@@ -17,11 +17,11 @@ Same bundle as a page (`studio.json`, `template.liquid`, optional `fallback.liqu
 |---|---|---|
 | `email-subject` | error | Add a non-blank `subject` to `studio.json` |
 | `email-unsubscribe` | error | Put `{{unsubscribe_link}}` in `template.liquid` (and in `fallback.liquid` when you ship one) |
-| `email-no-active-content` | error | No `script`, `iframe`, `form`, `input`, `object`, `embed`, `on*` attributes or `javascript:` URLs |
+| `email-no-active-content` | error | No `script`, `iframe`, `frame`, `form`, `input`, `object`, `embed`, `applet`, `on*` attributes or `javascript:` URLs |
 | `email-css-inline-only` | error | Inline `style=""` only: no `<link>` stylesheets, no `@import`, no `url(...)` in CSS |
 | `email-image-source` | error | `https` images or ones rooted at `asset_url`, never on a Kenso host |
-| `email-size` | error | Keep `template.liquid` under 100 KB |
-| `email-no-kit-tags` | error | No `{% ken_kit %}` snippets; write the CTA as an inline-styled `<a>` |
+| `email-size` | error | Keep `template.liquid` and `fallback.liquid` under 100 KB each |
+| `email-no-kit-tags` | error | No `{% render 'ken/...' %}` snippets; write the CTA as an inline-styled `<a>` |
 | `email-sections` | warning | Remove `sections` |
 | `liquid-unsupported-filter` | error | Use only the filters below |
 | `liquid-parse` | error | Use only the tags below |
@@ -30,11 +30,9 @@ Tags: `if`, `unless`, `elsif`, `else`, `for`, `assign`, `capture`, `case`, `when
 
 Filters: `date`, `downcase`, `upcase`, `capitalize`, `strip`, `lstrip`, `rstrip`, `truncate`, `truncatewords`, `replace`, `replace_first`, `append`, `prepend`, `default`, `size`, `join`, `split`, `first`, `last`, `escape`, `url_encode`, `strip_html`, `plus`, `minus`, `times`, `divided_by`, `modulo`, `round`, `abs`.
 
-Kenso renders emails in .NET (Scriban's Liquid mode), not on the edge, and these are the tags and filters both agree on.
-
 ## Escaping
 
-Every `{{ }}` output is HTML-escaped, braces included, and an existing entity is kept (an explicit `| escape` never escapes twice). There is no `| raw` in an email: filled data, person and account values always show as text. `sender.signature_html` is the one variable that outputs markup, after the sanitizer.
+Every `{{ }}` output is HTML-escaped once, braces included. There is no `| raw` in an email: filled data, person and account values always show as text. `sender.signature_html` is the one variable that outputs markup.
 
 ## Kenso tokens
 
@@ -42,7 +40,7 @@ Every `{{ }}` output is HTML-escaped, braces included, and an existing entity is
 
 ## Variables
 
-`account`, `person`, `sender`, `brand`, `link`, `data` and `asset_url`, as on a page. `account` is the lead's company (`contacts_company`) and `person` is the lead. `sender.first_name`, `sender.last_name`, `sender.name` and `sender.signature_html` go out as the merge tags `{sender_first_name}`, `{sender_last_name}` and `{sender_signature}`, filled at send from the inbox that sends. Put one through a filter (`upcase`, `truncate`) and the email renders with the campaign's first inbox instead.
+`account`, `person`, `sender`, `brand`, `link`, `data` and `asset_url`, as on a page. `account` is the lead's company and `person` is the lead. `sender.first_name`, `sender.last_name`, `sender.name` and `sender.signature_html` go out as the merge tags `{sender_first_name}`, `{sender_last_name}` and `{sender_signature}`, filled at send from the inbox that sends. Put one through a filter (`upcase`, `truncate`) and the email renders with the campaign's first inbox instead.
 
 ## What sends
 
@@ -55,7 +53,7 @@ A render also fails past 10,000 loop steps in all, 1,000,000 characters of outpu
 
 ## Preview and pin
 
-1. `studio_templates(operation="preview", template_id=41)` renders up to 3 samples (`samples/*.json`, else one fallback render) in Kenso and returns `emailPreviews[]` with `subject`, `html`, `text` and `issues`.
+1. `studio_templates(operation="preview", template_id=41)` renders up to 3 samples (`samples/*.json`, else one fallback render) and returns `emailPreviews[]` with `subject`, `html`, `text` and `issues`.
 2. Publish as the `studio-template` skill describes (Step 6).
 3. Pin it with `email_sequences(operation="replace", ...)`: set `studio_template_version_id` on the step to the published version id. The step becomes `html`, its subject is the template's, and its body is the stored fallback. The sequence read shows `studioPin {versionId, templateId, state}`; `stale` means the version is no longer published or the template was deleted, and the step sends its stored fallback. A later save that leaves `studio_template_version_id` off the step removes the pin, so send it back on every save.
 

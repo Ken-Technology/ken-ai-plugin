@@ -1,11 +1,10 @@
 # Setup message shapes
 
-Short, plain-language chat messages for the guidance steps of `setup-workspace`.
-Adapt the wording to the conversation. No jargon, no hype, no em dashes.
+Short chat messages for the guidance steps of `setup-workspace`. Adapt the
+wording to the conversation. No jargon, no hype, no em dashes.
 
-This file is served without the workspace's branding, so it names no product
-and no URL. Each `<... link>` below is the matching link from `SKILL.md`, which
-is branded for this workspace: copy it from there exactly, never from memory.
+Each `<... link>` below is the matching link from `SKILL.md`: copy it from there
+exactly, never from memory.
 
 ## Blocklist (Step 5)
 
@@ -54,28 +53,3 @@ and relay `pendingReason` when present.
 
 > Done: company profile, logo, 2 invites. Skipped: none.
 > You're ready to build your first campaign. Want to start now?
-
-## Error envelope
-
-Every failed call returns the normalized envelope:
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "...",
-    "category": "plan_limit|billing|permission|validation|not_found|transient|unknown",
-    "message": "...",
-    "metric": null,
-    "used": null,
-    "limit": null,
-    "remaining": null,
-    "planType": null,
-    "recovery": {"summary": "...", "tool": "..."},
-    "status_code": null
-  }
-}
-```
-
-Relay `message` and `recovery.summary` in plain words. Report `remaining` only
-when the envelope carries it.

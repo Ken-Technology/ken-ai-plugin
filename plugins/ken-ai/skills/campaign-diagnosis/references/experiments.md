@@ -1,19 +1,17 @@
 # Experiments
 
-Every night the platform looks at what changed in the workspace's campaigns (a new email version, an edited subject, a paused step, two campaigns sent to similar leads) and what the numbers did after. Each of these is a finding. A finding has a proof level, which says how sure the platform is, and a bucket: working, not working or too early.
+Every night the platform looks at what changed in the workspace's campaigns (a new email version, an edited subject, a paused step, two campaigns sent to similar leads) and what the numbers did after. Each of these is a finding, with a proof level (how sure the platform is) and a bucket: working, not working or too early.
 
-You read findings, explain them to the user in the words their proof level allows, and act on them only when the user asks.
-
-Every call takes `client_id`, the workspace id. Send it when the user can see more than one workspace. Experiments sit behind the `experiments` flag: while it is off for the workspace the operations are hidden or answer not found. Say Experiments are not on for this workspace yet; do not guess at results from other tools.
+Every call takes `client_id`, the workspace id. Send it when the user can see more than one workspace. While Experiments are off for the workspace, the operations are not listed or answer not found: say Experiments are not on for this workspace yet, and do not guess at results from other tools.
 
 ## Read
 
 - What to look at today: `analytics(operation="experiments-list")`. It returns the findings, `summary` (active findings per bucket) and `oneThing`, the one thing to do today. Lead with `oneThing` when it is there.
 - Narrow it: `analytics(operation="experiments-list", bucket="not_working")`, `analytics(operation="experiments-list", campaign_id=42)`, `analytics(operation="experiments-list", kind="version_test")`.
-- One finding: `analytics(operation="experiments-get", finding_id=7)`. It returns the readout as text: the claim first, the proof in plain words, the counts behind any lift, what else changed in the window, and the summary, insights and recommendations. Quote it; do not rewrite its numbers into a stronger claim.
+- One finding: `analytics(operation="experiments-get", finding_id=7)` returns the readout as text, with the claim, the proof in plain words and the counts. Quote it; do not rewrite its numbers into a stronger claim.
 - The arm keys, `canMakeDefault` and any open default: `analytics(operation="experiments-get", finding_id=7, format="json")`.
 - How a finding moved over time: `analytics(operation="experiments-list-readout-history", finding_id=7)`.
-- How two campaigns compare, when the user asks about two campaigns by name: `analytics(operation="experiments-compare", campaign_ids=[12, 9])`. The platform reads them now, over the days both sent, and returns the same text as a finding's readout; nothing is saved. Their leads differ, so it is a `hunch` at most. When the platform cannot read them side by side (they never sent on the same days, or it has nothing to read for one of them) it is `cant_tell` and the text names the reason and the campaign; repeat that reason, and do not compare their totals yourself instead.
+- How two campaigns compare, when the user names them: `analytics(operation="experiments-compare", campaign_ids=[12, 9])`. It reads them now, over the days both sent, and returns the same kind of text. Their leads differ, so it is a `hunch` at most. When it cannot read them side by side (they never sent on the same days, or one has nothing to read) it is `cant_tell` and the text names the reason: repeat that reason, and do not compare their totals yourself instead.
 
 ## Say it in its proof words
 
@@ -37,7 +35,7 @@ Do these only when the user asks.
 
 - Rename: `analytics(operation="experiments-update", finding_id=7, custom_name="Short subject test")`. `clear_custom_name=True` brings the platform's name back.
 - Dismiss: `analytics(operation="experiments-update", finding_id=7, dismissed=True)`. A dismissed finding comes back on its own when its proof level changes. `dismissed=False` restores it.
-- Move to another bucket: `analytics(operation="experiments-update", finding_id=7, bucket="not_working")`. The move sticks until reset, even when the platform's read changes; `bucket` then shows the move and `detectedBucket` the platform's own read. `reset_bucket=True` goes back to the platform's read. A move changes nothing in the campaigns, and it does not change the proof: keep saying the finding in its proof words.
+- Move to another bucket: `analytics(operation="experiments-update", finding_id=7, bucket="not_working")`. The move sticks until `reset_bucket=True`, which goes back to the platform's own read (`detectedBucket`). It changes nothing in the campaigns and not the proof: keep saying the finding in its proof words.
 - Watch for the user: `analytics(operation="experiments-watch", finding_id=7)`; stop with `analytics(operation="experiments-unwatch", finding_id=7)`.
 
 ### Make a version the default

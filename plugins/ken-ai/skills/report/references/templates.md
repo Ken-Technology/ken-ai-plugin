@@ -1,6 +1,6 @@
 # Report templates
 
-The layouts and wording for Step 7 of `report`. Placeholders are in angle brackets. Every number comes from the reads in Steps 1 to 5; a number you could not read is N/A. Simple dashes only.
+The layouts and wording for Step 7 of `report`. Placeholders are in angle brackets. A number you could not read is N/A. Simple dashes only.
 
 ## Weekly report
 
@@ -38,8 +38,8 @@ Next:
 ```
 
 - Leave "What people said" out when you do not have exactly three interested replies from three different people.
-- The weekly report has no benchmark or target line: the meetings ones are per month, and the monthly review compares them.
-- Leave out the clicks line when no campaign has tracked links, or when every campaign sends as plain text (a plain text email counts no clicks).
+- No benchmark or target line: the meetings ones are per month, and only the monthly review compares them.
+- Leave out the clicks line when no campaign has tracked links, or when every campaign sends as plain text.
 - Leave out "What changed" when nothing changed. Never fill it with routine sending.
 - A week with no sends: say what is being prepared ("The <campaign> leads are being verified; sending starts Monday") only if a tool or the user told you.
 
@@ -54,7 +54,7 @@ Next:
 
 ## Monthly review
 
-Write it in this order. Drop any section that has nothing real; never pad a list to three.
+Write it in this order. Drop any section that has nothing real, and never pad a list.
 
 1. **Headline.** One sentence with the month's main number. Month to date: say so.
 2. **Scoreboard.**
@@ -67,7 +67,7 @@ Write it in this order. Drop any section that has nothing real; never pad a list
    | Interested replies | <interested> |
    | Reply rate | <replies / contacted, one decimal>% (<replies> of <contacted>) |
    | Meetings booked | <meetings booked> |
-   | Meetings held | N/A |
+   | Meetings held | <held, or N/A> |
    | Human link clicks | <clicks> |
 
    Against the benchmark and target from Step 0:

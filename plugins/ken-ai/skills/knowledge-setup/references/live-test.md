@@ -5,9 +5,8 @@ Details for Task 5 of the prompt writer playbook (`references/prompt-writer.md`)
 ## When it runs
 
 All of these hold:
-- the campaign exists and its AI variables are saved for the segment;
+- the segment's AI variables are saved, with at least one `to_output: true` prompt;
 - the segment has contacts the test can sample;
-- at least one `to_output: true` prompt exists;
 - the user did not ask to skip testing.
 
 Otherwise skip it, say why, and tell the user to re-test once contacts are imported.
@@ -20,8 +19,9 @@ prompts(operation="test", campaign_id=..., flow="personalization", sample_size=5
 
 - `sample_size` 5 per round (1-100 allowed). Maximum 3 rounds. Each call uses model credits on real contacts.
 - The test needs the Ask permission. A refusal for that reason means the user lacks it: say so and stop testing.
-- The backend samples personalization-ready contacts in the segment and falls back to other active contacts (or the default segment) when the pool is small. Each call draws fresh contacts, so there is nothing to dedupe across rounds. To keep a contact out, pass its id in `exclude_contact_ids`.
-- Rewriting runs in the same call when the campaign has rewriting enabled and a variable has `to_rewrite > 0`.
+- Without `segment_id` the default segment is tested.
+- Each call draws contacts of the segment at random, the ones ready for personalization first. When the segment has fewer than `sample_size`, it draws from the default segment instead. To keep a contact out of the next round, pass its id in `exclude_contact_ids`.
+- With the Rewriting workflow (3) on, the same call rewrites the lines, even with no rewriting prompt saved and no variable marked `to_rewrite`. Real leads need both, so save them before you test.
 - To compare a model, pass `model_overrides={"personalization": {"model": "<name>"}}` with a name from `models(operation="ai-supported-models", flow="Personalization")`. The override applies to this test only.
 
 ## Response
@@ -37,10 +37,9 @@ samples[]: contactId, fullName, title, companyName, segmentName, success, errorM
            matchedSegmentName, segmentationReasoning (segmentation tests)
 ```
 
-- Judge each sample's **`finalOutputs`**. When rewriting did not run, they equal its `personalizationOutputs`.
-- Map outputs to variables by `name`. Only `to_output: true` prompts appear.
+- Judge each sample's **`finalOutputs`**, mapped to variables by `name`. Only `to_output: true` prompts appear. When rewriting did not run, they equal the sample's `personalizationOutputs`.
 - A sample with `success: false` is a transport or model failure, not a prompt verdict (`errorMessage` says which). If every sample failed, do not claim success; surface the failures.
-- The response also names the provider and model each sample ran on. Keep those out of anything a client reads: vendor names never reach clients.
+- The response also names the provider and model each sample ran on. Vendor names never reach clients: keep them out of anything a client reads.
 
 ## Judging outputs
 
@@ -80,20 +79,20 @@ Five samples cannot show repetition across a campaign. Once a prompt has 15 or m
 
 ## Revision loop (max 3 rounds)
 
-1. All pass: done.
-2. Minor: find the prompt causing it, apply a targeted fix.
-3. Major: look for the pattern across failures, rewrite the affected prompts.
-4. Re-save only the prompts you changed: `prompts(operation="update", prompt_id=..., changes={"prompt": "..."}, confirm=false)` keeps `to_rewrite` and the other fields untouched. A new variable is a create (playbook Task 4a).
-5. Re-run the test with `sample_size=5`.
-6. After round 3 still failing: leave the best version saved, warn the user, and recommend a manual review.
+1. All pass: done. Minor: a targeted fix in the prompt causing it. Major: find the pattern across failures and rewrite the affected prompts.
+2. Re-save only the prompts you changed: `prompts(operation="update", prompt_id=..., changes={"prompt": "..."}, confirm=false)`; the other fields keep their values. A new variable is a create, and a 409 is handled as in playbook Task 4a.
+3. Re-run the test with `sample_size=5`.
+4. After round 3 still failing: leave the best version saved, warn the user, and recommend a manual review.
 
 Minor fixes (length limits, small wording) need no new approval. Changing data sources or restructuring variables does.
 
 ## Other flows
 
-The same call tests the other prompt flows:
-- **Qualification** (`flow="qualification"`, no `segment_id` - campaign-wide): cross-check each `isQualified` against the sampled contact's data. Qualification is assistive, not definitive. If accuracy is weak, sharpen the qualification and disqualification criteria; the platform fixes the model for Qualification and Segmentation, so a model change does nothing there.
-- **Segmentation** (`flow="segmentation"`, no `segment_id` - it assigns segments): check each `matchedSegmentName` against the contact's attributes and the edge cases between segments.
+The same call tests two other flows. Both are campaign-wide: the contacts come from any segment, and a `segment_id` is refused, so leave it out.
+- **Qualification** (`flow="qualification"`): judge each sample yourself, `isQualified` against that contact's data. Qualification is assistive, not definitive. If accuracy is weak, sharpen the qualification and disqualification criteria.
+- **Segmentation** (`flow="segmentation"`): check each `matchedSegmentName` against the contact's attributes and the edge cases between segments.
+
+Both run on a platform-fixed model, so a model change does nothing there.
 
 ## Round summary (chat)
 
@@ -106,21 +105,17 @@ The same call tests the other prompt flows:
 | Contact | Variable | finalOutput (short) | Eval |
 |---------|----------|---------------------|------|
 | ... | Subject Line | "..." | pass/fail |
-| ... | First Line | "..." | pass/fail |
 
 **Issues / fixes applied**: ...
 **Next**: re-test | done | need your call
 ```
 
-When the user wants less, one line per round is enough: `Round 1: 3/5 pass, fixed subject length and first-line specificity`.
-
 ## Errors
 
 | Error | Action |
 |-------|--------|
-| No contacts to sample | Prompts stay saved; skip the test; ask the user to import contacts, then re-test |
+| Too few contacts to sample | Lower `sample_size` to the number the error names. With none, skip the test (the prompts stay saved) and ask the user to import contacts, then re-test |
 | Every sample failed | Do not claim success; surface the failures; ask for review |
 | Rate limit | Wait about 30 seconds, retry once, then stop with a warning |
 | Timeout | Retry once with a smaller `sample_size` (5 to 3), then stop with a warning |
-| Auth / permission | Surface `error.message` and the recovery hint; do not retry blindly |
-| `plan_limit` / `billing` | Surface `error.message` and `error.recovery.summary`; never retry blindly |
+| Auth, permission, `plan_limit` or `billing` | Surface `error.message` and `error.recovery.summary`; never retry blindly |

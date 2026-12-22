@@ -4,12 +4,12 @@ A signal feed is wide and noisy. The gate is a set of plain rules you apply to t
 
 ## What we measured
 
-From a hiring-signal pipeline run on 171 real job-posting signals (July 2026):
+On 171 real job-posting signals:
 
 - About 25% of the job titles matched the role the signal was meant to find. Feeds match the posting's description text, so "HVAC Sales Rep", "Escrow Accountant - Title Insurance" and "Microsoft Fabric Data Engineer" all arrive as sales or RevOps hiring.
-- The free gate removed 118 of 171 (69%): 77 on excluded titles, 34 with no title in the wanted roles, 7 not in English.
 - The keyword group that fired is not the role. A feed watching "SDR, BDR, Outbound, Revenue Operations" fires for a Sales Engineer post in German. Segment on the posting's real title.
 - Company names are sometimes junk ("prefer not to say"). Trust the domain over the name.
+- The free gate removed 118 of 171 (69%): 77 on excluded titles, 34 with no title in the wanted roles, 7 not in English.
 - Volume is a trickle: about 57 signals a day became about 14 that passed the gate. Plan the campaign for that volume.
 
 ## Order of checks
@@ -38,11 +38,12 @@ Widen the wanted roles when real titles that plainly fit die at check 2 ("Sales 
 
 ## Language
 
-Drop titles or excerpts with gender markers from other languages (`m/w/d`, `w/m`, `(h/f)`) or non-English stop words, when the campaign writes in English.
+When the campaign writes in English, drop titles or excerpts with gender markers from other languages (`m/w/d`, `w/m`, `(h/f)`) or non-English stop words.
 
 ## Size and country
 
-Use the user's ICP. Without one, the hiring run above kept companies of 2 to 200 employees: at that size a few new roles are a real plan, while at 5,000 they are noise. The people search covers six countries (United States, United Kingdom, Canada, Ireland, Australia, New Zealand); keep companies elsewhere in a separate list, say so, and find their decision makers by name with the email finder (SKILL.md Step 3).
+Use the user's ICP. Without one, keep companies of 2 to 200 employees: at that size a few new roles are a real plan, while at 5,000 they are noise. The people search covers six countries (United States, United Kingdom, Canada, Ireland, Australia, New Zealand); keep companies elsewhere in a separate list and say so.
+Find their decision makers by name with the email finder (SKILL.md Step 3).
 
 ## Duplicates
 

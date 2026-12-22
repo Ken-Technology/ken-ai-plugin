@@ -1,6 +1,6 @@
 # Prompt Writer Skill
 
-Write the AI personalization prompts (AI variables) for one campaign segment, save them, set optional rewriting steering, and test the outputs on real contacts. The platform runs these prompts per lead at send time. It generates the system prompts (Instructions, Company Context, Rules, Email Sequence) and the default rewriting rules; you write only the **variable prompts** (`to_output: true`, saved with `prompt_type="system"`, the only type personalization reads) and an optional rewriting steering paragraph.
+Write the AI personalization prompts (AI variables) for one campaign segment, save them, set the rewriting steering, and test the outputs on real contacts. The platform runs these prompts per lead and generates the system prompts (Instructions, Company Context, Rules, Email Sequence). You write only the **variable prompts** (`to_output: true`, saved with `prompt_type="system"`, the only type personalization reads) and, when the campaign uses Rewriting, a steering paragraph for it.
 
 Never send, test-send, launch, delete, restore, or revert anything, and never start or enable AI workflows. Removing a variable is the one delete this playbook makes, and only after the user asks for it.
 
@@ -8,74 +8,68 @@ Never send, test-send, launch, delete, restore, or revert anything, and never st
 
 ## Inputs
 
-- **campaign_id** and **segment_id**. Resolve the segment with `segments(operation="list", campaign_id=...)` when the user only named it. With several workspaces, resolve `client_id` once with `workspace(operation="list")`.
-- **Strategy AI variables** (name, placement, short description): from the caller, or campaign file `strategy/<segment-slug>.md` when the `files` tool is available (`files(operation="list", campaign_id=...)`, then `files(operation="content", file_id=...)`).
+- **campaign_id** and **segment_id**. When the user only named the segment: `segments(operation="list", campaign_id=...)`. With several workspaces, resolve `client_id` once with `workspace(operation="list")`.
+- **Strategy AI variables** (name, placement, short description): from the caller, or campaign file `strategy/<segment-slug>.md` (`files(operation="list", campaign_id=...)`, then `files(operation="content", file_id=...)`).
 - **Live sequence:** `email_sequences(operation="segment-email-sequences-get", segment_id=...)`. Every `{{Title Case}}` token in a subject or body needs a prompt.
 - **Saved prompts:** `prompts(operation="list", campaign_id=..., segment_id=...)`. The segment's AI variables are its `personalization` items with `toOutput` true; note each one's `id`, `name`, `toRewrite` and `order`.
-- **Company context:** `companyContext` from `workspace(operation="get", workspace_id=...)` (the workspace id is the campaign's `clientId` in `data.campaign` below), plus research and client notes from the caller or workspace files `research.md` / `notes.md` (`files(operation="list")` without `campaign_id`) when `files` is available.
 - **Data enrichments:** `campaign_ops(operation="status", campaign_id=...)`, field `data.campaign.campaignDataEnrichments` (see Data Source Constraints).
+- **Company context:** `companyContext` from `workspace(operation="get", workspace_id=...)` (the workspace id is `data.campaign.clientId` in the status answer), plus research and client notes from the caller or workspace files `research.md` / `notes.md` (`files(operation="list")` without `campaign_id`).
 
-Prompts live on the platform; there is no local prompts file.
-
-When the workspace has Knowledge on, an AI variable can be linked to a personalization prompt in Knowledge > Prompts. A linked variable follows that prompt while its text is unchanged; editing its text here makes it read as edited, and it stops following. Tell the user before you edit a linked variable; `load_skill(name="knowledge-setup", reference="references/knowledge-prompts.md")` shows how to read the links.
+When the workspace has Knowledge on, an AI variable can be linked to a personalization prompt in Knowledge > Prompts. It follows that prompt while its text is unchanged; editing its text here stops that. Tell the user before you edit a linked variable; `load_skill(name="knowledge-setup", reference="references/knowledge-prompts.md")` shows how to read the links.
 
 ## Live constraints (HARD)
 
-The platform enforces these. Breaking one fails the save or silently breaks the sequence.
+Hold all of these: breaking one fails the check before launch or silently breaks the sequence, even when the save goes through.
 
 | Constraint | Rule |
 |------------|------|
-| Variable name | Title Case plain text (`First Line`, `Subject Line`), no underscores, colons or special characters, **max 30 characters** |
+| Variable name | Title Case plain text (`First Line`, `Role Pain Point`), no underscores, colons or special characters (not `personalized_first_line` or `campaign_name:company_context`), **max 30 characters** |
 | Prompt text | Non-empty, **max 4096 characters**, no `---` line inside |
 | Name uniqueness | Unique after lowercase snake_case normalization (`Subject Line` collides with `subject_line`) |
+| Reserved names | A name a lead field already uses, such as `Email`, is refused on save |
 | Sequence match | Names match the sequence's `{{Title Case}}` tokens exactly (`{{First Line}}` needs a variable named `First Line`) |
-| One value per LEAD | One prompt produces one value per lead. A token reused in Emails 1-3 sends the same sentence three times (the approval view shows it filled on Email 1 and blank later - blank means reused, not missing). Distinct openers need distinct names (`First Line`, `Bump First Line`, `Nudge First Line`). Reuse is right only for an identical value, such as `{{Subject Line}}` on every subject. If the copy reuses a body token across emails, flag it back to email-copywriting instead of writing one shared prompt. |
+| One value per LEAD | One prompt produces one value per lead, so a token reused in Emails 1-3 sends the same sentence three times (previews show it filled on Email 1 and blank later: blank means reused, not missing). Distinct openers need distinct names (`First Line`, `Bump First Line`, `Nudge First Line`). Reuse is right only for an identical value, such as `{{Subject Line}}` on every subject. If the copy reuses a body token across emails, flag it back to **email-copywriting** instead of writing one shared prompt. |
 
-**Good names:** `First Line`, `Subject Line`, `PS Line`, `Role Pain Point`
-**Bad names:** `personalized_first_line`, `campaign_name:company_context`, `subject_line`
-
-Keep it to 3-5 output variables per email: each one adds processing time, and over-personalizing every email is the most common operator complaint.
+Keep it to 3-5 output variables per email: each one adds processing time, and over-personalizing every email is the most common complaint.
 
 ## Execution Tasks
 
 Run these in order.
 
 ### Task 1: Load context
-- [ ] Confirm `campaign_id` and `segment_id`.
-- [ ] Read the data enrichments (Inputs). If the read fails or the list is empty, do not stop: use the safe defaults below.
-- [ ] Read the live sequence and list every `{{Title Case}}` token.
-- [ ] Read the segment's saved prompts.
-- [ ] Load the strategy's AI variables, the company context, research and client notes.
+- [ ] Confirm `campaign_id` and `segment_id`, then read everything under Inputs. When the enrichments are unreadable or empty, do not stop: use the safe defaults below.
+- [ ] List every `{{Title Case}}` token in the sequence.
 - [ ] Read the prompt engineering guide: `load_skill(name="knowledge-setup", reference="references/prompt-engineering.md")`.
 
 ### Task 2: Draft user prompts (in chat)
-- [ ] Expand each strategy variable (and every sequence token) into a full prompt.
-- [ ] Base Subject Line, First Line, PS Line, Role Pain Point, Industry Context and Company Size Context on the Standard Variable Templates.
-- [ ] Apply the Prompt Customization Rules (no examples in the standard variables).
-- [ ] Use only valid data sources for this campaign.
+- [ ] Expand each strategy variable (and every sequence token) into a full prompt, using only valid data sources for this campaign.
+- [ ] Base Subject Line, First Line, PS Line, Role Pain Point, Industry Context and Company Size Context on the Standard Variable Templates, within the Prompt Customization Rules.
 - [ ] Include a **Subject Line** variable when the sequence uses `{{Subject Line}}`, from the template unless the strategy defined it.
 - [ ] For a variable whose blank output would break the email (usually First Line), plan a `fallback_if_empty`: one plain-text sentence, no `|`, `{` or `}`.
 - [ ] Show the full draft to the user for approval. Do not save yet.
 
-### Task 2b: Rewriting steering (optional, recommended)
-- [ ] Pull voice and tone cues from the company context, research, the live sequence and client notes.
-- [ ] Draft 2-10 sentences on voice, sentence rhythm, sequence flow or campaign-specific anti-patterns (see Rewriting Instructions).
-- [ ] Do not repeat platform defaults (no em-dashes, spam words, AI-tells, formatting).
+### Task 2b: Rewriting steering
+- [ ] When the campaign uses Rewriting, draft this too: until a rewriting prompt is saved, no lead's line is rewritten.
+- [ ] Pull voice and tone cues from the company context, research, the live sequence and client notes, and draft the paragraph as Rewriting Instructions says.
 
 ### Task 3: Self-review (REQUIRED before saving)
 
-One inline pass in the same turn; apply fixes, then present the revised draft if anything material changed. Checklist: `load_skill(name="knowledge-setup", reference="references/review-workflow.md")`.
+One inline pass in the same turn; apply fixes, then present the revised draft if anything material changed. Checklist and priority rules: `load_skill(name="knowledge-setup", reference="references/review-workflow.md")`.
 
-Priority: conversation feedback, then client notes, then the strategy's variable set, then the Prompt Customization Rules, then data source constraints (non-negotiable).
+Priority: conversation feedback, then client notes, then the strategy's variable set, then the Prompt Customization Rules. Data source constraints are non-negotiable.
 
 **Reject or fix any prompt that:**
-- references news, press, funding, events, non-LinkedIn social media or blog content;
+- references news, press, funding, events, non-LinkedIn social media, blog content or any other source Data Source Constraints rules out;
 - adds examples to First Line, PS Line or Subject Line (unless heavily customized);
 - uses a PS format other than `PS: ` (not `PS -`, `PS.` or a bare `PS`);
 - adds "Quick question" or typical outreach phrasing to the subject line;
 - rewrites the PS or Subject Line template wholesale (slight changes only);
 - puts lead-variable syntax (`{firstName}`) inside the prompt text;
-- leaves a sequence token without a prompt, or a name that does not match its token.
+- lacks a format and length constraint, or a fallback;
+- leaves a sequence token without a prompt, or has a name that does not match its token;
+- breaks another Live constraint, or names a model.
+
+The set is complete when every strategy variable and every sequence token has a prompt (Subject Line included when used), each variable's location and email(s) match where its token sits, and the steering is 2-10 sentences with no repeated defaults, or left out for the reason Rewriting Instructions gives.
 
 ### Task 4: Save (after user approval)
 
@@ -93,14 +87,15 @@ prompts(operation="update", prompt_id=..., changes={"prompt": "<text>"}, confirm
 ```
 - Save **every** sequence token plus Subject Line. A variable you leave out stays as it is: nothing is deleted by omission.
 - `to_rewrite`: 0 for Subject Line and other short keep-as-is outputs, 1 for First Line, PS Line and body variables (see Rewriting Instructions). On an existing variable whose `toRewrite` is wrong, send `changes={"to_rewrite": 1}`.
-- `order` is the run order within the flow (1, 2, 3, ...). Omit `fallback_if_empty` / `is_required_for_sending` on an update to keep the stored values.
-- The save takes no model. When the user wants to compare a model, test it with `model_overrides` in Task 5, with a name from `models(operation="ai-supported-models", flow="Personalization")`. Never hard-code a model id.
+- `order` is the run order within the flow (1, 2, 3, ...). A field you omit on an update keeps its stored value.
 - Update only rows whose `segmentId` is this segment.
-- A save that would clear generated AI results is refused with a 409 that says what it would clear. Show that to the user and re-call with `confirm` set to true only after they agree.
+- The save takes no model. To compare a model, test it with `model_overrides` in Task 5, with a name from `models(operation="ai-supported-models", flow="Personalization")` (or `"Rewriting"`). Never hard-code a model id.
+- Optional cost check, not needed for a normal save: `models(operation="ai-token-analysis", campaign_id=..., flow="Personalization", segment_id=...)` shows prompt length and cache friendliness.
+- A save that would clear generated AI results is refused with a 409 that says what it would clear. Show that to the user and ask which they want: `confirm` set to true clears it and processes every lead again; on an update, `keep_existing_output=true` instead keeps what leads have and applies the change from now on. Never set either up front.
 
-**4b. Remove a variable** only when the user asked for it, or its token left the sequence and the user agreed: `prompts(operation="delete", prompt_id=..., confirm=false)`. Handle a 409 like 4a. A rename is `changes={"name": "<New Name>"}` and must match a token the live sequence already has.
+**4b. Remove a variable** only when the user asked for it, or its token left the sequence and the user agreed: `prompts(operation="delete", prompt_id=..., confirm=false)`. On a 409, show what it would clear and set `confirm` to true only after they agree. A rename is `changes={"name": "<New Name>"}` and must match a token the live sequence already has.
 
-**4c. Save the rewriting steering** (if drafted). Find the segment's rewriting prompt with `prompts(operation="list", campaign_id=..., segment_id=..., flow="rewriting")`. If it exists:
+**4c. Save the rewriting steering** (if drafted; never send an empty `prompt`). Find the segment's rewriting prompt with `prompts(operation="list", campaign_id=..., segment_id=..., flow="rewriting")`. If it exists:
 ```
 prompts(operation="update", prompt_id=..., changes={"prompt": "<2-10 sentences>"}, confirm=false)
 ```
@@ -109,10 +104,7 @@ Else:
 prompts(operation="create", campaign_id=..., segment_id=..., flow="rewriting", prompt_type="system",
         name="Rewriting", prompt="<2-10 sentences>", to_output=false, to_rewrite=0, order=1, confirm=false)
 ```
-- Never send an empty `prompt`. Skip this step if you chose no steering.
-- Handle a 409 like 4a.
-
-**4d. Confirm:** variables saved for the campaign and segment, `to_rewrite=1` on all non-subject variables, rewriting steering saved or omitted.
+Handle a 409 like 4a.
 
 ### Task 5: Live test (after saving)
 
@@ -122,8 +114,8 @@ Gate: the segment has contacts to sample. If not, skip, say so, and stop after t
 prompts(operation="test", campaign_id=..., flow="personalization", sample_size=5, segment_id=...)
 ```
 
-- 5 contacts per round, **max 3 rounds**. Each call samples fresh contacts and uses model credits. The test needs the Ask permission; a refusal means the user lacks it, so say that and stop testing.
-- Rewriting runs in the same call when the campaign has it enabled. Judge each sample's **`finalOutputs`** (what reaches the contact).
+- 5 contacts per round, **max 3 rounds**. Each call samples contacts at random and uses model credits. The test needs the Ask permission; a refusal means the user lacks it, so say that and stop testing.
+- With the Rewriting workflow on, the same call rewrites the lines, even with no rewriting prompt saved. Real leads need one, so save it (4c) before you test. Judge each sample's **`finalOutputs`** (what reaches the contact).
 - Score each round: Pass 5/5, Minor 3-4/5, Major under 3/5 or systemic. On Minor or Major, fix the pattern, re-save (4a), and re-test. After round 3 still failing, leave the best version saved, warn the user and recommend a manual review.
 - Summarize each round in chat; write no results file.
 
@@ -201,46 +193,35 @@ Based on LinkedIn company headcount, reference challenges typical to that size. 
 ## Prompt Customization Rules
 
 - **Examples:** none in First Line, PS Line or Subject Line unless heavily customized - examples constrain creativity. Other custom prompts may carry examples when they need a specific structure.
-- **PS Line:** start from the default template and change it only slightly; never write a PS prompt from scratch. Format is always `PS: `.
+- **PS Line:** start from the default template and change it only slightly; never write a PS prompt from scratch. Format is always `PS: ` (not `PS -`, `PS.` or a bare `PS`).
 - **Subject Line:** stay close to the default formula, customize only the campaign angle, never add "Quick question" or outreach clichés.
 - **You may customize:** which LinkedIn or website fields to prioritize, tone, industry context or pain points, length limits.
-- **Do not customize:** the core structure of the First Line, PS Line or Subject Line templates, or the fundamental approach of the standard variables; do not add example outputs that constrain the AI.
+- **Do not customize:** the core structure of the First Line, PS Line or Subject Line templates, or the fundamental approach of the standard variables.
 
 ## Rewriting Instructions
 
-When Rewriting is enabled on the campaign, the platform composes the rewriter's prompt from its defaults (core principles, email flow, style, spam and deliverability rules, formatting, company context, audience, the email sequence) and appends your **steering paragraph** as higher-priority custom instructions. You write only that paragraph.
+A lead's lines are rewritten only when all three hold: the campaign's Rewriting workflow (3) is on, a rewriting prompt is saved on the campaign, and a variable has `to_rewrite` 1 or more. Without a saved rewriting prompt nothing is rewritten, not even by the platform's defaults.
 
-### `to_rewrite` per user prompt
+The rewriting prompt you save is a **steering paragraph**. The platform builds the rest from its defaults (core principles, email flow, style, spam and deliverability rules, formatting, company context, audience, the email sequence) and adds your paragraph as higher-priority custom instructions.
 
-| Value | Meaning | Typical use |
-|-------|---------|-------------|
-| 0 | Not rewritten | Subject Line and other short keep-as-is outputs (rewriting them is too risky), very simple or formulaic outputs where consistency matters more than variation |
-| 1 | Rewritten once | First Line, PS Line, body variables |
-| 2+ | Several passes | Rare |
+### Which prompts are rewritten
 
-Only prompts with `to_output: true` and `to_rewrite > 0` go through rewriting.
+- `to_rewrite` 0: Subject Line and other short or formulaic keep-as-is outputs (rewriting them is too risky).
+- `to_rewrite` 1: First Line, PS Line and body variables. 2 or more runs several passes and is rare.
 
 ### What to write
 
 Pick 1-3 angles distinctive to this client or segment: voice and tone (punchy, technical, warm, dry, founder-to-founder); sentence structure and rhythm; how personalized lines hand off into this segment's body copy; campaign-specific anti-patterns ("don't sound like a recruiter"); how much the rewrite should show research.
 
-**Do not write:** the injected defaults (em-dashes, spam words, "I noticed", exclamation marks, formatting), long justifications, or output examples.
+**Do not write:** the defaults (em-dashes, spam words, "I noticed", exclamation marks, formatting), long justifications, or output examples.
 
-**Length and style:** 2-10 sentences (3-6 is the sweet spot), conversational prose, not bullets. The rewriter picks up the instruction's own tone.
+**Length and style:** 2-10 sentences (3-6 is the sweet spot), conversational prose, not bullets: the rewriter picks up its tone.
+Leave it out only when the campaign does not use Rewriting. With no distinctive voice, two plain sentences are enough.
 
 **Example:**
 ```
 Make it sound as cool as possible. Show you've researched them. Use shorter sentences like I'm doing now. Better to have 2 shorter punchy sentences instead of 1 long boring one. Use power words. Sound human.
 ```
-Six sentences, conversational, covering voice, rhythm and research signaling, with no defaults repeated.
-
-**When to omit:** only when the campaign has no distinctive voice or flow need. In practice most campaigns benefit from 2-3 sentences, so include them by default.
-
-## Models (dynamic - never hard-code)
-
-- The catalog changes; read it with `models(operation="ai-supported-models", flow="Personalization")` (or `"Rewriting"`) only when the user wants to compare a model.
-- Qualification and Segmentation run on a platform-fixed model; a model choice there does nothing.
-- Optional cost check: `models(operation="ai-token-analysis", campaign_id=..., flow="Personalization", segment_id=...)` shows prompt length and cache friendliness. Not needed for a normal save.
 
 ## Chat draft shape (for approval)
 
@@ -255,12 +236,7 @@ Campaign: [id / name] | Segment: [id / name]
 | First Line | opener | 1 | yes | "..." |
 
 ### Subject Line
-**Rewrite**: no
-**Prompt**:
-[full text]
-
-### First Line
-...
+[full prompt text, then one heading per variable]
 
 ## Rewriting Instructions
 [2-10 sentences, or "omitted"]
@@ -271,26 +247,13 @@ Campaign: [id / name] | Segment: [id / name]
 - **Auto-proceed:** minor test fixes (length limits, small wording); a pass on the first round.
 - **Pause for approval:** the first draft before saving; major rewrites (data sources, restructured variables); removing or renaming a variable; any 409 confirm prompt; a third test round with persistent issues.
 
-## Quality checklist (before saving)
-
-- [ ] Every strategy variable and every live-sequence `{{Title Case}}` token has a prompt; Subject Line included when used
-- [ ] Names Title Case, max 30 chars, unique after snake_case normalization, matching the tokens
-- [ ] Each variable's location and email(s) match where its token sits in the sequence
-- [ ] No body token reused across emails (one value per lead)
-- [ ] Prompt text max 4096 chars, no `---` line, no lead-variable syntax
-- [ ] Valid data sources only (enrichments or safe defaults)
-- [ ] Clear format and length constraints and a fallback in every prompt
-- [ ] `to_rewrite` plan: 0 for Subject Line, 1 for First Line, PS Line and body variables
-- [ ] Rewriting steering 2-10 sentences, no repeated defaults, or deliberately omitted
-- [ ] No hard-coded model ids
-
 ## Edit mode
 
 When asked to improve existing prompts (`mode: "edit"`, analytics or feedback):
 1. Read the live prompts: `prompts(operation="list", campaign_id=..., segment_id=...)`.
 2. Scope the change (subject only, first line only, all user prompts, add or remove a variable). Keep unaffected prompts, names and data-source limits intact.
 3. Show a before/after with a one-line rationale and get approval.
-4. A single prompt's text: `prompts(operation="update", prompt_id=..., changes={"prompt": "<new text>"}, confirm=false)` keeps its `to_rewrite`. Adding a variable is a create (4a), removing one is a delete (4b), and a rename must match a token the sequence already has.
+4. Save as Task 4 says: a text change is an update (4a, it keeps `to_rewrite`), a new variable a create (4a), a removal a delete (4b).
 5. Optionally re-test (Task 5).
 
 | Cue | Response |
@@ -306,21 +269,9 @@ Weak output usually has one of three causes: the campaign lacks the enrichment a
 
 | Error | Action |
 |-------|--------|
-| Enrichments unreadable or empty | Use the safe default sources; continue |
-| Name or length validation on save | Fix names (Title Case, max 30) or prompt length (max 4096); re-approve if the change is material |
-| 409 confirm preview | Show what it would clear; set `confirm` to true only after the user agrees |
+| Validation error on save | Fix the name or prompt text the message names, within the Live constraints; re-approve if the change is material |
 | Auth error | Ask the user to re-authenticate their MCP connection, then retry |
 | `plan_limit` / `billing` | Surface `error.message` and `error.recovery.summary`; never retry blindly |
-
-Failures return `{"success": false, "error": {"code", "category", "message", "recovery": {...}}}`. Test-specific errors are in the live test reference.
-
-## Resources
-
-Open each with `load_skill(name="knowledge-setup", reference="references/<file>")`:
-
-- `prompt-engineering.md` - prompt anatomy, what the system prompts already say, the variable fields, creative variables, complete example, common mistakes
-- `review-workflow.md` - self-review checklist and priority rules
-- `live-test.md` - live test response, criteria, issue patterns, revision loop, other flows, test errors
 
 ## Confirm
 

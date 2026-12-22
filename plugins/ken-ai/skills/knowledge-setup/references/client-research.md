@@ -8,20 +8,19 @@ Turn a client's sources into the research every campaign skill builds on: the wo
 - Meeting transcripts (Fireflies, Otter, Gong, etc.), product docs, sales materials, case studies, testimonials, competitor notes, and any links or uploads the user shared in the conversation.
 - Existing research: workspace file `research.md` and the current company context (`workspace(operation="get", workspace_id=...)`). Preserve metadata and facts that still hold; extend rather than overwrite.
 
-Read saved files only when they are not already in the conversation: `files(operation="list")` lists workspace files (scraped pages are named `website/*.md`), then `files(operation="content", file_id=...)` returns one file's Markdown.
+Read saved files only when they are not already in the conversation: `files(operation="list")` (scraped pages are named `website/*.md`), then `files(operation="content", file_id=...)`.
 
 ## Critical Rules
 
-1. **Extract, don't invent**: Only include information present in the sources. Never suggest new ideas or speculate.
-2. **Avoid generic language**: Never use "innovative", "cutting-edge", "AI-powered" without explaining the actual mechanism. Be specific about how things work.
-3. **Quantify when possible**: Include specific metrics, percentages, dollar amounts, time savings. Numbers make content actionable for outbound.
-4. **Include outbound angles**: Every problem, advantage, and lead magnet gets a concrete question or hook for cold email.
-5. **Prioritize by ICP fit**: Pick the case studies, lead magnets, and problems most relevant to the primary target audience.
-6. **Write for dual audiences**: Scannable by humans AND parseable by AI agents. Use consistent headers and structured formats.
+1. **Extract, don't invent**: only what the sources say. Never speculate, and never invent customers, metrics, product claims, or URLs.
+2. **Avoid generic language**: never "innovative", "cutting-edge" or "AI-powered" without the actual mechanism.
+3. **Quantify when possible**: metrics, percentages, dollar amounts, time savings.
+4. **Include outbound angles**: every problem, advantage, and lead magnet in the research document gets a concrete question or hook for cold email.
+5. **Prioritize by ICP fit**: the case studies, lead magnets, and problems most relevant to the primary target audience.
 
 ## companyContext
 
-This string is injected into every AI personalization flow for the client. The AI uses it to understand *who it is writing as* and *who it is writing to*, across ALL current and future campaigns. Write it campaign-agnostic: general enough for any ICP or angle tested later.
+Every AI personalization flow for the client reads this text to know *who it is writing as* and *who it is writing to*, across ALL current and future campaigns. Write it campaign-agnostic: general enough for any ICP or angle tested later.
 
 **Structure (use these exact section headers):**
 
@@ -35,10 +34,10 @@ This string is injected into every AI personalization flow for the client. The A
 
 **Voice & tone** - 2-3 prescriptive sentences: "Write in [adjectives]. Use [style cues]. Sound like [persona]." Derive it from how the client talks on their website, in meetings, in emails, and add 1-2 phrasing cues when the voice is distinctive ("direct second person, no corporate hedging, occasional dry humor"). If the sources don't establish a voice, write a conservative default ("Professional, plain-English, no jargon").
 
-**Don'ts** (only if applicable, otherwise omit) - Bullets for compliance constraints ("no ROI claims - regulated industry"), explicit client aversions ("client hates the word 'leverage'"), or factual guardrails ("never claim we integrate with Salesforce - we don't").
+**Don'ts** (omit when there are none) - Bullets for compliance constraints ("no ROI claims - regulated industry"), explicit client aversions ("client hates the word 'leverage'"), or factual guardrails ("never claim we integrate with Salesforce - we don't").
 
 **Writing rules:**
-- Extract from sources only. A section without source material gets shorter, never invented.
+- A section without source material gets shorter, never invented.
 - No proof points, metrics, case studies, or customer names (those live in campaign strategy).
 - No campaign-specific angles, offers, CTAs, segmentation criteria, filters, or disqualifiers.
 - First-person plural ("we do X") - this is the client's own voice the AI adopts.
@@ -51,8 +50,6 @@ When a short profile is needed next to companyContext:
 - **One-liner**: one plain sentence on what the company does for its buyers. No buzzwords without the mechanism.
 - **Offer**: the primary offer or CTA the site pushes (demo, trial, free audit, etc.) in one short phrase. Leave it empty when the sources show none.
 - **Industry**: a short industry or vertical label ("B2B SaaS", "healthcare staffing"), empty when unclear.
-
-Never invent customers, metrics, product claims, or URLs absent from the sources.
 
 ## Full Research Document
 
@@ -89,22 +86,14 @@ When the user wants the full research, write workspace file `research.md`: a qui
 [Only what exists in sources: past outbound, sales process, decision-maker dynamics, pain point language]
 ```
 
-## Quality Checklist
-
-- [ ] Every section comes from source material (or says "Not found in resources")
-- [ ] No speculative or suggested content
-- [ ] Specific metrics where available
-- [ ] Outbound angles are concrete questions, not vague statements
-- [ ] Problems describe actual pain with its business impact
-- [ ] Competitive advantages explain WHY they're hard to replicate
-- [ ] Lead magnets include access details or links when available
+A section with nothing in the sources says "Not found in resources".
 
 ## Save (MCP)
 
 Show the company context (and the research document, if written) and get the user's OK before saving. Then:
 
 1. Research document: `files(operation="list")`, match the exact name `research.md`, then `files(operation="update", file_id=..., content=...)`, else `files(operation="create", name="research.md", content=...)`. Never create duplicates.
-2. Company context: `workspace(operation="update", workspace_id=<workspace id>, company_context=<text>)`. Confirm: "Saved the company context to the workspace."
+2. Company context: `workspace(operation="update", workspace_id=<workspace id>, company_context=<text>)`. Where the workspace's Knowledge has a `Company overview` file linked to it, this replaces the file's text: read the file first and keep what still holds. Confirm: "Saved the company context to the workspace."
 
 ## Errors
 

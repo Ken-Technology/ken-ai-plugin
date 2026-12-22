@@ -1,12 +1,12 @@
 # Accounts: credits and errors
 
-The cost of each step in the Accounts loop, and what to do when a call fails. The loop itself is in the skill body.
+What each step of the Accounts loop costs, and what to do when a call fails.
 
 ## Credits
 
 | What | Cost |
 |---|---|
-| Adding accounts | free; with research on, each new account starts a research run |
+| Adding accounts | free; with research on, each new account starts a charged research run |
 | A research run | its AI work, plus each web page or search it reads |
 | A committee mapping run | its AI work |
 | A touch plan | the AI work of the step titles |
@@ -16,7 +16,7 @@ The cost of each step in the Accounts loop, and what to do when a call fails. Th
 | An email find | each email found, at the rate card's price |
 | A hand-off brief (`handoff-brief`) | free: nothing is sent or charged |
 
-Running out of credits is not an error for research and mapping: the run waits and resumes when credits arrive. Before research or mapping runs on more than a few accounts, tell the user what it costs.
+Out of credits, a research or mapping run waits and resumes when credits arrive.
 
 ## Errors
 

@@ -1,14 +1,14 @@
 # Report playbook
 
-A report sets one account next to data you own: peer benchmarks, survey results, an index you maintain. `studio-template-builder.md` (in this folder) holds the bundle format, the kit and every validation rule; this file covers what to build.
+A report sets one account next to data you own: peer benchmarks, survey results, an index you maintain. The bundle format, the kit and the validation rules are in `studio-template-builder.md` (in this folder).
 
 ## What it is for
 
-The buyer moment: a sales, finance or operations lead who measures their team and wants to know whether their number is normal. The page puts the spread across companies like theirs (same industry, same size band) next to them and lets them drop their own figure in. It reveals a gap with numbers, which is more persuasive than any claim you make about it.
+The buyer moment: a sales, finance or operations lead who measures their team and wants to know whether their number is normal. The page puts the spread across companies like theirs (same industry, same size band) next to them and lets them drop their own figure in.
 
-Pick it when you have the data. Without a dataset, build an audit instead: a report with invented numbers is worse than none, and the starter's prompt forbids them.
+Pick it when you have the data. Without a dataset, build an audit instead: a report with invented numbers is worse than none.
 
-`benchmark-report` is `format: "doc"`. It reads top to bottom on the web and is meant to download as a PDF, with a blank "Yours" line next to each metric in print. A doc template is a full HTML document written only as HTML blocks, with print CSS (`break-before: page` per section); `studio-template-builder.md` has the doc rules. The PDF is rendered from the page's own print CSS once the download route is live, so write the print rules now.
+`benchmark-report` is `format: "doc"`: it reads top to bottom on the web and downloads as a PDF, with a blank "Yours" line next to each metric in print. A doc template is a full HTML document written only as HTML blocks, with print CSS (`break-before: page` per section): the PDF is rendered from it.
 
 The design rule that keeps it right: no model does arithmetic. The `dataset` step picks the rows, the template draws the ranges from those rows with Liquid math, and the prompt only copies numbers it finds in them.
 
@@ -22,7 +22,7 @@ The design rule that keeps it right: no model does arithmetic. The `dataset` ste
 | `takeaways` | Three titled points, each built on one or two rows | `data.takeaways` |
 | `next_steps` | Two to four actions, the booking button, the sign-off | `data.next_steps` |
 
-The bands in `benchmarks` are inline `style` widths computed in Liquid with `times`, `divided_by`, `at_least` and `at_most`. No chart library and no model touch those numbers.
+The bands in `benchmarks` are inline `style` widths computed in Liquid with `times`, `divided_by`, `at_least` and `at_most`.
 
 ## Required slots
 
@@ -36,7 +36,7 @@ The bands in `benchmarks` are inline `style` widths computed in Liquid with `tim
 
 Optional: `focus` (`{metric, why}`), `chart` (exactly 3 `{label, value}`), `observations` (max 2 strings), and the working slot `site`.
 
-Every required slot has a fallback, because the general text is still true for every account. A page whose peer group has no rows still renders: ranges replaced by "no peer data yet", general takeaways, and the call. `fallback.liquid` covers only the time before the first fill ("I'm still pulling the numbers").
+Every required slot has a fallback, because the general text is still true for every account: a page whose peer group has no rows shows "no peer data yet", general takeaways, and the call. `fallback.liquid` covers only the time before the first fill ("I'm still pulling the numbers").
 
 ## The recipe that fills them
 
@@ -44,7 +44,7 @@ Every required slot has a fallback, because the general text is still true for e
 |---|---|---|---|
 | `peers` | dataset | Rows of `peers` where `industry` and `size_band` equal the account's, up to 12 | `benchmarks` |
 | `site` | tool `scrape.page` | Their homepage, for one or two observations | `site` |
-| `report` | prompt | Headline, summary, the focus metric and its chart, observations, takeaways, next steps | 7 slots |
+| `report` | prompt, requires `benchmarks` | Headline, summary, the focus metric and its chart, observations, takeaways, next steps | 7 slots |
 
 The key steps from the starter, prompt shortened:
 
@@ -55,38 +55,44 @@ The key steps from the starter, prompt shortened:
     { "column": "size_band", "op": "eq", "value": "account.size_band" }
   ],
   "limit": 12, "to": "data.benchmarks" },
-{ "id": "report", "kind": "prompt", "model": "cheap",
+{ "id": "report", "kind": "prompt", "model": "cheap", "requires": ["data.benchmarks"],
   "inputs": ["account.name", "account.domain", "account.industry", "account.size_band", "account.dossier.summary", "data.benchmarks", "data.site"],
   "to": ["data.headline", "data.summary", "data.focus", "data.chart", "data.observations", "data.takeaways", "data.next_steps"],
-  "prompt": "... We do not know {{ account.name }}'s own numbers. Never say or imply where they rank. ... every number you write must be copied exactly from one row of data.benchmarks, with its unit. Do no arithmetic. ... If data.benchmarks is empty, return {} and nothing else. ..." }
+  "prompt": "... We do not know {{ account.name }}'s own numbers. Never say or imply where they rank. ... every number you write must be copied exactly from one row of data.benchmarks, with its unit. Do no arithmetic. ..." }
 ```
 
-`where` is a list of `{column, op, value}`. `eq` ignores case, `in` takes a list, `between` takes two numbers. `value` is a Kenso variable (`account.industry`) or a literal. To compare against the whole industry, drop the `size_band` filter and raise `limit`.
+`where` is a list of `{column, op, value}`: `eq` ignores case, `in` takes a list, `between` takes two numbers. `value` is a Kenso variable (`account.industry`) or a literal. To compare against the whole industry, drop the `size_band` filter and raise `limit` (and the slot's `maxItems`).
 
 Upload the CSV before the first fill:
 
 1. `studio_templates(operation="create-upload-url", template_id=41, path="peers.csv", content_type="text/csv", size_bytes=6120)`
-2. PUT the bytes to `url` with exactly the returned `headers`, within 15 minutes.
-3. `studio_templates(operation="datasets-create", template_id=41, name="peers", upload_id="...")`
+2. PUT the bytes to `url` with exactly the returned `headers`, within 15 minutes. After that the `url` has expired: ask for a new one, and use the `headers` and `uploadId` that came with it.
+3. `studio_templates(operation="datasets-create", template_id=41, name="peers", upload_id="<uploadId>")`
 4. Check the header columns and row count with `studio_templates(operation="datasets-list", template_id=41)`.
 
-CSV rules: a header row whose column names equal the slot's item properties (`industry`, `size_band`, `metric`, `unit`, `better`, `p25`, `median`, `p75`, `sample_size`, `source`). Plain numbers (`3.4`, not `3.4%` or `3,4`). `p25 <= median <= p75` on every row, even when lower is better. `industry` in the lowercase LinkedIn form accounts carry (`software development`), `size_band` the way accounts write it (`11-50`, `51-200`). Quote any value with a comma. At most 12 metrics per peer group (the step's `limit`); 6 to 8 read best. 5 MB and 50,000 rows at most.
+CSV rules:
+
+- A header row whose column names equal the slot's item properties (`industry`, `size_band`, `metric`, `unit`, `better`, `p25`, `median`, `p75`, `sample_size`, `source`). Quote any value with a comma.
+- Plain numbers (`3.4`, not `3.4%` or `3,4`). `p25 <= median <= p75` on every row, even when lower is better.
+- `industry` in the lowercase LinkedIn form accounts carry (`software development`), `size_band` the way accounts write it (`11-50`, `51-200`).
+- At most 12 metrics per peer group (the step's `limit`); 6 to 8 read best.
+- 5 MB and 50,000 rows at most.
 
 Credits, in plain words: `dataset`, the PDF and hosting are free. `scrape.page` is charged for each page it reads, once per workspace, at the rate card's price: a saved copy the workspace already paid for is free. The one prompt costs credits for its AI work when Studio runs it (`executor="ken"`) and nothing when your agent fills the page. The page is charged at the rate card's price when its first link is published.
 
 ## The CTA
 
-`{% render 'ken/cta', label: 'Book 20 minutes', kind: 'booking' %}` in `next_steps`, after "If it would help, grab 20 minutes and I'll go through the numbers with you, along with what I would check first at {account}." The ask is to read the numbers together, not to buy. The prompt keeps calls and meetings out of `next_steps`, so the page asks once.
+`{% render 'ken/cta', label: 'Book 20 minutes', kind: 'booking' %}` in `next_steps`, after "If it would help, grab 20 minutes and I'll go through the numbers with you, along with what I would check first at {account}." The prompt keeps calls and meetings out of `next_steps`, so the page asks once.
 
 ## Common failure modes
 
-- **An empty peer group.** "Software" in the CSV against `software development` on the account, or `11 to 50` against `11-50`: the dataset returns 0 rows, the prompt returns `{}`, and every slot falls back to the general page. Match the CSV values to how accounts carry them, check `datasets-list`, or loosen the filter.
+- **An empty peer group.** "Software" in the CSV against `software development` on the account, or `11 to 50` against `11-50`: the dataset returns 0 rows, `report` does not run, and every slot falls back to the general page. Match the CSV values to how accounts carry them, check `datasets-list`, or loosen the filter.
 - **Numbers written as text.** `3.4%` in a number column fails `data-type` on `benchmarks`, which then falls back to `[]` and the section says there is no data. Strip units into the `unit` column.
-- **The model does math.** "Your reply rate is twice the median" invents both a comparison and their number. The prompt forbids arithmetic and ranking; keep those lines. If it slips through, add a `grade` step on `data.summary` and `data.takeaways` that fails any number not found in `data.benchmarks`.
-- **The focus metric does not match a row.** The template highlights the row whose `metric` equals `data.focus.metric` exactly. A reworded name highlights nothing. The prompt says "copied exactly from the row".
-- **Chart labels.** `chart` is exactly 3 items with fixed labels ("25th percentile", "Median", "75th percentile"), all under the 28-character limit of `ken/chart`. Two or four items fail `data-items` and the focus box hides.
+- **The model does math.** "Your reply rate is twice the median" invents both a comparison and their number. Keep the prompt lines that forbid arithmetic and ranking. If it slips through, add a `grade` step on `data.summary` and `data.takeaways` that fails any number not found in `data.benchmarks`.
+- **The focus metric does not match a row.** The template highlights the row whose `metric` equals `data.focus.metric` exactly. The prompt says "copied exactly from the row".
+- **Chart labels.** `chart` is exactly 3 items with fixed labels ("25th percentile", "Median", "75th percentile"). Two or four items fail `data-items` and the focus box hides.
 - **Division by zero.** A row with `p75` of 0 breaks the band math. The starter guards it with `at_least: 0.001` before dividing; keep the guard.
-- **An unknown filter.** The page server runs Liquid with strict filters: a filter it does not know makes the render fail and the reader gets the fallback. Use standard filters only, and run a local render against the samples before you push.
+- **An unknown filter.** A filter the page server does not know makes the whole render fail, and the reader gets the fallback. `validate` does not report it: use standard filters only.
 - **Publishing the sample data.** `samples/peers.csv` holds made-up numbers for previews. Upload your own CSV as the `peers` dataset before the first run.
 
 ## Starter

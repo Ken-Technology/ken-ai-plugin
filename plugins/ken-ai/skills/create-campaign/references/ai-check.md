@@ -1,25 +1,25 @@
 # Pangram AI check
 
-Pangram is a general AI-text detector. The check sends one finished email or LinkedIn message to it and says how much of it reads as AI-written: `ai_feedback(operation="ai-check", ...)`. It is not the built-in reading (`email_copy(operation="detect", ...)`), which reads only against Kenso's own writers and only reports.
+Pangram is an outside AI-text detector. The check sends it one finished email or LinkedIn message and says how much of it reads as AI-written: `ai_feedback(operation="ai-check", ...)`. It is not the built-in reading (`email_copy(operation="detect", ...)`), which reads only against the platform's own writers and only reports.
 
 ## When to run it
 
-1. **Can it run?** `ai_feedback(operation="ai-check-availability")` is free. It says whether a check can run (`available`) and what one costs (`creditsPerCheck`). In a workspace Kenso runs for its client, `creditsPerCheck` is left out: there, never mention credits or a price. When `available` is false, offer nothing: write "AI check unavailable" where the result would go.
+1. **Can it run?** `ai_feedback(operation="ai-check-availability")` is free and says whether a check can run (`available`) and what one costs (`creditsPerCheck`). In a workspace the platform's team runs for its client, `creditsPerCheck` is left out: there, never mention credits or a price. When `available` is false, offer nothing: write "AI check unavailable" where the result would go.
 2. **Count the words.** A text under `minWords` comes back `too_short` and costs nothing, so leave it out of the offer and the total. When every text is under it, offer nothing and report "too short to check".
-3. **Offer it once.** Each check is charged to the workspace. Once the copy is final (the review's copy that passes, or the draft you hand over), offer it with the price and the total: "Check these 6 emails for AI writing with Pangram? <creditsPerCheck> credits each, <total> in total, and one more check for each email flagged as AI." With no `creditsPerCheck` in the availability result, offer it with no price: "Check these 6 emails for AI writing with Pangram?" Run it only on a yes, and do not offer it again in this conversation. When the person already asked for it, run it without offering.
+3. **Offer it once.** Each check is charged to the workspace. Once the copy is final (the review's copy that passes, or the draft you hand over), offer it with the price and the total: "Check these 6 emails for AI writing with Pangram? <creditsPerCheck> credits each, <total> in total, and one more check for each email flagged as AI." With no `creditsPerCheck`, offer it with no price: "Check these 6 emails for AI writing with Pangram?" Run it only on a yes, and do not offer it again in this conversation. When the person already asked for it, run it without offering.
 
 ## What to send
 
-Check the email one lead receives, never the template. Leave out the subject line.
+Check the email one lead receives, never the template. Leave out the subject line. Use `channel="linkedin_message"` for a LinkedIn message.
 
-- **A step saved on a campaign:** let Kenso fill it for one of the campaign's leads: `ai_feedback(operation="ai-check", campaign_id=..., step_id=..., contact_id=..., channel="email")`. Kenso fills the body for that lead as the sequence preview does, AI lines included.
-- **Text you wrote and have not saved** (a proposal, a reply, a one-off email, a touch): fill it yourself. The body as the lead reads it, from the greeting to the PS, with every `{...}` lead variable and `{{...}}` AI variable filled in. Use a real lead's values and AI lines when you have them (`email_sequences(operation="segment-email-sequences-preview", segment_id=..., use_random=True)` renders a random lead's, and `prompts(operation="test", ...)` shows what a prompt writes but spends model usage, so ask first), otherwise realistic values: a plausible name and company, and a line its prompt would write. Then `ai_feedback(operation="ai-check", text="<the filled body as plain text>", channel="email")`.
+- **A step saved on a campaign:** let the platform fill it for one of the campaign's leads: `ai_feedback(operation="ai-check", campaign_id=..., step_id=..., contact_id=..., channel="email")`. It fills the body for that lead as the sequence preview does, AI lines included.
+- **Text you wrote and have not saved** (a proposal, a reply, a one-off email, a touch): fill it yourself, from the greeting to the PS, with every `{...}` lead variable and `{{...}}` AI variable filled in. Use a real lead's values and AI lines when you have them: `email_sequences(operation="segment-email-sequences-preview", segment_id=..., use_random=True)` renders a random lead's; `prompts(operation="test", ...)` shows what a prompt writes but spends model usage, so ask first. Otherwise use realistic values: a plausible name and company, and a line its prompt would write. Then `ai_feedback(operation="ai-check", text="<the filled body as plain text>", channel="email")`.
 
-Use `channel="linkedin_message"` for a LinkedIn message. Check each text once: the same text returns its saved result for free, and a second check of unchanged copy says nothing new. A second check follows only a rewrite: when nothing was rewritten (every flagged sentence is an AI line or `low` confidence), there is none.
+Check each text once: the same text returns its saved result for free, and a second check of unchanged copy says nothing new. A second check follows only a rewrite: when nothing was rewritten (every flagged sentence is an AI line or `low` confidence), there is none.
 
 ## What the verdict means
 
-The answer's `verdict` is `ai`, `mixed`, `human` or `too_short`. `segments` splits the text the check read (`text`) into parts, each with a `label` (`ai_generated`, `ai_assisted` or `human`) and a `confidence` (`high`, `medium` or `low`).
+The answer's `verdict` is `ai`, `mixed`, `human` or `too_short`. `segments` splits the text the check read (`text`) into parts, each with a `label` (`ai_generated`, `ai_assisted`, `human`, or `unknown`, which is not a flag) and a `confidence` (`high`, `medium`, `low` or `unknown`).
 
 - `too_short`: under 50 words, not checked and not charged. Report "too short to check". Never pad an email to get a reading.
 - `human`: passes.
@@ -32,7 +32,7 @@ An `ai` verdict after the rewrite is reported plainly. It is a FLAG, never a REJ
 
 ## Report
 
-Per email: the verdict, the share flagged as AI (`shares.aiGenerated` plus `shares.aiAssisted`, as a whole percent), the flagged sentences, the model that answered (`model`), whose values filled it (the lead, or "sample values"), and the credits charged (`creditsCharged`). When `shortText` is true, add "short text: less certain under 150 words". One lead's email is a sample: other leads get other AI lines.
+Per email: the verdict, the share flagged as AI (`shares.aiGenerated` plus `shares.aiAssisted`, as a whole percent), the flagged sentences, the model that answered (`model`), whose values filled it (the lead, or "sample values"), and the credits charged (`creditsCharged`; leave it out where you may not mention credits). When `shortText` is true, add "short text: less certain under 150 words". One lead's email is a sample: other leads get other AI lines.
 
 ## When it cannot run
 

@@ -1,14 +1,14 @@
 # API recipes: Apollo, Instantly, Smartlead, Attio, Close
 
-Part of the `workflows` skill. Each recipe is a connection and an `http.request@1` step, for a workspace with the `workflows_power` feature. `power-features.md` has the rules for connections, `query`, `neverError` and `pagination`.
+Part of the `workflows` skill. Each recipe is a connection and an `http.request@1` step, for a workspace with the `workflows_power` feature. `power-features.md` has the rules for connections, `query`, `neverError` and `pagination`, and the ready-made app calls: use one of those when it does the job.
 
 ## The pattern
 
-1. Create the connection once per workspace with `workflow_tools(operation="workflow-connections-create", ...)`. Each recipe gives the call.
-2. The answer has `setupUrl`. Give it to the person so they paste the tool's key there themselves. Never ask for a key in the chat, and never pass one to a tool: no tool here takes a key. For an app in the integration catalog, do not create a key connection here: the person makes it on Kenso's New connection screen, which takes the key as the app shows it and builds the value the app reads (`connection.key` from `workflow_tools(operation="workflow-integrations-list")` says how). The `setupUrl` page keeps what is pasted as is, which an app such as Close cannot read.
-3. Check it with `workflow_tools(operation="workflow-connections-test", ...)` on a path the tool answers with a plain GET.
-4. Write the step with `connection` and a path. Try that one step with `workflow_tools(operation="workflow-step-tests-create", ...)`: it is simulated, and `wouldSend` shows the call with the secret hidden.
-5. Test the whole workflow, then publish. Publishing a step with a connection needs the Integrations permission.
+1. **Connect once per workspace.** These five are in Kenso's integration catalog, so the person makes the connection on Kenso's New connection screen, which takes the key as the app shows it. Give them the steps in the app's `connection.setupByType` from `workflow_tools(operation="workflow-integrations-list")`, for the type in its recipe. Do not make a key connection for them with `workflow-connections-create`: its `setupUrl` page keeps what is pasted as is, which an app such as Close cannot read.
+2. **Keys stay out of the chat.** Never ask for a key in the chat, and never pass one to a tool, one the person already pasted included: no tool here takes a key.
+3. **Check it before you write the step,** on a path the tool answers with a plain GET: `workflow_tools(operation="workflow-connections-test", client_id=..., connection_name="smartlead", path="/api/v1/campaigns/")`.
+4. **Write the step** with `connection` and a path. The recipes name the connection after the app: use the name the person gave it (`workflow_tools(operation="workflow-connections-list", ...)`). Try that one step with `workflow_tools(operation="workflow-step-tests-create", ...)`: it is simulated, and `wouldSend` shows the call with the secret hidden.
+5. **Test the whole workflow, then publish.** Publishing a step with a connection needs the Integrations permission.
 
 Each tool changes its API on its own calendar. When a call answers 404 or 422, read the tool's API reference and correct the path or the body: the pattern stays the same.
 
@@ -28,9 +28,7 @@ Put `"when": "{{already_sent.found}} == false"` on the step that sends.
 
 ## Apollo
 
-Apollo reads its key from the `X-Api-Key` header:
-
-`workflow_tools(operation="workflow-connections-create", client_id=..., name="apollo", type="header", auth_name="X-Api-Key", secret_name="APOLLO_KEY", base_url="https://api.apollo.io")`
+A `header` connection: the key goes in `X-Api-Key`, on `https://api.apollo.io`.
 
 Enrich a person by email. The email goes in the query, not in a body:
 
@@ -46,9 +44,7 @@ Read the match from `{{apollo_match.json.person}}`, and guard the next step with
 
 ## Instantly
 
-Instantly's API v2 takes a bearer key:
-
-`workflow_tools(operation="workflow-connections-create", client_id=..., name="instantly", type="bearer", secret_name="INSTANTLY_KEY", base_url="https://api.instantly.ai")`
+A `bearer` connection on `https://api.instantly.ai` (API v2).
 
 Add a lead to one of its campaigns (`campaign` is Instantly's campaign id, a UUID):
 
@@ -64,9 +60,7 @@ List its campaigns, every page. The answer holds the list in `items` and the nex
 
 ## Smartlead
 
-Smartlead reads its key from the query parameter `api_key`:
-
-`workflow_tools(operation="workflow-connections-create", client_id=..., name="smartlead", type="query", auth_name="api_key", secret_name="SMARTLEAD_KEY", base_url="https://server.smartlead.ai")`
+A `query` connection: the key goes in the query parameter `api_key`, on `https://server.smartlead.ai`.
 
 Add leads to a campaign. The campaign id is part of the path, and `lead_list` takes up to 400 leads a call:
 
@@ -76,9 +70,7 @@ Add leads to a campaign. The campaign id is part of the path, and `lead_list` ta
 
 ## Attio
 
-Attio takes a bearer key:
-
-`workflow_tools(operation="workflow-connections-create", client_id=..., name="attio", type="bearer", secret_name="ATTIO_KEY", base_url="https://api.attio.com")`
+A `bearer` connection on `https://api.attio.com`.
 
 Create the person, or update them when the email is already there. The `matching_attribute` says which attribute decides that:
 
@@ -88,7 +80,7 @@ Create the person, or update them when the email is already there. The `matching
 
 ## Close
 
-Close signs a call with HTTP Basic, the key as the user name and an empty password. A `basic` connection would hold the key in the open as the user name, so it is a `header` connection on `Authorization` that keeps the whole value in the secret. Kenso builds that value from the plain key (Close's `connection.key` format is `basic_user`), so the person never encodes anything: send them through Close's `connection.setupByType.header` steps, which end with pasting the key on Kenso's New connection screen. Never ask them to encode the key or paste it in the chat.
+A `header` connection on `Authorization`. Walk the person through Close's `connection.setupByType.header` steps, which end with pasting the plain key on the New connection screen: Kenso builds the HTTP Basic value from it, so never ask them to encode the key or paste it in the chat.
 
 Create a lead with one contact (the path ends with a slash):
 

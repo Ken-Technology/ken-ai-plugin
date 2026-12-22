@@ -18,7 +18,7 @@ Never mix A/B arms with criteria segments in one campaign.
 
 ## The Default Segment
 
-- The backend creates Default with the campaign, so it always exists. Update it; never create one, never rename it.
+- The platform creates Default with the campaign, so it always exists. Update it; never create one, never rename it.
 - Default catches every qualified lead that fits no other segment, plus any lead the assigner is not confident about.
 - Its description is the short general audience description: persona + org type only (e.g. "Financial advisors at independent advisory practices"). No criteria, filters, headcount, geography, value prop, or "doesn't fit the above" wording.
 - Default gets its own sequence like any other segment. Leads that fall through still receive email.
@@ -34,8 +34,8 @@ Never mix A/B arms with criteria segments in one campaign.
 ## How the Platform Assigns (AI mode)
 
 - One choice question per lead, asked only when the Segmentation workflow is on and at least two segments (Default counts) exist. Each non-default AI segment is an option, with its description as the option text. Default is listed last with fixed catch-all text. Manual segments are not options.
-- Confidence of 0.6 or more stores the chosen segment; anything lower, or an unrecognized answer, stores Default.
-- The backend adds its own instructions and the qualification audience description. You write descriptions only.
+- Confidence of 0.6 or more stores the chosen segment; anything lower stores Default. An answer that names none of the segments is not stored, and the lead is tried again later.
+- The platform adds its own instructions and the qualification audience description. You write descriptions only.
 
 ## Save (MCP)
 
@@ -48,7 +48,7 @@ Show the proposed Default description and each segment to the user first. Write 
 
 **Manual:** `segments(operation="preview", campaign_id=...)` with no `criteria` for valid values (`filterOptions`) (or `segments(operation="get-filter-options")` before the campaign exists), `segments(operation="preview", campaign_id=..., criteria={...})` to check counts (add `segment_id` to scope it to one segment), create or update with `segmentation_type="manual"` and `filter_criteria` (the same camelCase filter object), then `segments(operation="process-filters", campaign_id=..., segment_id=<manual segment id>)` once per manual segment to assign its leads (skipping it leaves the segment empty; re-run it after changing criteria). A segment that reads 0 ready right after it is normal: it assigns leads, and a lead counts as ready only once it has a safe email and the campaign's AI work for it is done. Read the segment's `contactCount` to confirm the split, and never re-run it for a 0 ready count. Keep the AI Segmentation workflow (4) off when every non-default segment is manual: read the campaign's workflows with `campaign_flow(operation="list-ai-workflows", campaign_id=...)`, and drop 4 with `campaign_flow(operation="replace-ai-workflows", campaign_id=..., ai_workflow_ids=[...])`, a full replace that lists every other id the campaign runs. When ken-search built separate lists for one campaign, re-split them with manual segments; qualification still covers the union of the lists.
 
-**A/B arms:** `segments` create accepts `ab_test` only once the campaign is in A/B mode, and the MCP tools cannot switch the mode. The user turns on A/B test segments for the campaign in the app, and the backend accepts that only when no segment, inactive ones included, has manual filter criteria, and every active segment, Default included, is already `ab_test` with an `ab_test_percentage`, the weights summing to 100. If the campaign is not in A/B mode yet:
+**A/B arms:** `segments` create accepts `ab_test` only once the campaign is in A/B mode, and these tools cannot switch the mode. The user turns on A/B test segments for the campaign in the app, and the app accepts that only when no segment, inactive ones included, has manual filter criteria, and every active segment, Default included, is already `ab_test` with an `ab_test_percentage`, the weights summing to 100. If the campaign is not in A/B mode yet:
 
 1. Clear the filters of every segment that has them with `segments(operation="update", segment_id=..., filter_criteria={})`, in its own call before any type change. Deactivating a segment does not clear its filters.
 2. Convert every active segment you keep, Default included, with `segments(operation="update", segment_id=..., segmentation_type="ab_test", ab_test_percentage=<weight>)`, weights summing to exactly 100 (Default alone takes 100). Deactivate the other active segments with `segments(operation="deactivate", ...)`.

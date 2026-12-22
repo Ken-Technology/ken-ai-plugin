@@ -7,33 +7,37 @@ Cap the copy-review loop at 3 rounds. Never send, test-send, launch, pause, resu
 ## Inputs
 
 - `campaign_id` and `segment_id` (resolve with `segments(operation="list", campaign_id=...)`).
-- The copy: a draft you were given, or the live sequence from `email_sequences(operation="segment-email-sequences-get", segment_id=...)`. Capture every step's `id`, `stepOrder`, `variant`, `name`, `subject`, `body`, `bodyFormat`, `waitDays`, `isActive`, `openTrackingEnabled`, `handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro` and `studioTemplateVersionId`.
+- The copy: a draft you were given, or the live sequence from `email_sequences(operation="segment-email-sequences-get", segment_id=...)`. Keep every field of every step: the pass path sends them back.
 - The offer and ICP to check claims against: with Knowledge on, `knowledge(operation="context", purpose="review the email copy for <segment>")` (its `stable` part holds the company files and writing style); otherwise `companyContext` from `workspace(operation="get", workspace_id=...)` (the campaign's `clientId` from `campaign_ops(operation="status", campaign_id=...)` `data.campaign`), plus any research the caller provides.
-- Strategy, ICP Voice Card and client notes: from the caller, or with Knowledge on, the campaign's plan file (`knowledge(operation="list", tag="campaign-<campaign id>")`, then `knowledge(operation="get", file_id=...)`): its `## Strategy - <segment name>` and `## ICP Voice Card - <segment name>` sections. Knowledge needs the workspace's `knowledge` feature (staff otherwise); without it these notes live in the conversation. Priority order is under Priority and scope.
+- Strategy, ICP Voice Card and client notes: from the caller, or with Knowledge on, the campaign's plan file (`knowledge(operation="list", tag="campaign-<campaign id>")`, then `knowledge(operation="get", file_id=...)`): its `## Strategy - <segment name>` and `## ICP Voice Card - <segment name>` sections. Without the workspace's `knowledge` feature these notes live in the conversation.
 - The segment's AI variables: `prompts(operation="list", campaign_id=..., segment_id=..., flow="personalization")`.
 
 Live bodies are HTML. Convert them to plain text before scoring and counting ([`references/html-serializer.md`](references/html-serializer.md)): `<p>` blocks are paragraphs, `<p><br /></p>` is a blank line, `<br />` a line break; drop formatting tags; keep `{...}`, `{{...}}` and `{{tracking_link:ID}}` verbatim. Each `<a>` / `{{tracking_link:ID}}` is one link. Keep the original HTML for the pass-path update.
 
 ## Reference material
 
-- [`references/qa.md`](references/qa.md) - QA checklists, scoring criteria, self-review questions, first-line failure-to-fix pairs
+- [`references/qa.md`](references/qa.md) - scoring criteria, self-review questions, first-line failure-to-fix pairs
 - [`references/extra-info.md`](references/extra-info.md) - exercises, tips, common mistakes
-- [`references/gold-standard.md`](references/gold-standard.md) - the 9/10 bar
 - [`references/spam-words.md`](references/spam-words.md) - NEVER/HIGH/MEDIUM tiers, budget rule, safe alternatives
 - [`references/sound-human.md`](references/sound-human.md) - AI-tell lexicon and structures, Voice Card spec
+- [`references/gold-standard.md`](references/gold-standard.md) - the 9/10 bar
 - [`references/copy-craft.md`](references/copy-craft.md) - start-with-them, pain math, so-what chain, proof lines
+- [`references/lead-variables.md`](references/lead-variables.md) - every lead variable, and which ones are safe in copy
 - [`references/review-template.md`](references/review-template.md) - review layout for a conversation
 - [`references/ai-check.md`](references/ai-check.md) - the Pangram AI check: when to run it, what to send, what a verdict means
 
 ## Checklist 1: Lint contract (HARD - must match the code's lint exactly)
 
-Code runs this lint on every email before saving; any failure is a REJECT. Check each email:
-- [ ] **Variables:** every single-brace `{name}` is one of the 38 allowed lead variables listed in the copy stage's lead variables reference (`load_skill(name="create-campaign", reference="references/lead-variables.md")` if you do not have it: `firstName`, `company`, `title`, ... `sender_first_name`, `sender_last_name`). `{first_name}`, `{company_name}`, `{job_title}` fail. Then REJECT names that pass the lint but fail the platform save (`{companyName}`, `{role}`, `{name}`, `{website}`, `{city}`, `{state}`, `{lastJobTitle}`, `{skills}`, `{education}`, ...) and FLAG names that render blank at send (`{fullName}`, `{industry}`, `{location}`, `{headline}`, ...); the full split is in that reference. Safe in copy: `{firstName}`, `{lastName}`, `{company}`, `{companyDomain}`, `{title}`.
-- [ ] **Spintax:** only `{spin:a|b}` blocks: 2 to 20 options, every brace closed, no nesting (the lint's `merge_fields` rule rejects a malformed one). REJECT a bare `{a|b}`: the sequence save reads it as a lead variable with a fallback and rejects it. Outside a spin block, only a listed lead variable with a plain fallback (`{firstName|there}`) may use `|`. A spin block sends only where the workspace's `spintax_send` is on (the default); where it is off, launch refuses on `spintax_send_disabled`.
-- [ ] **No em-dashes** in subject or body (simple `-` only).
+Run the lint first on every email: `email_copy(operation="lint", subject="<subject>", body="<body>", step_order=<n>, variables=[<AI variable names with a prompt>], custom_variable_keys=[<registered keys>], is_finance_vertical=<bool>)`. It checks this list, the word bands, the Email 1 first-line checks and bridge, the wording rules and the merge fields in code, with no model call and no quota, and returns pass, fail or skipped per rule with the matched text. A failed rule at `reject` is a REJECT and at `flag` is a FLAG, each with its matches. It cannot judge truth, events, the offer, the CTA or the voice: read those yourself.
+
+Any failure is a REJECT. Check each email:
+- [ ] **Variables:** every single-brace `{name}` is one of the 38 lead variables in email-copywriting's lint contract (`firstName`, `company`, `title`, ... `sender_first_name`, `sender_last_name`). `{first_name}`, `{company_name}`, `{job_title}` fail. Safe in copy: `{firstName}`, `{lastName}`, `{company}`, `{companyDomain}`, `{title}`. FLAG names that often render blank at send (`{fullName}`, `{industry}`, `{location}`, `{headline}`, ...).
+  REJECT listed names the platform save refuses (`{companyName}`, `{role}`, `{name}`, `{website}`, `{city}`, `{state}`, `{lastJobTitle}`, `{skills}`, `{education}`, ...); the full split is in `lead-variables.md`.
+- [ ] **Spintax:** only `{spin:a|b}` blocks: 2 to 20 options, every brace closed, no nesting (the lint's `merge_fields` rule rejects a malformed one). REJECT a bare `{a|b}`: the sequence save reads it as a lead variable with a fallback and rejects it. Outside a spin block, only a listed lead variable with a plain fallback (`{firstName|there}`) may use `|`. Where the workspace's `spintax_send` is off (the default is on), launch refuses a spin block with `spintax_send_disabled`.
+- [ ] **No em-dashes** (and no en-dashes) in subject or body (simple `-` only).
 - [ ] **Subject 1-60 characters** on every step, follow-ups included (`{{Subject Line}}` is fine).
-- [ ] **Body length:** the lint's `body_words` rule passes (`email_copy(operation="lint", ...)`, run on every email before this checklist; see Checklist 3).
-- [ ] **At most 1 link per email**, counting raw URLs, markdown links, `<a>` tags, tracking tokens and the signature company link.
+- [ ] **Body 40-180 words**, counted on the whole body (greeting through signature and PS).
+- [ ] **At most 1 link per email**, counting raw URLs, markdown links, `<a>` tags, tracking tokens, an address typed as text and the signature company link.
 - [ ] **No unresolved placeholders:** no `[Company]` / `[Name]` / `[First Line]` square brackets, no `TODO` / `TBD`, no double-brace token other than a declared `{{Title Case}}` AI variable or an existing `{{tracking_link:ID}}` in a live body.
 - [ ] **No unsourced events:** the static copy names no event about the prospect (a raise, a hire, a launch, a promotion) unless the segment itself is defined by it; a per-lead event belongs in an AI variable. A funding round is not a buying event: write to what the money pays for, never "congrats on the raise".
 
@@ -48,15 +52,15 @@ Run the four checks on every static opener and on 3-5 filled `{{First Line}}` sa
 - [ ] **Length:** 8-20 words, aim for 12-16.
 - [ ] **Bridge:** the first static sentence continues the opener's thought, and the opener gives the offer a reason to exist. FLAG any jump to a generic statement ("Scaling a SaaS company...") and any true fact the offer ignores (a complete booking site pitched a booking page).
 
-A static opener that fails (a)-(d) is a REJECT. A failing sample is fixed in its variable's prompt (prompt-writer), not in the copy: report it as a failure-to-fix pair (subtract the opinion, keep the fact; pairs in [`references/qa.md`](references/qa.md)) and say how many samples passed. A blank sample is right when the source had no specific detail. Separate a wrong buyer (qualification) from a wrong bridge (copy).
+A static opener that fails (a)-(d) is a REJECT. A failing sample is fixed in its variable's prompt (prompt-writer), not in the copy: report it as a failure-to-fix pair (subtract the opinion, keep the fact) and say how many samples passed. A blank sample is right when the source had no specific detail. Separate a wrong buyer (qualification) from a wrong bridge (copy).
 
 #### Language to avoid (REJECT)
 - [ ] No "Quick followup", "quick question", "touching base", "Quick insight:", apologetic lines ("No worries if timing isn't right"), cold-email cliches.
 - [ ] **Final email (REJECT):** never announces itself - "Last note from me", "Last email", "Last one", "Just following up", "Following up", "Circling back", "Checking in", "Wanted to follow up", "Bumping this", "One last try". Check the final email every time.
 
 #### Spam words (budgeted - count and report per email - HARD)
-- [ ] Report every spam word as `word (tier)` ([`references/spam-words.md`](references/spam-words.md)).
-- [ ] **Tiers:** the lint's `spam_never`, `spam_high`, `spam_medium` and `spam_subject` rules decide each REJECT and FLAG, and their matches are the words to report. Give the safe alternative for each. The lint does not read clusters: FLAG two MEDIUM words from one cluster in a sentence.
+- [ ] Report every spam word as `word (tier)`, with its safe alternative.
+- [ ] **Tiers:** the lint's `spam_never`, `spam_high`, `spam_medium` and `spam_subject` rules decide each REJECT and FLAG. The lint does not read clusters: FLAG two MEDIUM words from one cluster in a sentence.
 - [ ] **Structural:** ALL CAPS, more than one `!`, URL shorteners, attachments = REJECT.
 - [ ] **No false or unverifiable claims:** cross-check every offer claim, price, time, case study and metric against the company context; nothing invented. FLAG what you cannot verify.
 
@@ -75,8 +79,8 @@ A static opener that fails (a)-(d) is a REJECT. A failing sample is fixed in its
 
 #### Sound human / AI-tells (REJECT)
 - [ ] No AI-tell vocabulary (delve, leverage, streamline, seamless, robust, unlock, elevate, empower, transform, journey, landscape, game-changer, tailored solution, actionable insights...).
-- [ ] No dead phrases ("I hope this email finds you well", "I came across", "I couldn't help but notice", "I was impressed by", formulaic funding congratulations, "As a [title], you know...", "In today's fast-paced world", "Let's dive in").
 - [ ] No AI-tell structures: "not just X, it's Y", tidy triads, three same-length sentences in a row, "serves as"/"boasts", hedge chains, compliment-then-pitch seams.
+- [ ] No dead phrases ("I hope this email finds you well", "I came across", "I couldn't help but notice", "I was impressed by", formulaic funding congratulations, "As a [title], you know...", "In today's fast-paced world", "Let's dive in").
 - [ ] Read-aloud test; contractions and varied rhythm present; one personality flourish per email max.
 - [ ] **Do not flag deliberate small imperfections** (a lowercase start, "btw", up to ~2 per sequence) and do not "correct" them in fixes. DO reject any imperfection in names, companies, links, numbers or claims; FLAG fake typos ("teh").
 
@@ -90,11 +94,11 @@ A static opener that fails (a)-(d) is a REJECT. A failing sample is fixed in its
 - [ ] Every email opens with a greeting and an empty line. Email 1 `Hey {firstName},`; follow-ups `Hey {firstName},` or the bare `{firstName},` (both valid). FLAG a follow-up with no greeting.
 
 #### Variables and signature (REJECT)
-- [ ] Merge fields: lead variables are single-brace camelCase (`{firstName}`); AI variables are double-brace `{{Title Case}}` names declared for this segment. REJECT square-bracket or lowercase spellings.
+- [ ] AI variables are double-brace `{{Title Case}}` names declared for this segment. REJECT square-bracket or lowercase spellings.
 - [ ] **Every AI variable has a prompt:** each AI variable in a subject or body (other than `{{tracking_link:ID}}`) matches by name a personalization prompt of this segment from the `prompts(operation="list", ..., flow="personalization")` read. REJECT a variable with no prompt: it sends blank or holds the lead.
 - [ ] **One value per lead:** REJECT the same body AI variable in several emails (the identical sentence sends each time). Each email's opener has its own name. `{{Subject Line}}` on every subject is correct. In External approvals, a variable filled on Email 1 but blank later means reused, not missing.
 - [ ] Default layout respected: openers and PS lines not on every email.
-- [ ] **Signature:** every email ends with a signoff, then `{sender_first_name} {sender_last_name} - <title> at <Client Company>`. REJECT `{sender_signature}` (deprecated), a hard-coded sender name, or a missing block. The company name is a link to the client site, except in an email whose one link is the CTA link, where it stays plain.
+- [ ] **Signature:** every email ends with a signoff, then `{sender_first_name} {sender_last_name} - <title> at <Client Company>`. REJECT `{sender_signature}` (deprecated), a hard-coded sender name, or a missing block. The company name is a link to the client site, except where it stays plain: an email whose one link is the CTA link, a campaign that sends as plain text, or a handwritten step.
 - [ ] A PS variable sits on its own line after the signature.
 - [ ] **Follow-up references:** REJECT a follow-up that refers to "the campaign" or to any earlier email the prospect cannot place; it names the thing that was sent.
 
@@ -104,7 +108,8 @@ A static opener that fails (a)-(d) is a REJECT. A failing sample is fixed in its
 - [ ] **Email 1 LinkedIn line (amendment A6), every provider:** a LinkedIn line in the sign-off counts as a link, so REJECT an Email 1 that carries another link and a LinkedIn line. Follow-ups keep theirs.
 
 #### Brevity and punch (HARD - the #1 operator complaint)
-- [ ] **Word bands:** the lint's `static_words` rule checks each email's band and gives its count; report each count. Its over-band REJECT stands except on one value-stack email per sequence (~100 words, numbered lines with real numbers), which you judge. A static PS is outside the count: cap it at ~35 words in at most 1-2 emails.
+- [ ] **Word bands**, on the static body words (prose + CTA; not the greeting, AI-variable lines, signature or a static PS): **Email 1 50-80 words, follow-ups 30-60.** REJECT an email over its band, except one value-stack email per sequence (~100 words, numbered lines with real numbers). FLAG an email under its band. Cap a static PS at ~35 words, in at most 1-2 emails. Report each count.
+  The lint's `static_words` rule gives the count and the verdict; you judge the value-stack exception.
 - [ ] Run the "cut 30%" pass: if it loses 30% without losing meaning, REJECT with the tighter version.
 - [ ] FLAG long multi-clause sentences and staccato one-line fragments.
 
@@ -128,7 +133,7 @@ A static opener that fails (a)-(d) is a REJECT. A failing sample is fixed in its
 - [ ] Proof matches the prospect's vertical; no B2C names for B2B; no relevant case study means a metric without the name.
 
 #### Subject threading
-- [ ] Every step carries `{{Subject Line}}` (operator standard since 2026-06-03). Do not flag a follow-up for it and do not leave follow-up subjects empty.
+- [ ] Every step carries `{{Subject Line}}`, or the static subject the strategy or a test asks for. Never flag a follow-up for `{{Subject Line}}`, and never leave a follow-up subject empty.
 
 ## Checklist 3: QA scoring and exercises
 
@@ -137,43 +142,41 @@ A static opener that fails (a)-(d) is a REJECT. A failing sample is fixed in its
 - [ ] **So-what chain:** the main claim goes three levels down to money or emotion, and the email is written from the bottom. FLAG a draft that stops at the product benefit.
 - [ ] **Pain math:** FLAG a vague problem when a real number was available. Invented math is a false claim.
 - [ ] **Proof shape:** before + action + specific outcome + timeframe. FLAG adjective-only proof.
-- [ ] Word reduction, read-aloud, feature-to-story.
+- [ ] **Feature to story:** a dry feature line reads better as a short true scene.
 
-Run the lint first on every email: `email_copy(operation="lint", subject="<subject>", body="<body>", step_order=<n>, variables=[<AI variable names with a prompt>], custom_variable_keys=[<registered keys>], is_finance_vertical=<bool>)`. It checks Checklist 1, the word bands, the Email 1 first-line checks and bridge, the spam tiers and the merge fields in code, with no model call and no quota, and returns pass, fail or skipped per rule with the matched text. Fold its rejects and flags into the review: a failed rule at `reject` is a REJECT and at `flag` is a FLAG, each with its matches. It cannot judge truth, the offer, the CTA or the voice: read those yourself. Optional second opinion: `email_copy(operation="grade", subject_key="<campaign>-<segment>-<step>", copy="<plain text>")` is a model's read of clarity, CTA, reply odds and odd wording (label keep, rewrite or start_over), not a lint: it counts no words and checks no spam tier, first person or merge field. A weird_word Yes is a FLAG. Prefix a follow-up's copy with `This is a follow-up.` and a newline; `refresh=True` re-grades changed copy (campaign edit access). Quota: 20 a minute, 500 a day.
-After the lint, take one reading of each email body: `email_copy(operation="detect", subject="<subject>", body="<body>")`. Put it in the review in the app's words: "Reads templated" for `reads_generated`, "Near the line" for `borderline`, "Reads natural" for `reads_human`, "Too short to read" for `too_short`, plus "rough reading" when `measured` is false. When most emails read templated, name the format habits the sequence repeats (one greeting, one sign-off, a PS line on every email) as the likely reason. The reading only reports: it adds no REJECT, FLAG, score or fix, and a corrected draft gets no new reading. When the call answers `unavailable` or a quota error, leave the reading out without a word and carry on.
-The Pangram AI check is not one of these readings: it runs once, on the copy that passes (Score decision below).
+**Optional second opinion:** `email_copy(operation="grade", subject_key="<campaign>-<segment>-<step>", copy="<plain text>")` is a model's read of clarity, CTA, reply odds and odd wording (label keep, rewrite or start_over), not a lint: it counts no words and checks no wording rule, first person or merge field. A weird_word Yes is a FLAG. Prefix a follow-up's copy with `This is a follow-up.` and a newline; `refresh=True` re-grades changed copy (campaign edit access). Quota: 20 a minute, 500 a day.
+
+**Reading, after the lint:** take one reading of each email body: `email_copy(operation="detect", subject="<subject>", body="<body>")`. Put it in the review in the app's words: "Reads templated" for `reads_generated`, "Near the line" for `borderline`, "Reads natural" for `reads_human`, "Too short to read" for `too_short`, plus "rough reading" when `measured` is false. When most emails read templated, name the format habits the sequence repeats (one greeting, one sign-off, a PS line on every email) as the likely reason. The reading only reports: it adds no REJECT, FLAG, score or fix, and a corrected draft gets no new reading. When the call answers `unavailable` or a quota error, leave the reading out without a word and carry on.
 
 ## Score decision
 
-**Hard gate:** any HARD or REJECT violation fails the review regardless of score: a lint failure, an unsourced event, a static opener failing a first-line check, an email over its word band (outside the one value-stack exception), a missing or weak offer CTA, a salesy final-email ending, a square-bracket AI variable or an AI variable with no prompt, `{sender_signature}` or a malformed signature, a NEVER-tier word or blown spam budget, an Email 1 that fails the one-breath test, an AI-tell, a failed list or favor test, or a missing Voice Card.
+**Hard gate:** any HARD or REJECT violation fails the review regardless of score: a lint failure, an unsourced event, a static opener failing a first-line check, an email over its word band (outside the one value-stack exception), a missing or weak offer CTA, a salesy final-email ending, a square-bracket AI variable or an AI variable with no prompt, `{sender_signature}` or a missing or malformed signature, a NEVER-tier word or blown spam budget, an Email 1 that fails the one-breath test, an AI-tell, a failed list or favor test, or a missing Voice Card.
 
-Before deciding, prepare the corrected copy (mechanical fixes where possible: variable syntax, signature, trimming to the band, safe spam alternatives, removing a second link) and re-check it against every HARD/REJECT rule and the lint.
+Before deciding, prepare the corrected copy (mechanical fixes where possible: variable syntax, signature, trimming to the band, plain wording for flagged words, removing a second link) and re-check it against every HARD/REJECT rule and the lint.
 
 **Pangram AI check, last** ([`references/ai-check.md`](references/ai-check.md)): once the corrected copy passes, offer the check once for it, with its price, unless the person already said to run it, and check each email filled for one lead. Copy that fails gets no check: it is about to change. With several segments under review, offer it once, after the last of them passes, for all their emails. A calling skill that checks its own text (campaign-improvement checks its proposed steps) takes the place of this offer. An `ai` verdict is a FLAG with one rewrite of the flagged sentences and one more check; a flagged AI line is a failing sample for prompt-writer. `too_short`, `mixed` and `human` add no FLAG.
 
 **Pass (score >= 4.5 and no HARD/REJECT left after fixes), on a live sequence:**
 1. Show the review and proposed fixes; get explicit approval before any write. On a client's campaign that is scheduled, launching or sending, the yes names that client, with its source (who said it, where, when).
 2. If the live copy is not already checkpointed (`email_sequences(operation="list-versions", segment_id=...)` has no version, or its newest `createdAt` is older than the sequence's `modifiedAt`), save it first: `email_sequences(operation="save-version", segment_id=..., name="Before review <date>")`. Omitting `steps` snapshots the live sequence.
-3. Apply the fixes with a full replace: `email_sequences(operation="segment-email-sequences-replace", segment_id=..., steps=[...])`. Send every step: keep each step's `id`, `step_order`, `variant`, `name` and `wait_days`; send changed bodies re-serialized as `<p>` HTML ([`references/html-serializer.md`](references/html-serializer.md)) with `body_format` `plain`; carry `isActive`, `openTrackingEnabled`, `handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro` and `studioTemplateVersionId` from the read. A step sent without them turns open tracking, the handwritten letter or the template pin off; a step left out is deleted. **Never rewrite, renumber, or delete `{{tracking_link:ID}}` tokens.** Read `data.contentWarnings` in the answer and fix any finding before step 4.
-4. `email_sequences(operation="save-version", segment_id=..., name="Review <date>")` once for the segment, so the reviewed copy is the visible checkpoint.
+3. Apply the fixes with a full replace: `email_sequences(operation="segment-email-sequences-replace", segment_id=..., steps=[...])`. Send every step with every field of the read: `id`, `step_order`, `variant`, `name`, `wait_days`, `isActive`, `openTrackingEnabled`, `handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro` and `studioTemplateVersionId`. A step sent without them loses the handwritten letter or the template pin; a step left out is deleted. Send changed bodies re-serialized as `<p>` HTML ([`references/html-serializer.md`](references/html-serializer.md)) with `body_format` `plain`. **Never rewrite, renumber, or delete `{{tracking_link:ID}}` tokens.** Read `data.contentWarnings` in the answer and fix any finding before step 4.
+4. `email_sequences(operation="save-version", segment_id=..., name="Review <date>")` once for the segment.
 5. Report: score, fixes applied, version ids.
 
-Fixes replace the live steps in place. Never express review fixes as a new variant row: variants a-d are live A/B arms that send to prospects (this mistake hit 9 campaigns on 2026-07-17). Add a variant only for an A/B test the user asked for.
+Fixes replace the live steps in place. Never express review fixes as a new variant row: variants a-d are live A/B arms that send to prospects. Add a variant only for an A/B test the user asked for.
 
 **Fail (score < 4.5 or any HARD/REJECT left):** change nothing on the platform. Output the review with specific, per-email revision instructions for email-copywriting (and failing first-line samples for prompt-writer), and say the live sequence was not modified.
 
 ## Priority and scope
 
-1. Feedback in this conversation (the latest preference).
-2. Client notes.
-3. The campaign strategy.
-4. The QA checklist and generic guidelines (the baseline).
+Priority: feedback in this conversation (the latest preference) > client notes > campaign strategy > the QA checklist and generic guidelines.
 
-Review only subject lines, bodies, CTAs, formatting, tone and the filled first lines. AI-variable prompts belong to prompt-writer (you report failing samples, you do not rewrite the prompt); list building and the strategy itself are out of scope.
+Review only subject lines, bodies, CTAs, formatting, tone and the filled first lines. Report a failing sample, never rewrite its prompt; list building and the strategy itself are out of scope.
 
 ## Recruiting campaigns
 
-A `kind` `recruiting` campaign is reviewed against email-copywriting's Recruiting campaigns section, with the same lint, bands and gate. REJECT copy that mentions or guesses age, gender, race, religion, disability, family status or nationality, or says the candidate looks open to work; REJECT invented pay or perks, and any ask bigger than a reply or a short call. Pass `campaign_id` to `email_copy` grade for the recruiting rubric.
+A recruiting campaign is reviewed against email-copywriting's Recruiting campaigns section, with the same lint, bands and gate. REJECT copy that mentions or guesses age, gender, race, religion, disability, family status or nationality, or says the candidate looks open to work; REJECT invented pay or perks, and any ask bigger than a reply or a short call.
+Its `kind` is `recruiting`: pass `campaign_id` to `email_copy` grade for the recruiting rubric.
 
 ## Errors
 

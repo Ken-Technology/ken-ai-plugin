@@ -1,6 +1,6 @@
 # Versions, full replace and rollback
 
-The detail behind Steps 5 and 6 of `campaign-improvement`. Everything here is per segment: a campaign's email copy lives in one sequence per segment, and versions are saved per segment.
+The detail behind Steps 5 and 6 of `campaign-improvement`. A campaign has one email sequence per segment, and versions are saved per segment.
 
 ## Wording edit or structural change
 
@@ -9,13 +9,11 @@ The detail behind Steps 5 and 6 of `campaign-improvement`. Everything here is pe
 | Shorter sentences, a clearer ask, a fixed typo, a new subject line on the same angle | Wording edit | Checkpoint, replace the changed step in the full list, checkpoint |
 | A new angle, offer or call to action | Structural | Checkpoint, replace the whole sequence, save it as its own named version |
 | Adding or removing a step, new wait days | Structural | Same as above |
-| An A/B test the user asked for by name | Variant | Add one variant on the same step, testing one thing. Never for "improved" copy |
-
-Improved copy never goes in as variant `b`, `c` or `d`: a variant is a live arm that keeps sending next to the old copy.
+| An A/B test the user asked for by name | Variant | Add one variant on the same step, testing one thing. Never for improved copy: a variant is a live arm that keeps sending next to the old copy |
 
 ## The fields to carry on a full replace
 
-`email_sequences(operation="segment-email-sequences-replace")` replaces the segment's whole sequence. The read (`segment-email-sequences-get`) returns camelCase fields, and the replace accepts camelCase or snake_case, so send each step back with these fields as you read them, changed only where the yes says:
+`email_sequences(operation="segment-email-sequences-replace")` replaces the segment's whole sequence. Send each step back with these fields as `email_sequences(operation="segment-email-sequences-get")` returned them (camelCase or snake_case), changed only where the yes says:
 
 | Field | Why it matters |
 |---|---|
@@ -46,16 +44,14 @@ Example, changing only step 3's body on a three-step segment:
 ## Checkpoints
 
 - `email_sequences(operation="save-version", segment_id=7, name="Before step 3 rewrite")` snapshots the live sequence when you send no `steps`. Save one before the replace and one after.
-- `name` is the label people see in the version list. Say what changed and why, in a few words.
-- There is no campaign-level version save. Repeat per segment.
+- `name` is the label people see in the version list: say what changed.
 
 ### The segment version (the app's version history)
 
-The version history a person opens on a segment in the app lists segment versions, not sequence versions. To make a change show there, save a segment version after the second checkpoint:
+The version history a person opens on a segment in the app lists segment versions, not sequence versions. To make a change show there, save a segment version after the second checkpoint: `segments(operation="save-version", segment_id=7)`.
 
-`segments(operation="save-version", segment_id=7)`
-
-It runs a real segment update, so it is not free on a live campaign. On an active segment of an A/B campaign that is scheduled, sending or paused, it fails when the segments' percentages do not add up to 100, and it refuses a non-manual segment that has saved filter criteria. Tell the user before you run it on a live campaign, and skip it when they do not need the change in the app's history: the sequence versions are enough to roll back.
+- It runs a real segment update: tell the user before you run it on a live campaign. Skip it when they do not need the change in the app's history: the sequence versions are enough to roll back.
+- On an active segment of an A/B campaign that is scheduled, sending or paused, it fails when the segments' percentages do not add up to 100. It refuses a non-manual segment that has saved filter criteria.
 
 ## Rollback
 

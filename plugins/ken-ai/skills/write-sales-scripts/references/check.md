@@ -17,10 +17,10 @@ Read the script as the rep and the buyer would, and repair each miss as "Repairs
 - In each stage with two or more branches, look for one buyer answer that meets two `when`s. If there is one, they overlap.
 - For each `fitsWhen` and `notFitWhen`, read the question it names: its words ask for that signal. No stage says every line in turn. No product line's `proof` is empty while Knowledge holds a fact or result about it.
 - No `doneWhen` is something the rep said or showed ("The price was given", "Each feature was walked through").
-- Every question's `listenFor` has a "Strong:" and a "Vague:" entry, a question that only confirms a detail included.
-- Every objection `say` states a Knowledge fact after its acknowledgement; none only asks questions.
+- Every question's `listenFor` has a "Strong:" and a "Vague:" entry, a question that only confirms a detail included. At least three questions carry a `digDeeper`.
+- Every objection `say` starts with an acknowledgement or a question and then states a Knowledge fact; none only asks questions.
 - No spoken field is a stage direction, a marketing sentence read out as Knowledge words it, or a slot for a company fact.
-- The call type's own limits (`references/call-types.md`): on a cold call, at most three sentences about the company on any path to the ask, branch `say` included; on a discovery call, nothing about the company before the recap outside objections; on a cold call, inbound qualification, discovery or demo, an objection for a price question asked early.
+- Every item the call type's template requires is present, and its own limits hold (`references/call-types.md`): on a cold call, at most three sentences about the company on any path to the ask, branch `say` included; on a discovery call, nothing about the company before the recap outside objections; on a cold call, inbound qualification, discovery or demo, an objection for a price question asked early.
 
 ### Run `check`
 

@@ -15,12 +15,12 @@ When the workspace has Knowledge on, a workspace-wide qualification prompt from 
 
 ## What the qualifier can see
 
-The qualifier sees ONLY:
+Write criteria on this data ONLY:
 - LinkedIn profile: title, company, location, previous roles, education, skills, summary.
 - Company data: industry, headcount, HQ, description.
 - Website metadata: page title and meta description only.
 
-It does NOT see full site content, tech stack, news, funding, social posts, press, events, or any time-sensitive signal. Every criterion must be checkable against the data above. Rewrite or drop any rule that depends on something else.
+Do NOT count on full site content, tech stack, news, funding, social posts, press, events, or any time-sensitive signal: a lead may carry none of them. Every criterion must be checkable against the data above. Rewrite or drop any rule that depends on something else.
 
 ## Core Principles
 
@@ -44,11 +44,9 @@ At least the audience description and the disqualification criteria must be non-
 
 ## How the Platform Runs It
 
-- One combined evaluation call per lead covers every lane the campaign has on (qualification, segmentation, scoring).
-- Qualification is one yes/no question built from the three fields plus the workspace company context. The answer is a probability; strictly above 0.40 stores qualified.
-- Only a technical failure falls back to the standard model lane. Low confidence still records a verdict.
-- Lead scoring reuses the same three fields, so clean qualification copy improves scoring too.
-- Saving the prompt invalidates earlier verdicts; leads re-evaluate with the new copy.
+- The three fields plus the workspace company context make one yes/no question per lead. The answer is a probability: strictly above 0.40 stores qualified, and low confidence still records a verdict.
+- Segmentation and lead scoring reuse these fields, so clean copy improves them too.
+- Saving the prompt clears earlier verdicts; leads re-evaluate with the new copy.
 
 ## Save (MCP)
 
@@ -88,7 +86,7 @@ prompts(
 )
 ```
 
-Keep one Qualification prompt per campaign: update the one that exists, never add a second. A save that would clear existing AI results is refused with a 409 that says what it would clear: show that to the user, and re-call with `confirm` set to true only after they explicitly agree. Never set it up front.
+Keep one Qualification prompt per campaign: never add a second. A save that would clear existing AI results is refused with a 409 that says what it would clear. Show that to the user and ask which they want: `confirm` set to true clears it and processes every lead again; on an update, `keep_existing_output=true` instead keeps what leads have and applies the change from now on. Never set either up front.
 
 Confirm: "Qualification prompt saved to campaign {campaign_id}."
 
@@ -106,4 +104,4 @@ Save it exactly as above.
 
 ## Errors
 
-Tools return a normalized error envelope (`success: false`, `error.category`). On `plan_limit` or `billing`, surface `error.message` and `error.recovery.summary`; never retry blindly.
+On `error.category` `plan_limit` or `billing`, surface `error.message` and `error.recovery.summary`; never retry blindly.

@@ -1,6 +1,6 @@
 # Account brief: layout and example
 
-The brief is one page a person reads in two minutes before a call. Six sections, always in this order. Every line ends with its citation. A section with nothing sourced says "Not known" and moves the question to Open questions.
+One page a person reads in two minutes before a call. Six sections, always in this order. Every sourced line ends with its citation. A section with nothing sourced says "Not known" and moves the question to Open questions.
 
 ## Layout
 

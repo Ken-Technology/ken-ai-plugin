@@ -1,35 +1,17 @@
-# Stale signals: thresholds and how to read them
-
-Reference for the pipeline-review skill, Step 2. The thresholds below are starting defaults, not facts about the workspace. Say which ones you used, and use the user's numbers when they give them.
+# Stale signals: how to read them
 
 ## Days in stage
 
-Measured from `stageChangedAt` to today: the time since the deal's latest stage change.
+Measured from `stageChangedAt` to today, against the thresholds in SKILL.md, Step 2.
 `opportunities(operation="get-stage-history", opportunity_id=77)` shows how long the deal sat in each stage before (`durationSeconds` per entry), which tells a deal that keeps sliding back from one that is new to its stage.
-
-| Stage (default keys) | Flag after |
-|---|---|
-| `interested` | 7 days |
-| `meeting_booked` | the meeting's date plus 2 days |
-| `meeting_held` | 7 days |
-| `qualified` | 14 days |
-| `proposal` | 14 days |
-| a nurture stage | 60 days |
-| any other open stage | 21 days |
-
-A workspace can rename and add stages. Map each live stage to the nearest row by its label and position, and say so.
 
 ## Close date passed
 
 `closeDate` before today on an open deal. Always flag it, on its own: the forecast is wrong until someone moves the date or closes the deal.
 
-## No next step
-
-`nextStep` empty. Most stuck deals have none. Propose one from the latest activity, or `fill-details` when the deal has context.
-
 ## No recent activity
 
-Nothing on the deal or its account in the last 14 days. `opportunities(operation="list", stale_days=14)` finds the open deals that match, quietest first, and every deal row carries `lastActivityAt`: the latest of `stageChangedAt`, `updatedAt` and the newest timeline entry on the deal or its account. It does not see touches, threads or meetings, so read those for the deals it returns. Activity is any of:
+`lastActivityAt`, which `stale_days` reads, is the latest of `stageChangedAt`, `updatedAt` and the newest timeline entry on the deal or its account. It does not see touches, threads or meetings, so read those for the deals `stale_days` returns. Activity is any of:
 
 - a touch sent, or a person's touch approved (`account_touches` list),
 - an email or LinkedIn message either way (`threads` list, `direction` and the newest message time),
@@ -58,8 +40,6 @@ Who wrote last matters. When the contact wrote last and nobody answered, the nex
 
 Order the stale list by amount, largest first, then by days in stage.
 
-## Lessons from real pipelines
-
-- A pipeline where most deals were created in one backfill and then never touched looks full and is mostly dead. Report the deals with no activity since creation as their own line.
-- A nurture pile that nobody touches for two months is not nurture. Propose closing or re-engaging each one, never leaving it.
+- Report the deals with no activity since creation (often one old import) as their own line.
+- Propose closing or re-engaging each nurture deal nobody touched for two months, never leaving it.
 - Commitments made on calls that were never written down are the most common lost deal. A deal with a meeting held and no next step is the first to flag.

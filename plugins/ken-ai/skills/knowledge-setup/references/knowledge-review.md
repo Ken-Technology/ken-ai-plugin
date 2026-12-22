@@ -1,6 +1,6 @@
 # Knowledge Review
 
-Ken, members and agents propose changes to Knowledge as suggestions. A person with edit rights accepts or dismisses each one in Review. Every change, proposed or live, lands in the change log, and most can be undone. All of these operations need the `knowledge` flag; the links to Review and the change log are in the knowledge-setup body.
+Ken, members and agents propose changes to Knowledge as suggestions, and a person with edit rights accepts or dismisses each one in Review. Every change, proposed or live, lands in the change log, and most can be undone. All of these operations need the `knowledge` flag; the links to Review and the change log are in the knowledge-setup body.
 
 ## The rule: a person decides
 
@@ -17,26 +17,26 @@ The workspace's review mode decides what goes live by itself. Read it with `know
 | Mode | What waits for a person |
 |---|---|
 | `review_all` | Everything. |
-| `exceptions` (the default) | Skills and instructions, pricing and commercial terms, and company-wide facts and files. The rest goes live once Kenso's checks pass, with undo. |
-| `auto` | Skills and instructions, and pricing. Company-wide changes go live too, except while the auto-approve pause holds. A share of live changes (the spot-check rate) comes back to Review as spot checks. |
+| `exceptions` (the default) | Pricing and commercial terms, a person's own preferences, and company-wide facts and files. Facts from the workspace's own website, social posts or picked Notion pages go live, unless they are about its products, proof or competitors. The rest goes live once Kenso's checks pass, with undo. A skill Ken drafts is added too, private and off until its owner turns it on. |
+| `auto` | Pricing. Company-wide changes and preferences go live too, except while the auto-approve pause holds. A share of them (the spot-check rate) comes back to Review as spot checks. |
 
-Kenso pauses auto-approve by itself when people reject too many spot checks. Spot checks a person dismisses in Review count toward that pause; a dismissal through these tools is an agent's decision and does not.
+Kenso pauses auto-approve by itself when people reject too many spot checks in Review. A dismissal through these tools does not count toward that.
 
-To change the mode or rate (admins): `knowledge_review(operation="settings-update", review_mode="exceptions")`, or `spot_check_rate=0.1`. To lift the pause after an admin agreed: `knowledge_review(operation="settings-update", auto_approve_paused=false)`. Only `false` is accepted: Kenso sets the pause itself.
+To change the mode or rate (admins): `knowledge_review(operation="settings-update", review_mode="exceptions")`, or `spot_check_rate=0.1`. To lift the pause after an admin agreed: `knowledge_review(operation="settings-update", auto_approve_paused=false)`. Only `false` is accepted.
 
 ## Read the queue
 
-1. Count: `knowledge_review(operation="suggestion-counts")` returns `pendingCount`, an exact count (`isCapped` is always false).
-2. List: `knowledge_review(operation="suggestion-list", status="pending", limit=50)`. Filters: `kind` (`change`, `addition`, `new_file`, `fact`), `file_id`, `folder_id`, `account_id`, `source_type` with `source_ref` (one source, as a Review chip names it), `is_spot_check`. Pass `pagination.nextCursor` back unchanged for the next page.
+1. Count: `knowledge_review(operation="suggestion-counts")` returns `pendingCount`.
+2. List: `knowledge_review(operation="suggestion-list", status="pending", limit=50)`. Filters: `kind` (`change`, `addition`, `new_file`, `fact`), `file_id`, `folder_id`, `account_id`, `source_type` with `source_ref` (one source), `is_spot_check`. Pass `pagination.nextCursor` back unchanged for the next page.
 3. One suggestion in full: `knowledge_review(operation="suggestion-get", suggestion_id=...)`, with its old and new text, file name, facts, source and author.
 
 Summarize per file and per source, oldest first: how many, what each says in one line, where it came from, and your recommendation. Never paste whole bodies back.
 
 ## Decide
 
-- Accept one: `knowledge_review(operation="suggestion-accept", suggestion_id=...)`. It writes a file version labelled with the person and the client. 409 `invalid_state` means it was already decided, or (code `superseded`) its file changed so the text no longer applies: read the file again and propose the change fresh.
+- Accept one: `knowledge_review(operation="suggestion-accept", suggestion_id=...)`. 409 `invalid_state` means it was already decided, or (code `superseded`) its file changed so the text no longer applies: read the file again and propose the change fresh.
 - Dismiss one: `knowledge_review(operation="suggestion-dismiss", suggestion_id=..., reason="Pricing changed in October")`. The reason goes to the change log.
-- Accept everything from one file or one source, after the person saw the summary and said yes to all of it: `knowledge_review(operation="suggestion-bulk-accept", file_id=...)`, or `source_type=` with `source_ref=`, not both. Up to 200 per call, oldest first, each on its own. Call again while `hasMore` is true and report `accepted`, `superseded` and `failed`.
+- Accept everything from one file or one source, after the person saw the summary and said yes to all of it: `knowledge_review(operation="suggestion-bulk-accept", file_id=...)`, or `source_type=` with `source_ref=`, not both. Up to 200 per call, oldest first. Call again while `hasMore` is true and report `accepted`, `superseded` and `failed`.
 - A 403 on a decision means the person cannot edit that file or folder: ask a workspace admin. A new suggestion would not help.
 
 ## Propose a change yourself
@@ -58,4 +58,4 @@ Tell the person it is waiting in Review for someone with edit rights.
 
 ## Export
 
-`knowledge_review(operation="export-create")` (or `folder_id=` for one folder) starts a zip of markdown. `knowledge_library(operation="export-content", export_id=<its id>)` downloads it, for the member who asked only, for 24 hours: `status` `running` means read it again in a minute, and a built zip up to 2 MiB comes back as `contentBase64`. A bigger one returns `downloadLink` instead: give it to the person who asked, who opens it without signing in until `downloadLinkExpiresAt` (15 minutes). Read the export again for a new link.
+`knowledge_review(operation="export-create")` (or `folder_id=` for one folder) starts a zip of markdown. `knowledge_library(operation="export-content", export_id=<its id>)` downloads it, for the member who asked only, for 24 hours. `status` `running` means read it again in a minute. A built zip up to 2 MiB comes back as `contentBase64`; a bigger one returns `downloadLink`: give it to the person who asked, who opens it without signing in until `downloadLinkExpiresAt` (15 minutes). Read the export again for a new link.
