@@ -9,6 +9,7 @@ Today in Kenso is one member's queue for the day: touches waiting for approval o
 
 Trigger on "what needs me today?", "clear my queue", "go through my Today", or the start of a member's day.
 
+When `list_skills` lists `day`, the member's day plan is on: for "Plan my day.", "what first?" or the start of their day, use `load_skill("day")` instead, unless `day_plan` already answered 404 in this chat. This skill still covers a group of rows and the steps on one touch.
 
 ## The rule: the member approves what waits for them
 
@@ -53,7 +54,7 @@ Today and touches are in beta, on per workspace.
 What comes back:
 
 - `data.brief.text` sums up the replies waiting and the next meeting, and `needsYou` counts what needs the member.
-- `data.items` holds the open rows, already in order. `data.hasMore` says more exist. `data.done` holds the rows the member cleared today, each with `doneAs` (`approved`, `done`, `snoozed`, `skipped`).
+- `data.items` holds the open rows, already in order. When `data.order` is `ranked`, each row's `whyNow.text` says why it is there now. `data.hasMore` says more exist. `data.done` holds the rows the member cleared today, each with `doneAs` (`approved`, `done`, `snoozed`, `skipped`).
 - `data.calls` holds call counts while calls are on (`open`, `callableNow`, `dueToday`), else null.
 - `data.batches` holds the campaign batches waiting for approval, oldest first, whatever the scope.
 
