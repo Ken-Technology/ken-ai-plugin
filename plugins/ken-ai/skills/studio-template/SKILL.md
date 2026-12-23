@@ -77,7 +77,7 @@ Each type has a starter you copy by slug, and a playbook that explains it (Step 
 
 Except for `roi-calculator`, `starters-list` does not show these, and `starters-get` answers 404 for them.
 
-The Kenso template library has more. Search it with `studio_templates(operation="starters-list", q="deal room")` (filters `type`, `category`, `needs` and `featured`), read one's sections and recipe with `studio_docs(operation="starters-get", slug="deal-room")`, then copy it:
+The Kenso template library has more. Search it with `studio_templates(operation="starters-list", q="deal room")` (filters `type`, `category`, `needs` and `featured`), read one's sections and recipe with `studio_templates(operation="starters-get", slug="deal-room")`, then copy it:
 
 `studio_templates(operation="create", starter_slug="deal-room", name="Deal room for Brightwave")`
 

@@ -53,7 +53,7 @@ Read the template's files with `studio_templates(operation="pull", template_id=4
 | `role-pitch`, role pitch for one candidate | `role` | `role-pitch.md` |
 | `roles-for-you`, roles for you | `roles` | `roles-for-you.md` |
 
-The workspace's own `studio.json` always wins over a guide: a copy may have changed slots or steps. For a template that matches no starter, build the same table yourself from `slots` (required, limits, fallback) and `recipe` (which step fills each slot, and from what). `studio_templates(operation="starters-list")` searches the Kenso template library, and `studio_docs(operation="starters-get", slug="deal-room")` reads one template's sections and recipe.
+The workspace's own `studio.json` always wins over a guide: a copy may have changed slots or steps. For a template that matches no starter, build the same table yourself from `slots` (required, limits, fallback) and `recipe` (which step fills each slot, and from what). `studio_templates(operation="starters-list")` searches the Kenso template library, and `studio_templates(operation="starters-get", slug="deal-room")` reads one template's sections and recipe.
 
 ## Step 2 - Pick the accounts and check their data
 
@@ -104,7 +104,7 @@ A `needs_review` page failed a grade after its retries, holds data that broke a 
 
 1. Read the page with `studio_pages(operation="get", asset_id=901)` and its `previewUrl`, and check it against the five points above. The grade that failed is the one thing you overrule, so judge that part yourself.
 2. Fix what falls short with `studio_pages(operation="customize", asset_id=901, overrides={...})`, then read the page again. An edit alone leaves it in review.
-3. Approve it with `studio_docs(operation="page-approve", asset_id=901, expected="<updatedAt from your last get>")`. It moves to `ready` and records you as the approver. The page's schema, data rules, link check and required slots still run: each problem comes back in `error.details` and the page stays in review. `409 concurrent_change` means it changed since you read it: read it again first.
+3. Approve it with `studio_pages(operation="page-approve", asset_id=901, expected="<updatedAt from your last get>")`. It moves to `ready` and records you as the approver. The page's schema, data rules, link check and required slots still run: each problem comes back in `error.details` and the page stays in review. `409 concurrent_change` means it changed since you read it: read it again first.
 
 Approve only what you would send under your own name. When the page reads wrong and you cannot fix it, refill it once (`studio_pages(operation="refill", asset_id=901)`, charged like a fill) or ask a person to review it on its Customize screen (https://app.ken.so/<workspace id>/studio/pages/901/customize).
 
@@ -115,7 +115,7 @@ Approve only what you would send under your own name. When the page reads wrong 
 - The first link publishes the page, charges it at the rate card's price, sets it `live` and freezes its URL. More links are free; asking again for the same person returns the existing link.
 - Change the `{page-slug}` part only before the first link: `studio_pages(operation="update", asset_id=901, page_slug="churn-plan")`.
 - List a page's links with `studio_pages(operation="list-links", asset_id=901)`. A `publishedAt` of null is still publishing: create the same link again to retry.
-- A doc page can also go out as a file in the member's Google Drive or OneDrive (flag `rd_docs`): `studio_docs(operation="create-doc-export", asset_id=901, provider="google_drive")`.
+- A doc page can also go out as a file in the member's Google Drive or OneDrive (flag `rd_docs`): `studio_pages(operation="create-doc-export", asset_id=901, provider="google_drive")`.
 
 When a link is refused:
 
@@ -148,7 +148,7 @@ When a link is refused:
   2. Edit `source.template` as text. Change only what the ask needs, so the next template update merges cleanly.
   3. Save: `studio_pages(operation="customize", asset_id=901, layout={"template": "<the whole edited template>"}, expected="<source.token>")`. Add `"sections": [{"id": "hero", "label": "Hero"}]` when you add, remove or reorder `data-section` elements. Validation errors come back like a push's (`file:line` and the rule): fix and save again.
   4. A `409` with `concurrent_change` means the page was saved after your read: read it again and re-apply your edit to the new source. Never resend your old template.
-  - **A new image:** `studio_docs(operation="create-upload-url", asset_id=901, path="assets/hero.png", content_type="image/png", size_bytes=48213)` returns `uploadId`, `url`, `headers` and `path`, the name the API gave the image (`assets/hero-1a2b3c4d5e6f.png`). PUT the bytes to `url` with exactly the returned `headers` within 15 minutes, then save as in step 3 with `layout={"template": "<the whole edited template>", "files": {"assets/hero-1a2b3c4d5e6f.png": {"uploadId": "<uploadId>"}}}`, where the template shows it as `<img src="{{ asset_url | append: '/hero-1a2b3c4d5e6f.png' }}" alt="">`. Use the returned `path`, not the one you asked for: any other key is `invalid_path`. `{"assets/hero-1a2b3c4d5e6f.png": null}` removes one.
+  - **A new image:** `studio_pages(operation="create-upload-url", asset_id=901, path="assets/hero.png", content_type="image/png", size_bytes=48213)` returns `uploadId`, `url`, `headers` and `path`, the name the API gave the image (`assets/hero-1a2b3c4d5e6f.png`). PUT the bytes to `url` with exactly the returned `headers` within 15 minutes, then save as in step 3 with `layout={"template": "<the whole edited template>", "files": {"assets/hero-1a2b3c4d5e6f.png": {"uploadId": "<uploadId>"}}}`, where the template shows it as `<img src="{{ asset_url | append: '/hero-1a2b3c4d5e6f.png' }}" alt="">`. Use the returned `path`, not the one you asked for: any other key is `invalid_path`. `{"assets/hero-1a2b3c4d5e6f.png": null}` removes one.
   - **An image already on the web:** `"files": {"assets/hero.png": {"fromUrl": "https://..."}}` makes Kenso fetch it (png, jpg, gif, webp or avif, at most 5 MB, 20 a save). Write the template with the name you asked for (`<img src="{{ asset_url | append: '/hero.png' }}" alt="">`): the same save stores it under a new name and rewrites that reference, and the answer's `data.layout.renamed` maps each requested path to its stored one.
   - **Kenso values on this page only:** `ken_overrides={"account": {"name": "Fernway Health"}, "brand": {"colors": {"primary": "#0f766e"}}}` (account `name`, `domain`, `industry`, `size_band`; sender `name`, `first_name`, `last_name`, `title`; brand `logo_url`, `name`, `colors`, `fonts`). `logo_url` must be under `https://api.ken.so/media/`: the page blocks images from other hosts. A null value removes one. `person.*` stays per link.
   - **Back to the template:** `reset_layout=True` drops the page's layout, `reset_ken_overrides=True` its Kenso-value overrides.
