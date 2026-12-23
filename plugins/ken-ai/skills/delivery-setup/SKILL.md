@@ -41,7 +41,7 @@ Tell the user what they have in one short block: active inboxes and domains, inb
 
 Ask what the user wants in one of two terms: people to reach a month (and emails per person, default 3), or emails a day. When they name a daily volume ("2,000 a day"), size it before anything else.
 
-Call `inboxes(operation="sending-plans-create", people_per_month=1500, emails_per_person=3, mix={"google": 0.67, "microsoft": 0.33})` (or `emails_per_day=500`). It buys nothing; `infra-planning` says how to read it. Never size in prose. Pass `senders` from Step 0 (convert each `{firstName, lastName, nickname}` to `first_name`, `last_name`, `nickname`). A plan with the warning `senders_required` returns no `cart` or `importCart`: ask for sender names, save them with `domain_setup(operation="delivery-defaults-update", senders=[...])`, then plan again.
+Call `domain_orders(operation="sending-plans-create", people_per_month=1500, emails_per_person=3, mix={"google": 0.67, "microsoft": 0.33})` (or `emails_per_day=500`). It buys nothing; `infra-planning` says how to read it. Never size in prose. Pass `senders` from Step 0 (convert each `{firstName, lastName, nickname}` to `first_name`, `last_name`, `nickname`). A plan with the warning `senders_required` returns no `cart` or `importCart`: ask for sender names, save them with `domain_setup(operation="delivery-defaults-update", senders=[...])`, then plan again.
 
 A saved value changes with `delivery-defaults-update`, after the user says so. It changes only the fields you pass; `clear=["senders"]` (a list of field names) empties one, and a blank value is refused.
 

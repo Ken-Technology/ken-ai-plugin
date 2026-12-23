@@ -30,8 +30,8 @@ Free (or `PLAN_FEATURE_NOT_AVAILABLE`): **STOP** any request to add Kenso capaci
 
 Ask for the goal in one of two terms: people to reach a month (and emails per person, default 3), or emails a day. Give people or emails a day, not both.
 
-- `inboxes(operation="sending-plans-create", people_per_month=1500, emails_per_person=3, mix={"google": 0.67, "microsoft": 0.33})`
-- `inboxes(operation="sending-plans-create", emails_per_day=500, mix={"google": 0.67, "microsoft": 0.33})`
+- `domain_orders(operation="sending-plans-create", people_per_month=1500, emails_per_person=3, mix={"google": 0.67, "microsoft": 0.33})`
+- `domain_orders(operation="sending-plans-create", emails_per_day=500, mix={"google": 0.67, "microsoft": 0.33})`
 
 Always pass that `mix` (Google and Outlook 2:1, as in rule 6) unless the user asks for other shares, which add up to 1. Without it the plan can add Azure lines, or SMTP lines, which a domain order refuses where the workspace has Sending volume.
 
