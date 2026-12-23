@@ -140,6 +140,7 @@ To add one person yourself:
 
 - Roles: `champion`, `economic_buyer`, `approver`, `evaluator`, `user`, `executive_sponsor`, `blocker`, `unknown`. Coverage: `engaged`, `planned`, `gap`, `not_targeted`. Priority 1 to 3.
 - A person who matches by email, LinkedIn URL or `ken_person_id` is reused, never duplicated.
+- Someone who asked not to be contacted gets the field, not only a note: `accounts(operation="stakeholders-update", stakeholder_id=501, changes={"do_not_contact": True, "note": "Opted out by email. Do not contact."})`. It stops them across the workspace, and only a person can lift it, in Kenso. For a condition ("do not contact before Q3"), write the note with `"do_not_contact": False`.
 - `previously_removed` means a person took them off this account. Ask the user, and resend with `force=True` only if they say so.
 - A stakeholder with no email cannot get an email touch. `people(operation="find-emails", person_ids=[401], account_id=101)` queues a find, charged per email found at the rate card's price (`billing(operation="credit-rate-card-get")`).
 

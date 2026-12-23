@@ -144,7 +144,7 @@ The person sends from `https://app.ken.so/<workspace id>/inbox`, or approves one
 
 - Book a meeting for the contact: they book through the link. Never report bookings as meetings held.
 - Count held meetings where `meeting_results(operation="get-meeting-attribution")` answers not found: the workspace does not track them.
-- Start a new thread (for example to a referral) where `replies(operation="threads-create")` is not listed, or answers 404 (it is off) or 409 `client_approval_required`: draft the email and the person sends it from their own mail. Where it is on:
+- Start a new thread (for example to a referral) where `replies(operation="threads-create")` is not listed, or answers 404 (it is off), 403 `permission_denied` (they are no Admin or Editor) or 409 `client_approval_required`: draft the email and the person sends it from their own mail. Where it is on:
   - Send only the text the person approved, with `signature="none"` so no inbox signature goes under it.
   - Send from a shared cold inbox: an `inboxes(operation="list", role="sending", status="active")` entry with no `ownerMemberId`, on a cold sending domain.
   - Where `list_skills` lists the `individual-email` skill, also pass `body_format` for the format that text is in: `text` for plain text, `html` for HTML.
