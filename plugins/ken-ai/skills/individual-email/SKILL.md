@@ -25,6 +25,8 @@ Kenso:
 
 To see what the email would meet, with nothing sent, read `email_verifications(operation="compose-context", email="ana@example.com")` (or `contact_id`): whether the address is valid, a suppression or Contact limits rule that would stop it, the campaigns the person is in (`campaigns[].sequenceState`), the last email the workspace sent them, the inbox Kenso would pick (or `inboxRefusal` with its fix) and `canPauseSequences`. `inbox.warnings` says what is wrong with that inbox: `lands_in_spam` (placement tests of its own domain, or of inboxes like it, mostly land in spam) or `warmup_not_ready`. It still sends, so tell the person before you send.
 
+**A customer's or a deal's company.** Those companies are often on the do-not-contact list so campaigns skip them. When `suppression.warning`, on the person or on a row of `copies`, has the code `company_on_do_not_contact_list`, this email still goes to someone there: pass its `fix` on before you send. It blocks nothing. A person who unsubscribed, or whose own address is on the list, is still suppressed, and so is anyone at a company somebody listed that is not a customer.
+
 To pick the inbox yourself, `inboxes(operation="list", sendable_by="me")` lists the inboxes you can send from now, 20 a page, in the order Kenso picks by: for you, the workspace's shared inboxes. (A member's own mailbox comes first only in their own list in the app; an agent never sends from one.) It takes `q` but not `status`, `role` or `is_primary`. Pass the one you pick as `sender_inbox_id`.
 
 ## The body
@@ -110,7 +112,7 @@ Each email uses one of the plan's included sends, then send credits once those r
 
 ## After the send
 
-Tell the person who it went to and who was copied, from which inbox (`data.inbox.email`), and the thread id (`data.threadId`), and what else you set: the reminder (`reminder_at`), the follow-up (`follow_up.send_at`) and the paused sequences (`paused_contact_ids`). Pass on every `warnings` entry: a pause that failed, `warmup_not_ready`, an inbox still warming up, or `lands_in_spam`, an inbox whose email mostly lands in spam (with either of these two the email was sent). For a queued email, say when it goes (`send_at`) and that it can still be cancelled. Their reply comes back in that thread: read it with `threads(operation="get", thread_id="thr_...")`.
+Tell the person who it went to and who was copied, from which inbox (`data.inbox.email`), and the thread id (`data.threadId`), and what else you set: the reminder (`reminder_at`), the follow-up (`follow_up.send_at`) and the paused sequences (`paused_contact_ids`). Pass on every `warnings` entry: a pause that failed, `warmup_not_ready`, an inbox still warming up, or `lands_in_spam`, an inbox whose email mostly lands in spam (with either of these two the email was sent), or `company_on_do_not_contact_list`, a company campaigns skip (the email still goes, a queued one too). For a queued email, say when it goes (`send_at`) and that it can still be cancelled. Their reply comes back in that thread: read it with `threads(operation="get", thread_id="thr_...")`.
 
 ## No Kenso account yet
 
