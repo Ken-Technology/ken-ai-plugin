@@ -116,6 +116,10 @@ Drop any bullet whose value is N/A rather than printing "N/A meetings booked".
 | `variant_resumed` | "Turned a variant back on in <campaign>" |
 | `segment_added` | "Added the <segment> audience to <campaign>" |
 | `leads_held_back` | "Held back leads for 1:1 account outreach in <campaign>" |
+| `campaign_status_changed` | "Launched", "Paused" or "Resumed <campaign>", as its `text` says |
+| `volume_changed`, `schedule_changed` | "Changed how many emails <campaign> sends a day" or "Changed the days and hours <campaign> sends" |
+| `list_imported` | "Added new people to <campaign>" |
+| `inboxes_added`, `inboxes_removed`, `ai_prompt_changed` | Leave out unless they explain a change in the numbers |
 | A kind not listed here | Say it in plain words from its `text`, or leave it out |
 
 ## Words to use
