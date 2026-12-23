@@ -56,7 +56,7 @@ The loop is `references/studio-fill.md`. The first `prepare` runs the scrape and
 
 ## Check before the first link
 
-The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, its latest grade passed, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. A page in review never gets a link. Then:
+The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, its latest grade passed, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. `create-link` refuses a page in review. Then:
 
 - `strategy`, `segments`, `funnel`, `leads` and `emails` are `filled`. Only `dossier`, `why_now` and `offer` may be empty.
 - 8 to 10 leads, all from `candidates`, none at the account itself. Fewer than 30 candidates means a narrow search: say so.

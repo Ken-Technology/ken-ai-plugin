@@ -38,7 +38,7 @@ The loop is `references/studio-fill.md`. `prepare` gives you `fits` with `roles`
 
 ## Check before the first link
 
-The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. A page in review never gets a link. Then:
+The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. `create-link` refuses a page in review. Then:
 
 - Every `fits[].title` equals a role title exactly; a mismatch hides that role's "why you" line.
 - Each `why` traces to the profile and the role. Nothing touches a protected trait.

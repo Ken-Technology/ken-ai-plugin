@@ -109,7 +109,7 @@ If the lead magnet is a file (a guide, a checklist, a template), put it in `asse
 ## Common failure modes
 
 - **No story matches.** No row in the account's industry and none in its size band: the prompt returns `{}`, and the page shows the generic headline, dek and fit with the story sections hidden. Cover the industries you sell into, and check the CSV with `studio_templates(operation="datasets-list", template_id=41)`.
-- **A number the row does not hold.** The retelling rounds "19 to 4" into "about 80 percent faster". If it happens despite the prompt, add a `grade` step on `data.headline` and `data.after` that fails any number not in `data.stories` or `data.size_matches` (copy the `check` step from `rd-your-product`).
+- **A number the row does not hold.** The retelling rounds "19 to 4" into "about 80 percent faster". If it happens despite the prompt, add a `grade` step on `data.headline` and `data.after` with `"inputs": ["data.stories", "data.size_matches"]` and `"checks": {"numbers": ["headline", "after"]}`, which fails any number neither holds.
 - **A person's name or contact in the quote.** The template shows the title and company only, and the prompt drops the speaker's name and any email address or phone number in the quote.
 - **A comparison label over 28 characters.** `data-length` fails `parallel`, so the whole "Why this story" table disappears. Keep "label is at most 28 characters" in the prompt.
 - **A link that hides where it goes.** A download behind bit.ly fails `link-shortener`; button text that names a domain other than the link's fails `link-text-mismatch`; a non-https link fails `link-scheme`. Host files in `assets/` or link the real https URL.

@@ -269,7 +269,7 @@ Every write you make is recorded as the connected user through your client, for 
 - `draft`: created, not filled yet. Agent runs leave pages here until you submit.
 - `building`: the platform's executor is filling it.
 - `ready`: filled; every required slot has a value or a fallback.
-- `needs_review`: a grade failed after its retries, the data could not be validated, or a required slot stayed empty. It cannot get a first link.
+- `needs_review`: a grade failed after its retries, the data could not be validated, or a required slot stayed empty. `create-link` refuses it a first link. A campaign's send does not wait: on a template with fallbacks it links to the page as it is, so read these pages before the campaign starts.
 - `failed`: a required slot has no value and no fallback.
 - `live`: a link went out. The URL is frozen.
 - `retired`: 30 days after the last activity on its account (a touch sent, a reply, a human view). Its link shows "This page has expired" with a "Request a fresh copy" button.

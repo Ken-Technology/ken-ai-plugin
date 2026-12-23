@@ -54,7 +54,7 @@ Findings and rewrites have no honest generic value. So the bundle ships `fallbac
 | `pricing` | tool `scrape.page`, `fresh` | `https://{{ account.domain }}/pricing`, as the site reads now, may be missing | `pricing` |
 | `findings` | prompt | Reads both pages as a buyer, quotes 4 to 6 lines, says what each costs | `headline`, `summary`, `findings` |
 | `rewrites` | prompt | Rewrites the three lines where a rewrite helps most, plus 2 or 3 next steps | `rewrites`, `next_steps` |
-| `grade` | grade | Checks the rewrites: verbatim `before`, specific, clearer, plain; pass at 7, two retries | checks `rewrites` |
+| `grade` | grade | Checks the rewrites against both pages: `before` word for word and no new number in `after` in code, then specific, clearer and plain by a judge; pass at 7, two retries | checks `rewrites` |
 
 The key steps from the starter, prompts shortened:
 
@@ -65,9 +65,12 @@ The key steps from the starter, prompts shortened:
   "inputs": ["account.name", "account.domain", "account.industry", "account.dossier.summary", "data.site", "data.pricing"],
   "to": ["data.headline", "data.summary", "data.findings"],
   "prompt": "... quote: the exact line from data.site or data.pricing, copied character for character, at most 280 characters. Pick lines a buyer actually reads: the headline, the line under it, buttons, proof, pricing. If you cannot quote a line exactly, drop that finding. ... Only judge the words. The inputs do not show design, images or speed, so say nothing about them. ..." },
-{ "id": "grade", "kind": "grade", "on": ["data.rewrites"], "retries": 2, "pass_score": 7,
-  "rubric": "... verbatim: before is copied word for word from data.site or data.pricing. A paraphrase, a summary or a changed word scores 0. ... The overall score is the lowest rewrite's average. ..." }
+{ "id": "grade", "kind": "grade", "on": ["data.rewrites"], "inputs": ["data.site", "data.pricing"], "retries": 2, "pass_score": 7,
+  "checks": { "quotes": ["before"], "numbers": ["after"] },
+  "rubric": "... specific: after names what they do, who it is for, or what happens next, from facts in data.site or data.pricing. ... Automatic fail: a customer or result that is not in either. ... The overall score is the lowest rewrite's average. ..." }
 ```
+
+The grade needs the pages it judges against in its own `inputs`: a judge that never gets them guesses, and sends good rewrites back. `checks.quotes` and `checks.numbers` settle the exact part in code, at no charge. A copy of the starter whose grade has no `inputs` is an older one: add both lines.
 
 The grader scores the weakest rewrite, so one weak card cannot hide behind two good ones. Add `"requires": ["data.site"]` to the `findings` prompt: without the page it then skips instead of quoting lines nobody wrote.
 
@@ -82,12 +85,12 @@ Credits, in plain words: `scrape.page` is charged for each page it reads, once p
 - **No domain on the account.** `scrape.page` falls back, the prompts have nothing to quote, and the link shows `fallback.liquid` for good. Run audits only on accounts with a domain; after one is added, `studio_pages(operation="refill", asset_id=...)`.
 - **`/pricing` does not exist.** That scrape fails at once. Fine, because `pricing` is optional, as long as the prompt says the pricing page "may be empty or missing". Every extra page you scrape needs the same treatment.
 - **"Your pricing page shows no prices", and it does.** The page was read from an old copy, or a script draws the prices. Keep `"fresh": true` on every page the audit quotes, and never ask the prompt to find what is missing: only a read with `whole: true` can show that. When a page has `captured_at`, give that date; without one, give no date. Never "today", and never a date a prompt wrote.
-- **A paraphrased quote.** The grade's `verbatim` check scores that rewrite 0 and retries. Keep the "If you cannot quote a line exactly, drop that finding" instruction: four true findings beat six with an invented one.
+- **A paraphrased quote.** `checks.quotes` fails it before the judge runs, and the `rewrites` prompt runs again with the line named. Keep the "If you cannot quote a line exactly, drop that finding" instruction: four true findings beat six with an invented one.
 - **"We read two pages and found three things" with nothing under it.** `fallback.liquid` shows when nothing was found, so it claims no page read and no count. In `template.liquid` that line goes inside the `{% if %}` of `data.findings`, and it names the pricing page only under `{% if data.pricing %}`.
 - **Too few findings on a thin site.** 3 findings fail `data-items` and the page shows `fallback.liquid`. Lower `minItems` if you target small sites.
 - **Two or four rewrites, or a severity such as "High".** They fail `data-items` and `data-enum`. Say "exactly 3" in the prompt, and name the three lowercase severities and when to use each.
 - **Their own dashes.** The rubric fails any rewrite holding an em dash or en dash, and a verbatim `before` keeps the site's own. If your accounts write that way, limit the dash rule to `after` in the rubric.
-- **The grade keeps failing.** After two retries the page goes `needs_review` and gets no link. `studio_pages(operation="run-get", run_id=...)` shows the verdict: the rewrite by its `where`, the check, and the words to change. Fix the `rewrites` prompt, push, publish, refill.
+- **The grade keeps failing.** After two retries the page goes `needs_review`: `create-link` refuses it, but a campaign's send still links to it as it is. `studio_pages(operation="run-get", run_id=...)` shows the verdict: the rewrite by its `where`, the check, and the words to change. Fix the `rewrites` prompt, push, publish, refill.
 
 ## Starter
 

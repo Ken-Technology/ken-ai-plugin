@@ -47,7 +47,7 @@ The loop is `references/studio-fill.md`. `prepare` runs the bind and gives you `
 
 ## Check before the first link
 
-The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. A page in review never gets a link. Then:
+The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. `create-link` refuses a page in review. Then:
 
 - `why_you` is `filled` and every claim in it traces to the candidate's profile and the role's must-haves.
 - Nothing on the page touches a protected trait, and no salary appears other than the role's own `pay_range`.

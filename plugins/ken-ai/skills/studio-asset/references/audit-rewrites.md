@@ -28,7 +28,7 @@ Read the workspace copy's own `studio.json` first: it may have changed slots or 
 1. `site` and `pricing` scrape the two pages.
 2. `findings` (prompt) writes `headline`, `summary` and `findings`.
 3. `rewrites` (prompt) writes `rewrites` and `next_steps`.
-4. `grade` judges `rewrites` (pass at 7, 2 retries). Each rewrite scores on verbatim (a paraphrased `before` scores 0), specific, clearer, plain and why. Automatic fails: a dash, an email address or phone number, or a customer, number or result that is not on their site.
+4. `grade` judges `rewrites` (pass at 7, 2 retries). A `before` that is not word for word on the scraped pages, or a number in `after` that is not there, fails first. Then each rewrite scores on specific, clearer, plain and why. Automatic fails: a dash, an email address or phone number, or a customer, number or result that is not on their site.
 
 ## Your own model (executor `"agent"`)
 
@@ -36,7 +36,7 @@ The loop is `references/studio-fill.md`. The first `prepare` runs both scrapes a
 
 ## Check before the first link
 
-The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, its latest grade passed, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. A page in review never gets a link. Then:
+The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, its latest grade passed, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. `create-link` refuses a page in review. Then:
 
 - `headline`, `findings` and `rewrites` are `filled`. A `headline` on its fallback means the fill had nothing to say: do not send it.
 - Spot-check two quotes against the live site. A misquote is the fastest way to lose the reader.
@@ -48,4 +48,4 @@ The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`,
 |---|---|---|
 | `needs_review` with thin findings | the homepage could not be read | check the domain loads without a login; audit another account |
 | Findings about the pricing page on a site without one | the prompt forbids it, but the model slipped | refill; if it repeats, a person edits it on Customize |
-| `rewrites` failed the grade on verbatim | `before` was paraphrased | refill; when you write it yourself, copy the line exactly |
+| `rewrites` failed on `quotes` or verbatim | `before` was paraphrased | refill; when you write it yourself, copy the line exactly |
