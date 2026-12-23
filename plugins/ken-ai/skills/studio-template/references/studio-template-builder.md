@@ -418,7 +418,7 @@ Copies one value into one slot. Fields: `from` (starts with `account.`, `person.
 
 ### tool
 
-Fields: `tool`, `args`, `to`. `ken.copy` also takes a step-level `model`. Args are recipe text. An arg that is exactly one output tag, like `"{{ data.search }}"`, passes the typed JSON value through instead of a string. The result is fitted to the target slot's schema.
+Fields: `tool`, `args`, `to`. `ken.copy` also takes a step-level `model`. Args are recipe text. An arg that is exactly one output tag, like `"{{ data.search }}"`, passes the typed JSON value through instead of a string. The result is fitted to the target slot's schema, and the slot must have the type the tool returns: `object` for `scrape.page`, `array` for every other tool but `ken.copy` (`recipe-slot-type`).
 
 | Tool | Args | Result |
 |---|---|---|
@@ -449,7 +449,7 @@ A model writes one or more slots. Fields:
 - `prompt`: recipe text.
 - `inputs`: the paths the model reads.
 - `to`: the slots it writes. The model answers JSON with exactly those slot names as keys, and each value is checked against its slot schema. A bad answer is retried with the reason.
-- `model`: `cheap` (default) or an allow-listed model name. An unknown name fails the step, and the error lists the valid names.
+- `model`: `cheap` (default) or an allow-listed model name. An unknown name fails validation (`recipe-model`), and the issue lists the valid names.
 
 Repeat the slot limits in the prompt text ("label at most 28 characters"). Tell the model to use facts from its inputs only, and never invent news, numbers, customers or people.
 
@@ -535,7 +535,7 @@ Follow the issue's own `fix`; this table adds what you need beyond it. Every rul
 | `slot-fallback-missing`, `slot-fallback-data-ref`, `slot-fallback-invalid` | Follow "Fallbacks". `fallback.liquid` reads no `data.*` either |
 | `section-invalid`, `section-duplicate`, `section-mismatch` | Follow "Tracked sections" |
 | **Recipe** | |
-| `recipe-kind`, `recipe-tool`, `recipe-id-missing`, `recipe-id-duplicate`, `recipe-to`, `recipe-requires`, `recipe-grade-on`, `recipe-grade-checks`, `recipe-webhook-url`, `recipe-webhook-timeout`, `recipe-liquid-tag` | Follow "Recipe steps" and the step's own section |
+| `recipe-kind`, `recipe-tool`, `recipe-id-missing`, `recipe-id-duplicate`, `recipe-to`, `recipe-requires`, `recipe-grade-on`, `recipe-grade-checks`, `recipe-webhook-url`, `recipe-webhook-timeout`, `recipe-liquid-tag`, `recipe-model`, `recipe-slot-type` | Follow "Recipe steps" and the step's own section |
 | `recipe-field-missing` | Add the kind's required fields: bind `from`, `to`; tool `tool`, `to`; prompt `prompt`, `to`; grade `rubric`, `on`; webhook `url`, `to`; dataset `dataset`, `to` |
 | `recipe-field-unknown` (warning) | Remove the field; for a tool step, tool arguments go inside `args` |
 | `recipe-input`, `recipe-bind-from` | Read only what a step may read (`role` and `roles` only on a recruiting page). A `defaults.<slot>` needs a `fallback` that renders as recipe text; a `lead.custom.<key>` is lowercase snake case. Move the step that writes a `data.<slot>` earlier. A template reads `data.*` directly, no bind needed |
