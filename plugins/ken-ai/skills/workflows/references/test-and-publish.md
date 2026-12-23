@@ -9,7 +9,7 @@ Each issue has a `path` (such as `$.steps[2].with.prompt`), a `code` and a `fix`
 | `code` | Fix |
 |---|---|
 | `limits_required` | Add `limits` with `creditsPerMonth`, `creditsPerRun`, `runsPerDay` and `atLimit`. Publish mode. |
-| `missing_secret` | Ask the user to add it in Kenso under Settings > Integrations > Secrets and tell you only its name (`references/plain-steps.md`, Secrets). Never ask for a value or put one in a definition: a value pasted here stays in the chat. `workflows(operation="workflow-secrets-list", client_id=...)` lists the names that exist. |
+| `missing_secret` | Ask the user to add it in Kenso under Settings > Integrations > Secrets and tell you only its name (`references/plain-steps.md`, Secrets). Never ask for a value or put one in a definition: a value pasted here stays in the chat. `workflow_connections(operation="workflow-secrets-list", client_id=...)` lists the names that exist. |
 | `secret_header_only` | A step other than `code.run@1` names a header-only secret. Use a plain secret there. A secret stays header-only until the user deletes it and creates it again without the mark. |
 | `secret_host_not_listed` | A `code.run@1` step names a header-only secret whose host is not in its `allowedHosts`. Add the host `fix` names. |
 | `secret_header_conflict` | Two header-only secrets of one `code.run@1` step set the same header on the same host. Keep one of them in `secrets`. |

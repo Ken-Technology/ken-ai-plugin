@@ -4,10 +4,10 @@ Part of the `workflows` skill. Each recipe is a connection and an `http.request@
 
 ## The pattern
 
-1. **Connect once per workspace.** These five are in Kenso's integration catalog, so the person makes the connection on Kenso's New connection screen, which takes the key as the app shows it. Give them the steps in the app's `connection.setupByType` from `workflow_tools(operation="workflow-integrations-list")`, for the type in its recipe. Do not make a key connection for them with `workflow-connections-create`: its `setupUrl` page keeps what is pasted as is, which an app such as Close cannot read.
+1. **Connect once per workspace.** These five are in Kenso's integration catalog, so the person makes the connection on Kenso's New connection screen, which takes the key as the app shows it. Give them the steps in the app's `connection.setupByType` from `workflow_connections(operation="workflow-integrations-list")`, for the type in its recipe. Do not make a key connection for them with `workflow-connections-create`: its `setupUrl` page keeps what is pasted as is, which an app such as Close cannot read.
 2. **Keys stay out of the chat.** Never ask for a key in the chat, and never pass one to a tool, one the person already pasted included: no tool here takes a key.
-3. **Check it before you write the step,** on a path the tool answers with a plain GET: `workflow_tools(operation="workflow-connections-test", client_id=..., connection_name="smartlead", path="/api/v1/campaigns/")`.
-4. **Write the step** with `connection` and a path. The recipes name the connection after the app: use the name the person gave it (`workflow_tools(operation="workflow-connections-list", ...)`). Try that one step with `workflow_tools(operation="workflow-step-tests-create", ...)`: it is simulated, and `wouldSend` shows the call with the secret hidden.
+3. **Check it before you write the step,** on a path the tool answers with a plain GET: `workflow_connections(operation="workflow-connections-test", client_id=..., connection_name="smartlead", path="/api/v1/campaigns/")`.
+4. **Write the step** with `connection` and a path. The recipes name the connection after the app: use the name the person gave it (`workflow_connections(operation="workflow-connections-list", ...)`). Try that one step with `workflows(operation="workflow-step-tests-create", ...)`: it is simulated, and `wouldSend` shows the call with the secret hidden.
 5. **Test the whole workflow, then publish.** Publishing a step with a connection needs the Integrations permission.
 
 Each tool changes its API on its own calendar. When a call answers 404 or 422, read the tool's API reference and correct the path or the body: the pattern stays the same.
