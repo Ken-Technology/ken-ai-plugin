@@ -40,7 +40,7 @@ Take company facts from the request or `knowledge(operation="search", q="...")`.
 
 ## 3. Write it
 
-Short, plain rules a model can check against what it can see. Write the rules the person gave and what to do when a fact is missing. Add no rule of your own (`scoring` signs aside), and never swap theirs for one that is easier to see. `load_skill(name="knowledge-setup", reference="references/knowledge-prompts.md")` says how each type reaches the work; load it when you are unsure where a prompt will run.
+Short, plain rules a model can check against what it can see. Write the rules the person gave, each with the condition they gave, and what to do when a fact is missing. Add no rule of your own (`scoring` signs aside), and never swap theirs for one that is easier to see. `load_skill(name="knowledge-setup", reference="references/knowledge-prompts.md")` says how each type reaches the work; load it when you are unsure where a prompt will run.
 
 - **qualification:** who to keep in one sentence, then what drops a lead. Prefer reasons to drop over reasons to keep, and only clear ones. Judge on the profile, the company's industry, size, location and description, and the website's title: news, funding, tech stack and social posts are not there. Do not repeat what the search already filters. Under 1,500 characters. More: `references/qualification-guide.md` of `knowledge-setup`.
 - **scoring:** what a high and a low score mean, with two or three signs for each, from the same facts as qualification. When the person gave no signs, choose them and say which you chose. Say what to do when a sign is missing. Scores run from 1 (no fit) to 10 (perfect fit): when the person gives another scale, turn it into this one and tell them.
