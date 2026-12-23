@@ -130,7 +130,7 @@ When a link is refused:
 ## Step 7 - Use it in a touch
 
 - **Accounts:** put the person's link in the next touch you draft for them (the `accounts` skill), or use "Use in next touch" on the account's Assets tab. Whether the touch then waits for a person is the `accounts` skill's rule, and it can be approved only once the page is ready.
-- **Campaigns:** a step carries the merge tag `asset_link`, written in double curly braces, and Kenso builds each company's page one step ahead from the campaign's pinned template; slot fallbacks cover anything not filled yet. A send does not wait for a page in review: it links to the page as it is, so read and fix those first. Pinning is the `studio-template` skill.
+- **Campaigns:** a step carries the merge tag `asset_link`, written in double curly braces, and Kenso builds each company's page one step ahead from the campaign's pinned template; slot fallbacks cover anything not filled yet. An email to a lead whose page is in review waits, and the other leads keep sending: approve the page (Step 5), fix it or refill it, and the email goes out in the campaign's normal schedule. Pinning is the `studio-template` skill.
 - **Workflows:** a `studio.page@1` step fills the template for the run's account and returns the person's link as its `url`, for a later `send.email@1` step to carry; a page that needs review gets no link and fails the step. Its inputs and outputs are in the `workflows` skill's `references/definition-format.md`.
 
 ## Step 8 - Read engagement

@@ -90,7 +90,7 @@ Credits, in plain words: `scrape.page` is charged for each page it reads, once p
 - **Too few findings on a thin site.** 3 findings fail `data-items` and the page shows `fallback.liquid`. Lower `minItems` if you target small sites.
 - **Two or four rewrites, or a severity such as "High".** They fail `data-items` and `data-enum`. Say "exactly 3" in the prompt, and name the three lowercase severities and when to use each.
 - **Their own dashes.** The rubric fails any rewrite holding an em dash or en dash, and a verbatim `before` keeps the site's own. If your accounts write that way, limit the dash rule to `after` in the rubric.
-- **The grade keeps failing.** After two retries the page goes `needs_review`: `create-link` refuses it, but a campaign's send still links to it as it is. `studio_pages(operation="run-get", run_id=...)` shows the verdict: the rewrite by its `where`, the check, and the words to change. Fix the `rewrites` prompt, push, publish, refill.
+- **The grade keeps failing.** After two retries the page goes `needs_review`: `create-link` refuses it, and a campaign's email to that lead waits until the page is approved or a refill passes. `studio_pages(operation="run-get", run_id=...)` shows the verdict: the rewrite by its `where`, the check, and the words to change. Fix the `rewrites` prompt, push, publish, refill.
 
 ## Starter
 
