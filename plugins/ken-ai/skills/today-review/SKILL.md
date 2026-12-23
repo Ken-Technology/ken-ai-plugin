@@ -132,7 +132,7 @@ Show each question with its options. No tool answers one: the member answers in 
 
 - `client_approvals(operation="approvals-list", client_id=...)` lists everything that waits on the member, soonest `dueAt` first: touches, replies, calendar changes and LinkedIn notes. `type` narrows it (`touch`, `reply`, `campaign.linkedin_note`), `limit` is 1 to 50, and `pagination.hasMore` says more wait. It only reads: `approvals-decide` decides one item, and only when the member asked (The rule). An empty `data` with `available: false` means approvals are not on for the workspace.
 - If your client shows MCP Apps, call `approvals_review` with the touch row ids (`ids=["touch_9001", "touch_9002"]`) to show the approval card with Approve, Edit, Snooze and Skip. Only the member's click approves.
-- Otherwise link Today: `https://app.ken.so/<workspace id>/today`. Campaign batches in `data.batches` are approved there too, or by you when the member asks after seeing the batch's samples: `campaign_ops(operation="campaign-batches-approve", client_id=..., campaign_batch_id=812, count=40)` with the batch's `count` from what they saw.
+- Otherwise link Today: `https://app.ken.so/<workspace id>/today`. Campaign batches in `data.batches` are approved there too, or by you when the member asks after seeing the batch's samples: `campaign_approvals(operation="campaign-batches-approve", client_id=..., campaign_batch_id=812, count=40)` with the batch's `count` from what they saw.
 
 Report back: what waits for the member (by group, with counts), what you changed (each draft, edit, snooze, skip and cleared row), and the questions that wait for their answer.
 
