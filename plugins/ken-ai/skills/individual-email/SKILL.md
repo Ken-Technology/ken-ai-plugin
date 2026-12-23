@@ -31,7 +31,21 @@ To pick the inbox yourself, `inboxes(operation="list", sendable_by="me")` lists 
 
 - **Format.** `body_format` is `markdown`, `text` or `html`. Left out, a body with a block tag (`<p>`, `<div>`, `<br>`, `<li>`, `<table>`, `<h1>` to `<h6>`, `<blockquote>`) goes as HTML and any other body as Markdown, so `<Ana Ruiz>` stays as written. Markdown is converted, and a raw tag inside it goes out as text: write a link as `[the deck](https://example.com/deck)`, never `<a href=...>`. With `sender_inbox_id`, always pass `body_format` for a body not written in HTML.
 - **Real words only.** Kenso fills only `{sender_first_name}`, `{sender_last_name}` and, in the body, `{sender_signature}`, from the sending inbox. Any other `{word}` token, and spintax such as `{Hi|Hello}`, is refused as `unfilled_variable`: write the actual text.
-- **One person.** `to` is one address.
+- **One person.** `to` is one address. To have others see the email, copy them (below). To write to several people, send each their own email.
+
+## Copy others (Cc and Bcc)
+
+`cc` and `bcc` take lists of `{"address": "...", "name": "..."}` (`name` is optional), at most 10 addresses together:
+
+```
+replies(operation="threads-create", to="ana@example.com", subject="Pilot next steps", body="Hi Ana, ...", cc=[{"address": "tom@example.com"}], bcc=[{"address": "lee@example.com"}])
+```
+
+- Copy only the people the user named. Everyone on the email sees who is in `cc`. The other recipients never see who is in `bcc`, but every member who can read the thread in Kenso does.
+- One address that must not be emailed refuses the whole email, now or when a queued one goes out: `field` says `cc` or `bcc`, and `fix` names the address. Tell the person, and send without that address only when they say so.
+- To check first, pass the same `cc` and `bcc` to `compose-context`: `copies` lists each address with `isValid` and `suppression`.
+- A reply from a copied person lands in the same thread and stops the automatic follow-up. The follow-up copies the `cc` again, never the `bcc`.
+- The email still uses one included send and one of the inbox's daily sends.
 
 ## Send later
 
@@ -55,7 +69,7 @@ The same call again answers that queued email as it is now. `data.status` `cance
 
 ## Automatic follow-up
 
-Where send later is on, `follow_up_after_days` (1 to 14) with `follow_up_body` sends one follow-up in the same thread, from the same inbox, that many days after the email when nobody answered. It goes on a weekend too. A reply from the person, a bounce, an unsubscribe or another message in the thread cancels it. Its subject is the first email's with `Re:`, so write only the body: a short nudge that reads well on its own. `body_format` covers both bodies; left out, each one's format is read from it.
+Where send later is on, `follow_up_after_days` (1 to 14) with `follow_up_body` sends one follow-up in the same thread, from the same inbox, that many days after the email when nobody answered. It goes on a weekend too. A reply from the person or someone copied, a bounce, an unsubscribe or another message in the thread cancels it. Its subject is the first email's with `Re:`, so write only the body: a short nudge that reads well on its own. `body_format` covers both bodies; left out, each one's format is read from it.
 
 The answer's `follow_up` holds its `scheduled_message_id` and `send_at`. To stop it, `threads(operation="cancel", scheduled_message_id=...)`. When `follow_up` is `null`, the email went out but its follow-up was not queued: make exactly the same call again, which sends nothing and queues it. With `send_at`, the follow-up and the reminder start when the email goes, so the answer has no `follow_up` or `reminder_at` yet: cancelling the queued email stops all of it.
 
@@ -71,7 +85,7 @@ When the person is in a live campaign (`compose-context` shows a campaign with `
 
 Leave `idempotency_key` out. After a timeout or a dropped connection, call again with exactly the same inputs: it returns the first send and never sends twice. An answer with `replayed: true` sent nothing now: tell the person it was already sent. To send the very same email to the same person again on purpose, pass a new `idempotency_key`.
 
-Another `send_at` or follow-up makes it another email, and both go out: to move a queued email, cancel it first. With only `remind_after_days` or `pause_sequences` changed, the call is refused as `idempotency_key_reused` and sends nothing: change a sent email's reminder with `threads(operation="update", ...)`.
+Another `send_at`, follow-up, `cc` or `bcc` makes it another email, and both go out: to move a queued email, cancel it first. With only `remind_after_days` or `pause_sequences` changed, the call is refused as `idempotency_key_reused` and sends nothing: change a sent email's reminder with `threads(operation="update", ...)`.
 
 ## Refusals
 
@@ -83,6 +97,8 @@ Nothing is sent on a refusal. `details[0].fix` says what to do and `nextAllowedA
 - **`unfilled_variable`:** the subject, the body or the inbox's signature holds a variable Kenso cannot fill. Write the text in its place. When it is in the signature, send with `signature="none"` or name another inbox.
 - **`no_inbox_available`:** no inbox can send this email now. Retry after `nextAllowedAt`, or name an inbox in `sender_inbox_id`. With `reason` `no_signed_inbox`, no inbox that could send it has a signature: a workspace member sets one on an inbox, or you send with `signature="none"` and the person's name in the body.
 - **`inbox_day_cap`, `inbox_outreach_gap`:** when Kenso picked the inbox, retry now with the same call: nothing was sent, and Kenso picks another inbox. When you named the inbox, retry after `nextAllowedAt` or name another.
+- **`suppressed` or `recipient_invalid` on `cc` or `bcc`:** a copied person must not be emailed, or their address does not work. See Copy others.
+- **`inbox_one_recipient`:** the inbox you named cannot send copies. Leave `sender_inbox_id` out, or name another inbox.
 - **`suppressed`, `contact_limit`:** do not retry. Tell the person why, and give them the email to send themselves when they still want it sent.
 - **`client_approval_required`:** do not retry. The workspace holds replies or campaign copy for client approval, so only an email a member sends in person from their own connected mailbox gets through: a shared inbox is refused even when a person sends from it. Tell the person, and give them the email to send from their own connected mailbox when they still want it sent.
 - **`outcome_unknown`:** the email may have gone out. Read the person's threads before anything else, and send under a new key only if nothing went out.
@@ -94,7 +110,7 @@ Each email uses one of the plan's included sends, then send credits once those r
 
 ## After the send
 
-Tell the person who it went to, from which inbox (`data.inbox.email`), and the thread id (`data.threadId`), and what else you set: the reminder (`reminder_at`), the follow-up (`follow_up.send_at`) and the paused sequences (`paused_contact_ids`). Pass on every `warnings` entry: a pause that failed, `warmup_not_ready`, an inbox still warming up, or `lands_in_spam`, an inbox whose email mostly lands in spam (with either of these two the email was sent). For a queued email, say when it goes (`send_at`) and that it can still be cancelled. Their reply comes back in that thread: read it with `threads(operation="get", thread_id="thr_...")`.
+Tell the person who it went to and who was copied, from which inbox (`data.inbox.email`), and the thread id (`data.threadId`), and what else you set: the reminder (`reminder_at`), the follow-up (`follow_up.send_at`) and the paused sequences (`paused_contact_ids`). Pass on every `warnings` entry: a pause that failed, `warmup_not_ready`, an inbox still warming up, or `lands_in_spam`, an inbox whose email mostly lands in spam (with either of these two the email was sent). For a queued email, say when it goes (`send_at`) and that it can still be cancelled. Their reply comes back in that thread: read it with `threads(operation="get", thread_id="thr_...")`.
 
 ## No Kenso account yet
 
