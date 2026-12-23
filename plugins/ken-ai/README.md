@@ -41,6 +41,7 @@ The server URL has not changed. Configs that already name the server `ken` keep 
 |---|---|
 | `account-brief` | Get a cited one-page brief on an account before a call: why now, who is in the room, what they care about, what to open with. |
 | `accounts` | Add target accounts, research them, map who buys, scan for signals and plan touches that send under your Ken agent settings. |
+| `call-scorecard` | Set up the call scorecard: draft it from won and lost calls, or write it from your own criteria, then check and save it. |
 | `campaign-diagnosis` | Find out why a campaign is up or down, check the numbers are real first, and get one change to try next. |
 | `campaign-improvement` | Fix the email that isn't working in a live campaign: a before and after, graded, saved as a version you can roll back. |
 | `connect-domains` | Import your own sending domains and complete the nameserver cutover. |

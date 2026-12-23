@@ -83,6 +83,7 @@ Load a skill with `kenso skill show <name>`, or with `load_skill` through the Ke
 | The next-steps email after a call | `next-step-email` |
 | The handoff to the AE after a call | `handoff-to-ae` |
 | A sales call script for the team (cold call, inbound qualification, discovery, demo, closing, follow-up, renewal and upsell), written from Knowledge and recorded calls | `write-sales-scripts` |
+| The scorecard a team's recorded calls are reviewed against: drafted from its won and lost calls, or written from your own criteria | `call-scorecard` |
 | A reply template or a WhatsApp message template, written from what it is for or from a reply you wrote | `write-templates` |
 | A prompt the whole workspace reuses: who qualifies, how to score, what research must answer, how a line is written | `write-prompts` |
 | Open deals by stage, and the stuck ones | `pipeline-review` |
