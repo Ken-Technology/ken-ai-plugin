@@ -41,7 +41,7 @@ When the call is refused or answers 404, Knowledge is off for this workspace. Sa
 
 ## Step 1: Read what is there
 
-1. `knowledge_review(operation="tree-get")`: every folder and file with its name, level, status and version, each account folder without its contents. Read one account's folders and files with `account_id`. Add `include_bodies=true` only for a small tree.
+1. `knowledge(operation="tree-get")`: every folder and file with its name, level, status and version, each account folder without its contents. Read one account's folders and files with `account_id`. Add `include_bodies=true` only for a small tree.
 2. `workspace(operation="get", workspace_id=...)`: `website` and `companyContext`, the short company summary campaign prompts read. The workspace id comes from `workspace(operation="list")`.
 3. `knowledge(operation="website-pages-list")`: the pages Kenso watches and each one's status.
 4. `knowledge_review(operation="sources-list")`: connected mailboxes, CRM and recorders.
@@ -63,7 +63,7 @@ The company folder holds the company-wide files. It starts without files, except
 
 1. Gather: run the client-research playbook (website, past research, the person's notes), or take what the person pastes or says.
 2. For each file: when one with that name exists, `get` it and update only the sections that changed. Never make a second `Company overview`: a file you create is a plain file, not the one linked to the company context. Otherwise `knowledge(operation="create", folder_id=<company folder id>, name="Pricing", body="# Pricing\n...", tags=["pricing"])`.
-3. Proof and Competitors files go in those folders: `knowledge(operation="folders-list", parent_id=<company folder id>)` gives their ids. On a yes, `knowledge_library(operation="folders-create", parent_id=<company folder id>, name="Battlecards")` adds a missing folder and `folders-update` renames or moves one. `folders-delete` deletes a folder with everything below it: show the person what is inside first, and set its `confirm` argument only on their yes.
+3. Proof and Competitors files go in those folders: `knowledge(operation="folders-list", parent_id=<company folder id>)` gives their ids. On a yes, `knowledge(operation="folders-create", parent_id=<company folder id>, name="Battlecards")` adds a missing folder and `folders-update` renames or moves one. `folders-delete` deletes a folder with everything below it: show the person what is inside first, and set its `confirm` argument only on their yes.
 4. Keep the workspace company context in step with Company overview. Read `companyContext` again after you save the file. When it now shows the file's text, the two are linked: stop there, because writing one replaces the other. Otherwise write it as the client-research playbook says: `workspace(operation="update", workspace_id=..., company_context=...)`.
 
 What you or the person saves goes live at once and can be undone from the change log. What Ken learns later from the website, calls and mail goes through the review mode, which by default holds pricing and most company-wide changes for a person.
@@ -90,7 +90,7 @@ A one-off read of a site for research is the website-scraping playbook, not this
 - **One call:** `knowledge(operation="transcripts-create", text="...", title="Kickoff with Acme", occurred_at="2026-10-14T15:00:00Z", account_id=...)`. Up to 5 MB; `Name: words` lines keep the speaker. New facts follow the review mode. Without an account the transcript stays the person's own.
 - **Every call:** `knowledge(operation="transcripts-create-webhook")` returns a URL a recorder, Zapier or Make posts to; `knowledge(operation="transcripts-create-email-address")` returns an address to forward recaps to. Each is shown once, replaces the person's previous one, and is a password (Rules).
 - **Mailbox and CRM:** `knowledge_review(operation="sources-list")` shows them. Turn reading on or off, or share a source with the workspace, on the owner's yes: `knowledge_review(operation="sources-update", source_id=..., ingest_enabled=true, share_with_workspace=false)`. HubSpot: `knowledge(operation="hubspot-create-connect-session")` returns an authorize link for a workspace admin, who finishes the connection signed in to the app.
-- **Documents:** upload a PDF, Word file, deck or spreadsheet the person gives you, on their yes: `knowledge_library(operation="upload-create", file_content_base64=..., file_name="Pricing deck.pdf", folder_id=<company folder id>)`. Up to 50 MB, into the company folder (workspace admins) or a folder in it. The new file reads `reading` until Kenso has parsed it; when its status is `ok`, read its text as `body` with `knowledge(operation="get", file_id=...)`.
+- **Documents:** upload a PDF, Word file, deck or spreadsheet the person gives you, on their yes: `knowledge(operation="upload-create", file_content_base64=..., file_name="Pricing deck.pdf", folder_id=<company folder id>)`. Up to 50 MB, into the company folder (workspace admins) or a folder in it. The new file reads `reading` until Kenso has parsed it; when its status is `ok`, read its text as `body` with `knowledge(operation="get", file_id=...)`.
 
 ## Step 6: Review mode
 

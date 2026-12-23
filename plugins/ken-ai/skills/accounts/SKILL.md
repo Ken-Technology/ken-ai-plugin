@@ -215,10 +215,10 @@ Report back per account: the research status and why now, the committee coverage
 When an account is ready for someone else (a meeting booked, an AE taking over), and the user asks for the hand-off:
 
 1. Find the teammate's member id: `members(operation="list")`.
-2. Get Kenso's brief: `committee(operation="handoff-brief", account_id=101, to_member_id=12, channel="email")`. Nothing is sent or charged. `channel` is `email`, `slack` or `crm_task`.
+2. Get Kenso's brief: `account_research(operation="handoff-brief", account_id=101, to_member_id=12, channel="email")`. Nothing is sent or charged. `channel` is `email`, `slack` or `crm_task`.
 3. The user asking for the hand-off is their yes: add what the user told you or the deal shows to the brief, send it, then say what went out and to whom. When the hand-off is your own suggestion, show the brief first and send it only after the user says yes:
 
-`committee(operation="hand-off", account_id=101, to_member_id=12, channel="email", subject="Handing off Acme", body="...")`
+`account_research(operation="hand-off", account_id=101, to_member_id=12, channel="email", subject="Handing off Acme", body="...")`
 
 - `create_opportunity=True` also opens an opportunity owned by the teammate, unless the account has an open one. Set it only when the user asks.
 - `channel_unavailable` means Slack or the CRM is not connected for this: offer email instead. `self_handoff` means you named the caller.

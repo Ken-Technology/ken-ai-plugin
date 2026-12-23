@@ -37,7 +37,7 @@ In the pack, `stable` is the workspace's own context: its instructions, company 
 
 ## Step 2 - Read the account brief
 
-`committee(operation="accounts-get-brief", account_id=101)`
+`account_research(operation="accounts-get-brief", account_id=101)`
 
 One free call returns the sections `account`, `research`, `why`, `committee`, `signals`, `touches`, `opportunities`, `meetings` and `notes`, each with `status`, `asOf`, `hasMore` and `data`. `asOf` is the research date for `research` and the read time for the rest; each row keeps its own dates to cite. Reading it never starts a research run.
 
@@ -60,7 +60,7 @@ When the user named a time, use the meeting that starts then; when there are sev
 
 - `status: ready`: use `openWith`, `attending` (with each person's committee role and whether they are new), `gotTheYes`, `relationship`, `whyNow`, `angle`, `openItems` and `touchHistory`. Every line there carries its sources.
 - `isStale: true`: the account had activity after the brief was written. Say so, and prefer the newer facts from Steps 1 and 2.
-- `not_written` or `not_eligible`: there is no meeting brief. Build the brief from Steps 1 and 2. On the user's yes, save the brief you wrote with `committee(operation="meetings-replace-brief")` (free; it replaces the whole brief), or have Kenso write one with `committee(operation="meetings-write-brief")` (paid). Neither overwrites a brief a person wrote (409 `invalid_state` with `human_written`).
+- `not_written` or `not_eligible`: there is no meeting brief. Build the brief from Steps 1 and 2. On the user's yes, save the brief you wrote with `account_research(operation="meetings-replace-brief")` (free; it replaces the whole brief), or have Kenso write one with `committee(operation="meetings-write-brief")` (paid). Neither overwrites a brief a person wrote (409 `invalid_state` with `human_written`).
 - No meeting at all: write the brief for the call the user described.
 
 ## Step 4 - Fill only the gaps

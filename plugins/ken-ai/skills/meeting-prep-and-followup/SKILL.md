@@ -41,10 +41,10 @@ Skip prep for internal meetings and calls with existing customers unless the use
 
 - `status: ready`: the brief has `openWith`, `attending` (with each person's role on the buying committee and whether they are new), `gotTheYes`, `relationship`, `whyNow`, `angle`, `openItems` and `touchHistory`, each line with its sources. `isStale` means the account moved after it was written.
 - `not_written` or `not_eligible`: build the prep yourself from step 3.
-- To save a brief you wrote, on the user's yes: `committee(operation="meetings-replace-brief", meeting_id="mtg_812", open_with={"text": "...", "sources": [{"kind": "touch", "id": "4401"}]}, why_now=[...], angle=[...], open_items=[...])`. It is free. It replaces the whole brief: a section you leave out is saved empty, so copy every line you keep from `get-brief`.
+- To save a brief you wrote, on the user's yes: `account_research(operation="meetings-replace-brief", meeting_id="mtg_812", open_with={"text": "...", "sources": [{"kind": "touch", "id": "4401"}]}, why_now=[...], angle=[...], open_items=[...])`. It is free. It replaces the whole brief: a section you leave out is saved empty, so copy every line you keep from `get-brief`.
 - To have Kenso write the first brief or refresh a stale one: `committee(operation="meetings-write-brief", meeting_id="mtg_812")`. It costs credits (about 1, charged to the meeting owner), so run it only when the user asks.
 - A brief a person wrote is never overwritten: both answer 409 `invalid_state` with `human_written`. Ask the person to change it in Kenso.
-- For anything shown to a client, read `committee(operation="meetings-get-client-brief", meeting_id="mtg_812")`: the same brief without credit or write fields. A client seat gets that version, and both writes answer it 403.
+- For anything shown to a client, read `account_research(operation="meetings-get-client-brief", meeting_id="mtg_812")`: the same brief without credit or write fields. A client seat gets that version, and both writes answer it 403.
 
 ### 3. Fill the gaps
 
