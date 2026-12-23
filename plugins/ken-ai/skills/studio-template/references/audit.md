@@ -50,8 +50,8 @@ Findings and rewrites have no honest generic value. So the bundle ships `fallbac
 
 | id | kind | What it does | Writes |
 |---|---|---|---|
-| `site` | tool `scrape.page` | `https://{{ account.domain }}` | `site` |
-| `pricing` | tool `scrape.page` | `https://{{ account.domain }}/pricing`, may be missing | `pricing` |
+| `site` | tool `scrape.page`, `fresh` | `https://{{ account.domain }}`, as the site reads now | `site` |
+| `pricing` | tool `scrape.page`, `fresh` | `https://{{ account.domain }}/pricing`, as the site reads now, may be missing | `pricing` |
 | `findings` | prompt | Reads both pages as a buyer, quotes 4 to 6 lines, says what each costs | `headline`, `summary`, `findings` |
 | `rewrites` | prompt | Rewrites the three lines where a rewrite helps most, plus 2 or 3 next steps | `rewrites`, `next_steps` |
 | `grade` | grade | Checks the rewrites: verbatim `before`, specific, clearer, plain; pass at 7, two retries | checks `rewrites` |
@@ -60,7 +60,7 @@ The key steps from the starter, prompts shortened:
 
 ```json
 { "id": "site", "kind": "tool", "tool": "scrape.page",
-  "args": { "url": "https://{{ account.domain }}" }, "to": "data.site" },
+  "args": { "url": "https://{{ account.domain }}", "fresh": true }, "to": "data.site" },
 { "id": "findings", "kind": "prompt", "model": "cheap",
   "inputs": ["account.name", "account.domain", "account.industry", "account.dossier.summary", "data.site", "data.pricing"],
   "to": ["data.headline", "data.summary", "data.findings"],
@@ -81,6 +81,7 @@ Credits, in plain words: `scrape.page` is charged for each page it reads, once p
 
 - **No domain on the account.** `scrape.page` falls back, the prompts have nothing to quote, and the link shows `fallback.liquid` for good. Run audits only on accounts with a domain; after one is added, `studio_pages(operation="refill", asset_id=...)`.
 - **`/pricing` does not exist.** That scrape fails at once. Fine, because `pricing` is optional, as long as the prompt says the pricing page "may be empty or missing". Every extra page you scrape needs the same treatment.
+- **"Your pricing page shows no prices", and it does.** The page was read from an old copy, or a script draws the prices. Keep `"fresh": true` on every page the audit quotes, and never ask the prompt to find what is missing: only a read with `whole: true` can show that. When a page has `captured_at`, give that date, never "today".
 - **A paraphrased quote.** The grade's `verbatim` check scores that rewrite 0 and retries. Keep the "If you cannot quote a line exactly, drop that finding" instruction: four true findings beat six with an invented one.
 - **Too few findings on a thin site.** 3 findings fail `data-items` and the page shows `fallback.liquid`. Lower `minItems` if you target small sites.
 - **Two or four rewrites, or a severity such as "High".** They fail `data-items` and `data-enum`. Say "exactly 3" in the prompt, and name the three lowercase severities and when to use each.
@@ -91,4 +92,4 @@ Credits, in plain words: `scrape.page` is charged for each page it reads, once p
 
 `studio_templates(operation="create", starter_slug="audit-rewrites")`
 
-To audit more pages, add a `scrape.page` step per path with its own optional slot (`data.features`), list it in the prompt's `inputs`, and tell the prompt it may be missing. Keep the slot names, the severity labels in the template and the prompt in step.
+To audit more pages, add a `scrape.page` step per path with `"fresh": true` and its own optional slot (`data.features`), list it in the prompt's `inputs`, and tell the prompt it may be missing. Keep the slot names, the severity labels in the template and the prompt in step.
