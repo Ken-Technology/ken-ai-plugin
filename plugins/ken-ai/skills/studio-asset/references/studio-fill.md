@@ -98,7 +98,7 @@ Submit returns the page. Read its `state`, `slotStatus` and `issues`, which says
 |---|---|---|
 | `state: "ready"` | done | create links (step 7) |
 | a slot you sent is `failed` | its value broke its schema or a rule in step 3, or links to a blocked domain, so the page shows that slot's fallback | fix the value, submit again |
-| `state: "needs_review"` | a grade verdict failed, the data could not be validated, or a required slot has no value and no fallback of its own | write or rewrite the slot and submit again with a passing verdict. Out of rewrites: approve the page yourself once you have read it (`studio_docs(operation="page-approve", ...)`, Step 5 of the `studio-asset` skill), or ask a person to review it on its Customize screen, where Mark reviewed makes it `ready` (your own `customize` does not) |
+| `state: "needs_review"` | a grade verdict failed, the data could not be validated, or a required slot has no value and no fallback of its own | write or rewrite the slot and submit again with a passing verdict. Out of rewrites: approve the page yourself once you have read it (`studio_pages(operation="page-approve", ...)`, Step 5 of the `studio-asset` skill), or ask a person to review it on its Customize screen, where Mark reviewed makes it `ready` (your own `customize` does not) |
 | `state: "failed"` | a required slot has no value, and the template has no fallback for it | write that slot and submit again |
 | a slot stays `fallback` | no step wrote it, or its step was skipped | fine when the fallback reads well; tell the user which slots fell back and why |
 
