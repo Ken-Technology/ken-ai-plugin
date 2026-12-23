@@ -53,6 +53,7 @@ The server URL has not changed. Configs that already name the server `ken` keep 
 | `event-outbound` | Plan outreach around a conference: build its list, match it to your accounts, find who is likely there, plan touches for Today. |
 | `handoff-to-ae` | Write the handoff to the AE for the call in focus: who, company, pain, what was promised, open questions, next meeting. |
 | `inbox-configuration` | Tune sending inboxes: daily limits, display names, signatures, and reply forwarding. |
+| `individual-email` | One email to one person, no campaign: Kenso picks the inbox and signs it, and a retry never sends it twice. |
 | `infra-planning` | Size sending domains and inboxes against daily send and credits on a paid plan. |
 | `ken-search` | Build and save people-search filters against the contact database for a campaign. |
 | `kenso` | Start here for any outbound job: it picks the right skill and sets the rules for workspace, credits, sends and the final reply. |

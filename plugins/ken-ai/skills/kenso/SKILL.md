@@ -55,6 +55,7 @@ Load a skill with `kenso skill show <name>`, or with `load_skill` through the Ke
 | Why a campaign is up or down; my best and worst campaign | `campaign-diagnosis` |
 | Fix the email that is not working in a live campaign | `campaign-improvement` |
 | Go through replies, draft answers, offer meeting times | `reply-handling` |
+| Send an email to one person, outside any campaign | `individual-email` |
 | What needs my attention: what failed, stalled or came out wrong, and what to fix first | `kenso-triage` |
 | My Today queue: the touches due today, to draft, snooze or skip | `today-review` |
 | Bounces up or sends dropped | `deliverability-guard` |
