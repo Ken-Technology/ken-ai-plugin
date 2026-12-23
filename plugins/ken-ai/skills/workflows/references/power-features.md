@@ -58,9 +58,9 @@ To look for a phrase in a long reply, scraped page or transcript:
 - Not `contains(lower(text), ...)`: `lower` fails on text over 64 KB.
 - `extract` reads text over 4,096 characters only with a pattern whose every repetition has an upper count (`{0,50}` for `*`, `{1,50}` for `+`, `{n,m}` for `{n,}`), as in `extract(text, '(?i)budget:? {0,3}([0-9,$]{1,12})', 1)`; else it is `formula_too_large`. Or cut the text first with `substring(text, 0, 4096)`.
 
-`workflow_tools(operation="workflow-formula-functions-list", client_id=...)` returns every function with its arguments and examples. To try a formula on sample data before it goes into a step:
+`workflows(operation="workflow-formula-functions-list", client_id=...)` returns every function with its arguments and examples. To try a formula on sample data before it goes into a step:
 
-`workflow_tools(operation="workflow-formulas-evaluate", client_id=..., formula="join(pluck(where({{trigger.payload.people}}, 'seniority', 'eq', 'vp'), 'email'), ', ')", scope={"trigger": {"payload": {"people": [{"email": "a@x.com", "seniority": "vp"}, {"email": "b@x.com", "seniority": "manager"}]}}})`
+`workflows(operation="workflow-formulas-evaluate", client_id=..., formula="join(pluck(where({{trigger.payload.people}}, 'seniority', 'eq', 'vp'), 'email'), ', ')", scope={"trigger": {"payload": {"people": [{"email": "a@x.com", "seniority": "vp"}, {"email": "b@x.com", "seniority": "manager"}]}}})`
 
 `scope` is keyed by root (`trigger`, a step id, `vars`) and holds up to 256 KB. The answer has `ok`, `value`, `type`, `issues` and the `references` the formula reads.
 
@@ -112,7 +112,7 @@ A connection holds how to reach one outside tool: its base address, the hosts a 
 
 For an app in the integration catalog, see Ready-made app calls first: a key connection for one is made by the person in Kenso, not here.
 
-`workflow_tools(operation="workflow-connections-create", client_id=..., name="crm", type="bearer", secret_name="CRM_TOKEN", base_url="https://api.example.com")`
+`workflow_connections(operation="workflow-connections-create", client_id=..., name="crm", type="bearer", secret_name="CRM_TOKEN", base_url="https://api.example.com")`
 
 | `type` | What Kenso sends | `auth_name` |
 |---|---|---|
@@ -132,7 +132,7 @@ Three more types hold no key a person pastes: `oauth2`, `crm` and `notion` (OAut
 
 When the answer's `secretSet` is false, give the person its `setupUrl` so they enter the value themselves. Never ask for a key in the chat and never write one into a definition.
 
-Then check it: `workflow_tools(operation="workflow-connections-test", client_id=..., connection_name="crm", method="GET", path="/v1/me", expect_status=200)` makes one GET or HEAD call and returns `ok`, `status` and `failure`. Test again after a change to `base_url`, `allowed_hosts` or `secret_name`. `workflow-connections-list`, `-get`, `-update` and `-delete` manage them.
+Then check it: `workflow_connections(operation="workflow-connections-test", client_id=..., connection_name="crm", method="GET", path="/v1/me", expect_status=200)` makes one GET or HEAD call and returns `ok`, `status` and `failure`. Test again after a change to `base_url`, `allowed_hosts` or `secret_name`. `workflow-connections-list`, `-get`, `-update` and `-delete` manage them.
 
 A secret with no value shows as `secret_not_set` in the connection test, as the setup error `secret_missing:NAME` in a run (which waits in Needs attention), and as the need `connection_secret_missing` in the summary. All three mean: a person sets the value at the connection's `setupUrl`.
 
@@ -168,13 +168,13 @@ Three connection types hold no key a person pastes:
 
 For `crm` and `notion` leave out `secret_name`, `auth_name`, `base_url` and `allowed_hosts`.
 
-`workflow_tools(operation="workflow-connections-create", client_id=..., name="hubspot", type="oauth2", secret_name="HUBSPOT_CLIENT_SECRET", oauth={"preset": "hubspot", "clientId": "<the app's client id>"})`
+`workflow_connections(operation="workflow-connections-create", client_id=..., name="hubspot", type="oauth2", secret_name="HUBSPOT_CLIENT_SECRET", oauth={"preset": "hubspot", "clientId": "<the app's client id>"})`
 
 Walk the person through the answer's `oauth.setup`, the steps to create the app at the provider, where they register `oauth.redirectUri`. `connectUrl` is the app page that connects it. Changing `clientId`, a URL, `scopes`, `clientAuth` or `secret_name` makes it `not_connected` again and forgets the sign-in.
 
-To connect it: `workflow_tools(operation="workflow-connection-authorizations-create", client_id=..., connection_name="hubspot")`.
+To connect it: `workflow_connections(operation="workflow-connection-authorizations-create", client_id=..., connection_name="hubspot")`.
 
-- For `authorization_code` it returns `authorizeUrl`, the provider's sign-in page, valid for 10 minutes and once: give it to the person, who opens it in a browser signed in to Kenso as the member who made the call, and the Kenso app finishes when the browser comes back. Never open it yourself or ask for a password. If the browser does not reach the app, finish with `workflow_tools(operation="workflow-connection-authorizations-complete", client_id=..., redirect_url="<the whole URL it landed on>")`.
+- For `authorization_code` it returns `authorizeUrl`, the provider's sign-in page, valid for 10 minutes and once: give it to the person, who opens it in a browser signed in to Kenso as the member who made the call, and the Kenso app finishes when the browser comes back. Never open it yourself or ask for a password. If the browser does not reach the app, finish with `workflow_connections(operation="workflow-connection-authorizations-complete", client_id=..., redirect_url="<the whole URL it landed on>")`.
 - A `client_credentials` or `crm` connection connects at once: `authorizeUrl` is null and `status` is `connected`.
 - 409 `oauth_client_secret_missing`: send the person to the `setupUrl` in the message. 400 `oauth_state_invalid` (expired, used, started by someone else, or the connection changed since): start again. 404 `oauth_unavailable`: Kenso has OAuth connections switched off. 429 comes after 30 starts and completions an hour, and a sign-in spends 2.
 
@@ -193,8 +193,8 @@ In a run a step can stop with these codes:
 
 `integration.call@1` runs one operation of an app Kenso already knows (HubSpot, Salesforce, Google Sheets, Attio, Close, Pipedrive, Notion, Apollo, Instantly, Smartlead), with a connection of this workspace, instead of a hand-built `http.request@1`.
 
-- `workflow_tools(operation="workflow-integrations-list", client_id=...)` lists the apps, their operations and the workspace's `connections` that fit each.
-- `workflow_tools(operation="workflow-integrations-get", client_id=..., app_key="hubspot")` gives every operation's `inputs`, `sideEffects`, `paginated` and `example.with`, a complete `with` block to paste.
+- `workflow_connections(operation="workflow-integrations-list", client_id=...)` lists the apps, their operations and the workspace's `connections` that fit each.
+- `workflow_connections(operation="workflow-integrations-get", client_id=..., app_key="hubspot")` gives every operation's `inputs`, `sideEffects`, `paginated` and `example.with`, a complete `with` block to paste.
 
 **With no connection that fits**, walk the person through `connection.setupByType[<type>]` from the list: one short step each, in plain words, ending on Kenso's New connection screen where they paste the key. That screen builds the value the app reads from the key as the app shows it, so nobody encodes a key or writes a header. No tool here takes the key itself, one the person pasted in the chat included, so do not make a key connection for a catalog app with `workflow-connections-create`: its `setupUrl` page keeps what is pasted as is, which an app such as Close cannot read. A `crm` connection takes no key.
 
@@ -243,7 +243,7 @@ Another workflow calls it with `flow.subworkflow@1`:
 - A called workflow with no interface gets its `inputs` unchecked and gives no `outputs` back.
 - A called workflow starts at most five levels below the first run (`subworkflow_too_deep`).
 
-To call one from outside a workflow: `workflow_tools(operation="workflow-calls-create", client_id=..., workflow_id=812, inputs={"domain": "acme.com"}, wait_seconds=30)`. It starts a real run, waits up to `wait_seconds` (0 to 50; left out, it does not wait) and returns `runId`, `status` (`succeeded`, `failed`, `cancelled`, `needs_attention`, `over_limit` or `running`) and, for a run that succeeded within the wait, `outputs`. For one still `running`, do not call again: `workflow_runs(operation="get", client_id=..., run_id=<runId>)` carries the same `outputs` once the run has succeeded.
+To call one from outside a workflow: `workflow_runs(operation="workflow-calls-create", client_id=..., workflow_id=812, inputs={"domain": "acme.com"}, wait_seconds=30)`. It starts a real run, waits up to `wait_seconds` (0 to 50; left out, it does not wait) and returns `runId`, `status` (`succeeded`, `failed`, `cancelled`, `needs_attention`, `over_limit` or `running`) and, for a run that succeeded within the wait, `outputs`. For one still `running`, do not call again: `workflow_runs(operation="get", client_id=..., run_id=<runId>)` carries the same `outputs` once the run has succeeded.
 
 - `workflow_not_callable`: it is not published and on, the workspace's workflow runs are off, or its trigger runs on places.
 - `record_required`: its trigger runs on account, person or lead records, so send `record_type` and `record_id` of that type.
@@ -297,11 +297,11 @@ Its output is `decision` (`approved` or `rejected`), `decidedBy`, `decidedAt`, `
 - When a run is restarted, an approval that was cancelled, or timed out under `"onTimeout": "fail"`, opens again. One that timed out under `reject` or `approve` keeps that decision.
 - With the feature turned off for the workspace nobody can decide: the step fails with `feature_disabled` instead of opening an approval, and one already open fails the same way when it times out, whatever `onTimeout` says.
 
-The waiting approvals are a queue: `workflow_tools(operation="workflow-approvals-list", client_id=..., status="pending", assignee="me")` (`status` is `pending`, `approved`, `rejected`, `timed_out`, `cancelled` or `decided`), then `workflow_tools(operation="workflow-approvals-get", client_id=..., approval_id=31)`.
+The waiting approvals are a queue: `workflow_runs(operation="workflow-approvals-list", client_id=..., status="pending", assignee="me")` (`status` is `pending`, `approved`, `rejected`, `timed_out`, `cancelled` or `decided`), then `workflow_runs(operation="workflow-approvals-get", client_id=..., approval_id=31)`.
 
 `assignee="me"` is the queue of the person you act for: their own approvals and the ones for `anyone`. A member id lists only the approvals assigned to that member.
 
-An approval for a member or the owner belongs to that person, whatever their Workflows access, or an Admin, and one for `anyone` to any member who can edit workflows. **Decide only when that person tells you to:** `workflow_tools(operation="workflow-approvals-decide", client_id=..., approval_id=31, decision="approve", note="Agreed on the call", fields={"discount": 10})`. `decision` is `approve` or `reject`. The same decision again returns the stored approval; the other decision, or one on an approval that timed out or was cancelled, answers `approval_already_decided`.
+An approval for a member or the owner belongs to that person, whatever their Workflows access, or an Admin, and one for `anyone` to any member who can edit workflows. **Decide only when that person tells you to:** `workflow_runs(operation="workflow-approvals-decide", client_id=..., approval_id=31, decision="approve", note="Agreed on the call", fields={"discount": 10})`. `decision` is `approve` or `reject`. The same decision again returns the stored approval; the other decision, or one on an approval that timed out or was cancelled, answers `approval_already_decided`.
 
 ## Wait for an outside system
 
@@ -426,7 +426,7 @@ Or a five-field cron (minute, hour, day of month, month, day of week), read in `
 - A cron's fire times are at least 15 minutes apart (`cron_too_frequent`; a wrong one is `invalid_cron`).
 - A schedule runs in UTC unless it names a `timezone`.
 
-To show the person when it fires next: `workflow_tools(operation="workflow-schedules-get", client_id=..., workflow_id=12, version="draft")` returns each schedule source with its next five fire times in UTC (`version` is `draft` or `published`).
+To show the person when it fires next: `workflows(operation="workflow-schedules-get", client_id=..., workflow_id=12, version="draft")` returns each schedule source with its next five fire times in UTC (`version` is `draft` or `published`).
 
 ## For each: results and failures
 
@@ -576,7 +576,7 @@ Set it only when the goal needs it, for example one run per lead at a time so tw
 
 ## Try one step
 
-`workflow_tools(operation="workflow-step-tests-create", client_id=..., type="logic.formula@1", with_={"outputs": {"domain": "emailDomain({{trigger.email}})"}}, scope={"trigger": {"email": "ada@example.com"}})`
+`workflows(operation="workflow-step-tests-create", client_id=..., type="logic.formula@1", with_={"outputs": {"domain": "emailDomain({{trigger.email}})"}}, scope={"trigger": {"email": "ada@example.com"}})`
 
 It runs one step by itself, with no workflow and no run: use it to check one formula or one outside call before testing the whole workflow. The step's input goes in `with_` (with the underscore). The answer's `status` says how far it went: `evaluated` (a formula, filter or branch, computed for real), `simulated` (nothing left Kenso, and `wouldSend` shows what would have), `sample` (the step type's sample output, not yours) or `invalid` (the input does not fit, or a feature the step needs is off: read `issues`, each with a `path` and a `fix`).
 
@@ -601,7 +601,7 @@ A workflow holds up to 50 cases with unique names. Run them with `workflow_data(
 - **Assumptions.** When you had to guess, say so in the draft: `plain.assumptions` is a list of `{id, text, stepIds, status, why}` with the status `open` or `confirmed`, up to 50 entries of up to 300 characters. Ask the person about each open one, then save the draft with `status: "confirmed"`. An id is never reused: give a new one the next `a<n>` past both the highest id in the list and `plain.assumptionsIssued` (the highest number the workflow has given; leave it as it is). An id used twice is the error `plain_assumption_duplicate_id`, which publish refuses. Warnings: `plain_assumption_unknown_step`, `plain_assumption_invalid_status`.
 - **Titles.** With the feature on, a save rewrites the title of a filter, branch, wait, for each, approval, report, pick member, email or table step from its settings, and `plain.when.summary` from the trigger. Set `titlePinned` on a step to keep your own title.
 - **Changes.** `workflows(operation="versions-diff", client_id=..., workflow_id=12, number=3)` also returns `changes`, each changed value as `{path, before, after}` with steps named by id.
-- **Summary.** `workflow_tools(operation="workflow-summaries-get", client_id=..., workflow_id=12)` is the workflow in plain words. Read it to the person instead of the JSON, and say "turn on", never "publish".
+- **Summary.** `workflows(operation="workflow-summaries-get", client_id=..., workflow_id=12)` is the workflow in plain words. Read it to the person instead of the JSON, and say "turn on", never "publish".
 
 - `status` is `draft`, `off`, `problem`, `needs_you` or `working`. `needs` is what a person must do, `problems` what is broken, and `outcome` the last 7 days. `allSteps` has every step, where `does` stops at six lines.
 - A need's `action` of kind `ask_ken` carries `prompt`, a sentence the person could send you: on a `setup_missing` need for a table or a saved connection the workspace lacks, create the table or save the connection.

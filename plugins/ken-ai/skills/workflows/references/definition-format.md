@@ -331,7 +331,7 @@ To turn one plain-words condition into a formula: `workflow_builder(operation="c
 - `console.log` and `print` lines land in the step log: 50 lines and 8 KB per record, secret values masked.
 - Packages: lodash, date-fns and zod (JavaScript); requests and python-dateutil (Python). Nothing else, no installs.
 - No network unless `allowedHosts` lists hostnames, at most 20: `api.example.com`, or `*.example.com` for its subdomains. HTTPS only. IP addresses and other entries that are not hostnames are `invalid_input`; `.local`, `.internal` and `.localhost` names, Kenso's own domains and a wildcard over a public suffix, where anyone can register a name (`*.vercel.app`, `*.co.uk`, `*.amazonaws.com`), are `host_not_allowed`: list the exact host (`myapp.vercel.app`) or a wildcard under a domain you own.
-- `secrets` lists workspace secret names, at most 10: `["CRM_TOKEN"]`, read as `process.env.CRM_TOKEN` or `os.environ["CRM_TOKEN"]`. Each must exist to publish (`missing_secret`). A `{{secrets.X}}` reference in `inputs` is `secrets_not_allowed`. A header-only secret (one with a `header` in `workflows(operation="workflow-secrets-list", client_id=...)`) is not an environment variable: it is added as its header on requests to its host, so the code calls that host without setting the header, and `allowedHosts` must list the host or a `*.` wildcard one label above it (`secret_host_not_listed`).
+- `secrets` lists workspace secret names, at most 10: `["CRM_TOKEN"]`, read as `process.env.CRM_TOKEN` or `os.environ["CRM_TOKEN"]`. Each must exist to publish (`missing_secret`). A `{{secrets.X}}` reference in `inputs` is `secrets_not_allowed`. A header-only secret (one with a `header` in `workflow_connections(operation="workflow-secrets-list", client_id=...)`) is not an environment variable: it is added as its header on requests to its host, so the code calls that host without setting the header, and `allowedHosts` must list the host or a `*.` wildcard one label above it (`secret_host_not_listed`).
 - Limits per record: 30 s, 256 MB, 256 KB of output. A record that breaks one fails on its own; the other records go on.
 - A record whose code may have run is never run again: it fails `code_unknown_outcome`. Check the target before you retry it by hand.
 - Free in credits. With `workflows_code` on, a test runs code without `allowedHosts` for real on the test records. Code with `allowedHosts` is simulated (output `{}`) unless the test names the step in `live_steps`.
@@ -363,8 +363,8 @@ To start at most one run per record in N days, set `oncePerRecordDays` in the tr
 
 `account.custom.<key>`, `person.custom.<key>` and `lead.custom.<key>` need a custom field in the workspace:
 
-- See the targets, custom fields included: `workflow_builder(operation="workflow-fields-list", client_id=..., object="account")`.
-- Create a missing one: `workflow_builder(operation="workflow-fields-create", client_id=..., object="account", key="icp_tier", type="text")`, then use `account.custom.icp_tier`.
+- See the targets, custom fields included: `workflow_data(operation="workflow-fields-list", client_id=..., object="account")`.
+- Create a missing one: `workflow_data(operation="workflow-fields-create", client_id=..., object="account", key="icp_tier", type="text")`, then use `account.custom.icp_tier`.
 - `workflow-fields-update` changes a custom field's label, never its key or type.
 - `workflow-fields-delete` removes one no published workflow saves to or reads. An account or person field is archived and keeps its key where the workspace has Settings > Fields (`custom_fields` on); a lead field, or any field where it is off, is deleted and its key is free again. A save to an archived field fails with `archived field` until someone restores it in Settings > Fields.
 
