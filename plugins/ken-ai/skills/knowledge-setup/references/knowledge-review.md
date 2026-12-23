@@ -58,4 +58,4 @@ Tell the person it is waiting in Review for someone with edit rights.
 
 ## Export
 
-`knowledge_review(operation="export-create")` (or `folder_id=` for one folder) starts a zip of markdown. `knowledge_library(operation="export-content", export_id=<its id>)` downloads it, for the member who asked only, for 24 hours. `status` `running` means read it again in a minute. A built zip up to 2 MiB comes back as `contentBase64`; a bigger one returns `downloadLink`: give it to the person who asked, who opens it without signing in until `downloadLinkExpiresAt` (15 minutes). Read the export again for a new link.
+`knowledge_review(operation="export-create")` (or `folder_id=` for one folder) starts a zip of markdown. `knowledge_review(operation="export-content", export_id=<its id>)` downloads it, for the member who asked only, for 24 hours. `status` `running` means read it again in a minute. A built zip up to 2 MiB comes back as `contentBase64`; a bigger one returns `downloadLink`: give it to the person who asked, who opens it without signing in until `downloadLinkExpiresAt` (15 minutes). Read the export again for a new link.

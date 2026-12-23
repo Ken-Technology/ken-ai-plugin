@@ -70,7 +70,7 @@ Then apply the gate, cheapest check first, and keep the count after each one:
 
 **Stop here for a yes.** Before it, search for no people, find no emails and import nobody. Show the user the funnel: "212 postings, 141 companies, 46 pass titles, 31 pass size and country, 29 new. Next: 29 companies, up to 29 people imported into a Draft campaign."
 
-Price it with `job_postings(operation="triggers-preview", signal_type="open_roles", parameters='{...}')`, with the keys the trigger stores (`triggers(operation="trigger-schemas-list")`). It runs only for `fundraising`, `open_roles` and `company_headcount_growth`, and saves, fires and charges nothing. Show its `steps` (pass counts per gate step) and `estimatedCredits.basis` (an upper bound for the page, charged per lead), say that each imported person is enriched, verified and qualified by the campaign, and wait for the yes to start Step 3.
+Price it with `triggers(operation="triggers-preview", signal_type="open_roles", parameters='{...}')`, with the keys the trigger stores (`triggers(operation="trigger-schemas-list")`). It runs only for `fundraising`, `open_roles` and `company_headcount_growth`, and saves, fires and charges nothing. Show its `steps` (pass counts per gate step) and `estimatedCredits.basis` (an upper bound for the page, charged per lead), say that each imported person is enriched, verified and qualified by the campaign, and wait for the yes to start Step 3.
 
 ## Step 3 - One decision maker per company
 
@@ -129,7 +129,7 @@ The import skips people already in the campaign. Then hand it over: the person r
 - `triggers(operation="get-stats", trigger_id=77, days=7)`: firings by outcome.
 - `triggers(operation="trigger-firings-list", trigger_id=77, status="suppressed")`: why firings were held back (cooldown, frequency cap, do not contact, blocklist, an active conversation, already in a trigger campaign, expired).
 - Too many suppressed or off-target firings: tighten `parameters` with `triggers(operation="triggers-update", trigger_id=77, changes={"parameters": "..."})`. Too few: widen the window or the titles.
-- To check that a saved trigger would fire, test-fire it on a sample signal: `job_postings(operation="triggers-test-fire", trigger_id=77, contact_id=..., payload={...})`. It reports `shouldFire`, `rejectedBy` and each check, and queues, sends and charges nothing. `payload` is the signal's JSON object. Signals that only a scheduled sweep fires (such as `click_dormancy`, `company_icp_timing`, `linkedin_post_engagement`) answer `test_fire_not_supported`.
+- To check that a saved trigger would fire, test-fire it on a sample signal: `triggers(operation="triggers-test-fire", trigger_id=77, contact_id=..., payload={...})`. It reports `shouldFire`, `rejectedBy` and each check, and queues, sends and charges nothing. `payload` is the signal's JSON object. Signals that only a scheduled sweep fires (such as `click_dormancy`, `company_icp_timing`, `linkedin_post_engagement`) answer `test_fire_not_supported`.
 - `triggers(operation="triggers-update", trigger_id=77, changes={"status": "paused"})` and `changes={"status": "active"}` stop and restart it. On a client's campaign both need a yes that names that client.
 
 Report the signal, the gate funnel, who you picked and why, the campaign and trigger ids, and what the person has to click.

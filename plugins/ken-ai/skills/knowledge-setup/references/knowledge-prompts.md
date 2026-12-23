@@ -43,8 +43,8 @@ Delete only when the person asked: `knowledge_prompts(operation="delete", knowle
 
 ## Link an AI variable
 
-- Link: `knowledge_prompts(operation="link-knowledge-prompt", prompt_id=<AI variable id>, knowledge_prompt_id=...)`. The variable is a personalization prompt of a campaign (`prompts(operation="list", campaign_id=..., segment_id=...)` finds it). Linking copies the body into it, so it starts synced, and linking an edited variable again reverts it to the body. The Knowledge prompt must have text. Needs campaign edit.
-- Unlink: `knowledge_prompts(operation="unlink-knowledge-prompt", prompt_id=...)`. The variable keeps its current text.
+- Link: `prompts(operation="link-knowledge-prompt", prompt_id=<AI variable id>, knowledge_prompt_id=...)`. The variable is a personalization prompt of a campaign (`prompts(operation="list", campaign_id=..., segment_id=...)` finds it). Linking copies the body into it, so it starts synced, and linking an edited variable again reverts it to the body. The Knowledge prompt must have text. Needs campaign edit.
+- Unlink: `prompts(operation="unlink-knowledge-prompt", prompt_id=...)`. The variable keeps its current text.
 
 Linking changes the variable's text, so the same yes rule as step 3 applies on a live client campaign.
 
