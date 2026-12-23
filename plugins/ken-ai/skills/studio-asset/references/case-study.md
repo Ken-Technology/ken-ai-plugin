@@ -42,7 +42,7 @@ The loop is `references/studio-fill.md`. `prepare` runs both dataset steps (free
 
 ## Check before the first link
 
-The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. A page in review never gets a link. Then:
+The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. `create-link` refuses a page in review. Then:
 
 - `headline`, `dek` and `fit` are `filled`. A page on their fallbacks has no story but still shows as ready: do not send it.
 - `result` and `quote` match the CSV row word for word. No number appears that is not in the row.

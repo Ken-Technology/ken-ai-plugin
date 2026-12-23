@@ -101,7 +101,7 @@ The key steps, prompts shortened:
 - A timeout, a dropped connection, a 408, a 429 or a 5xx is retried twice (after 1 s, then 4 s); any other 4xx is final.
 - A complete answer is cached 24 hours per template version, account and step: publish a new version to force fresh calls.
 - Every call carries Standard Webhooks signature headers. Checking them is optional; the starter's `README.md` has the code.
-- An `explain` prompt then writes `headline` and `meaning` from your result, and a `check` grade fails any number that is not in it.
+- An `explain` prompt then writes `headline` and `meaning` from your result, and a `check` grade fails any claim that is not in it. That grade needs the result too: `"inputs": ["data.metric", "data.findings", "data.chart", "data.scope"]`.
 
 Credits, in plain words:
 
@@ -125,7 +125,7 @@ All three ask for a short call: `{% render 'ken/cta', label: 'Book 30 minutes', 
 - **A label over its limit.** `data-length` fails `segments` or `funnel` when a `label` is over 28 characters. Put the limit in the prompt in words ("write them short instead of cutting them") as well as in the schema.
 - **One `http://` LinkedIn URL fails the whole list.** `link-scheme` runs on every URL in filled data, and one bad item fails the top-level slot. The starter template also links `linkedin_url` only when it starts with `https://` and contains `linkedin.com/`.
 - **"Demo" on the page.** Prospects should never read "reverse demo" or "demo". `rd-doc` bans both in its grade step's `checks`: keep that, and add it to any recipe that writes outreach.
-- **The grade keeps failing.** After `retries` rewrites the page goes `needs_review` and `create-link` answers 409 `studio_page_not_ready`. Calling `create-link` again changes nothing. Read the grade's verdict in `run-get` (it names the check and quotes the phrase), tighten the `copy` prompt, push, publish, then refill. Or fill the page yourself with `prepare` and `submit`.
+- **The grade keeps failing.** After `retries` rewrites the page goes `needs_review` and `create-link` answers 409 `studio_page_not_ready`; a campaign's send still links to it as it is. Calling `create-link` again changes nothing. Read the grade's verdict in `run-get` (it names the check and quotes the phrase), tighten the `copy` prompt, push, publish, then refill. Or fill the page yourself with `prepare` and `submit`.
 - **The webhook breaks.** `timeout_s` above 30 fails `recipe-webhook-timeout`; an `http://` URL fails `recipe-webhook-url`. A number sent as a string where the slot says `number` fails `data-type`. When every attempt fails, the link shows `fallback.liquid`.
 - **"Hi ," on the shared link.** `person` is null on the shared copy. Assign once at the top, `{%- assign first = person.first_name | default: 'there' -%}`, and print `first`.
 

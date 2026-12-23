@@ -33,7 +33,7 @@ Read the workspace copy's own `studio.json` first: it has its own endpoint and m
 2. `explain` (prompt, requires `metric` and `findings`) writes `headline` and `meaning` from your result and the account's dossier.
 3. `check` (grade, requires `headline` and `meaning`, pass at 7, 1 retry) fails any number or claim that is not in your result.
 
-When the endpoint fails, `explain` and `check` do not run and the page ends `needs_review`, so it cannot get a first link until a refill succeeds.
+When the endpoint fails, `explain` and `check` do not run and the page ends `needs_review`, so `create-link` refuses it until a refill succeeds.
 
 ## Your own model (executor `"agent"`)
 
@@ -41,7 +41,7 @@ The loop is `references/studio-fill.md`. `prepare` calls your endpoint (free) an
 
 ## Check before the first link
 
-The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, its latest grade passed, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. A page in review never gets a link. Then:
+The gate in Step 5 of the `studio-asset` skill comes first: the page is `ready`, its latest grade passed, it holds no email address or phone number but the sender's own, no vendor or tool name and no "demo", and someone read it once, top to bottom, on desktop and mobile. `create-link` refuses a page in review. Then:
 
 - `metric` and `findings` are `filled`. On the fallback the page tells the reader results are on their way: never approve or link it, refill it.
 - Every number in `headline` and `meaning` appears in the result.

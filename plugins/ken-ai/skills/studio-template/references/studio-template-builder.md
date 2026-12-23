@@ -199,7 +199,7 @@ Another keyword (`pattern`, `oneOf`, `anyOf`, `$ref`, `additionalProperties`, `m
 Some accounts have no domain, no pricing page or nothing worth quoting. Decide what the page shows then, in `fallback.liquid` or an `{% if %}`, and render it before you finish:
 
 - The page claims only what it holds. A count ("three findings"), "we read your pricing page" and a heading over a list go inside the `{% if %}` of the data they speak about.
-- `fallback.liquid` has two readers: one who opens the link while the page is being filled, and one whose page found nothing and never will. Write what is true for both: who is writing, what you look at on any site and why, and the one ask. Say nothing about this reader's own pages or notes: not that you read them, how many findings there are, that the notes are not written yet, or that they come later, by hand or in a message. For the second reader nothing comes.
+- `fallback.liquid` has two readers: one who opens the link while the page is being filled, and one whose page found nothing and never will. Write what is true for both: who is writing, what you look at on any site and why, and the one ask. Say nothing about this reader's own pages or notes: not that you read them, how many findings there are, that the notes are not written yet, or that they come later, by hand or in a message. A count reads as a count of theirs even when it is about websites in general ("Three lines that cost you calls"): name what you look at with no number. For the second reader nothing comes.
 - The day a page was read comes from the tool: `{% if data.site.captured_at %}Read on {{ data.site.captured_at | date: '%-d %B %Y' }}{% endif %}`. A page read live has no `captured_at`, so the page then gives no date. No prompt step can know it, and `'now' | date` is the day the reader opens the page.
 
 ### What renders when
@@ -465,9 +465,11 @@ Repeat the slot limits in the prompt text ("label at most 28 characters"). Tell 
 
 ### grade
 
-A judge scores slots against a rubric. Fields: `rubric` (recipe text), `on` (slots an earlier step fills), `retries` (rewrites allowed, default 2, at most 5), `pass_score` (0 to 10, default 7), `model` (as in a prompt), `checks` (optional, below). The judge answers `{score, pass, reasons, fix}`. On a fail, the steps that wrote those slots run again with the judge's `fix`. Still failing after `retries`, the page is marked needs_review. A grade with none of its slots filled is skipped.
+A judge scores slots against a rubric. Fields: `rubric` (recipe text), `on` (slots an earlier step fills), `inputs` (what they are checked against, paths as in a prompt), `retries` (rewrites allowed, default 2, at most 5), `pass_score` (0 to 10, default 7), `model` (as in a prompt), `checks` (optional, below). The judge answers `{score, pass, reasons, fix}`. On a fail, the steps that wrote those slots run again with the judge's `fix`. Still failing after `retries`, the page is marked needs_review. A grade with none of its slots filled is skipped.
 
-`checks` are string rules the platform runs on the graded slots before the judge. A hit fails the grade with no model call and no charge, and the writers rerun with the rule and the phrase, counting against `retries`. Each check is off unless the step turns it on (`true` for a `no_*` check):
+The judge reads the rubric, the `on` slots, the account's name, domain and industry, and what `inputs` names. Nothing else: name in `inputs` every `data.*` slot the rubric asks about, or the judge guesses, fails good copy and passes invented facts (`recipe-grade-source`). Each source is read again on every grade, so list only what the rubric needs. Over 40,000 characters the longest are cut.
+
+`checks` are string rules the platform runs on the graded slots before the judge. A hit fails the grade with no model call and no charge, and the writers rerun with the rule and the phrase, counting against `retries`. Each check is off unless the step turns it on (`true` for a `no_*` check, field names for `quotes` and `numbers`):
 
 | Check | Fails on |
 |---|---|
@@ -478,9 +480,12 @@ A judge scores slots against a rubric. Fields: `rubric` (recipe text), `on` (slo
 | `no_test_noun` | "test" as a noun (`a quick test`, `test campaign`); the verb passes |
 | `no_real_emphasis` | the word "real"; `real estate`, `real time` and `really` pass |
 | `no_signoff` | a `body` field whose last paragraph is a sign-off (Best, Thanks, Cheers, ...) or a bare name |
+| `quotes` | text in the named fields (`["before"]`) that is not word for word in one of the step's `inputs`. Case, spacing, punctuation and markdown do not count, a changed word does |
+| `numbers` | a number in digits in the named fields (`["after"]`) that none of the step's `inputs` hold; "1,500", "1.5k" and "1500" are one number |
 
+- Use `quotes` wherever copy quotes a source, and `numbers` where it may only repeat one's numbers, never where it may work one out. Both read only `inputs` that no prompt wrote, and need at least one. Leave the judge what needs reading.
 - One check is always on: copy that names an event about the prospect (funding, a hire or new role, a launch, an award, an acquisition, an expansion, news) which none of the page's facts state fails the grade (`unsourced_claim`).
-- The checks read every string in the graded slots, nested ones included, except under the field names in `skip` (at most 50): values copied from search results that a rewrite cannot change.
+- The other checks read every string in the graded slots, nested ones included, except under the field names in `skip` (at most 50): values copied from search results that a rewrite cannot change.
 - Keep `banned` to words no account or product name would hold: a name the copy must quote fails on every rewrite and sends the page to review.
 - Any other key, or a value of the wrong type, fails validation (`recipe-grade-checks`), so a misspelled check never silently skips.
 - Your own agent's fill (executor `agent`) gets `checks` with the grade instruction, and submit refuses copy that fails them, unless the agent reports that grade with `pass: false`, which sends the page to needs_review.
@@ -546,6 +551,7 @@ Follow the issue's own `fix`; this table adds what you need beyond it. Every rul
 | `section-invalid`, `section-duplicate`, `section-mismatch` | Follow "Tracked sections" |
 | **Recipe** | |
 | `recipe-kind`, `recipe-tool`, `recipe-id-missing`, `recipe-id-duplicate`, `recipe-to`, `recipe-requires`, `recipe-grade-on`, `recipe-grade-checks`, `recipe-webhook-url`, `recipe-webhook-timeout`, `recipe-liquid-tag`, `recipe-model`, `recipe-slot-type` | Follow "Recipe steps" and the step's own section |
+| `recipe-grade-source` (warning) | The rubric asks about a slot its judge never gets. Add the slot to the grade's `inputs` |
 | `recipe-page-address` (warning when the host only looks like a name, or a tag names a variable Kenso does not have) | The step reads a made-up site, or no address at all. Write `https://{{ account.domain }}/pricing`: the account's site is `account.domain`, and there is no `account.website` |
 | `recipe-page-field` (warning) | Declare a `scrape.page` slot as `{"type": "object"}` with no `properties`: the page's text is `data.<slot>.markdown` |
 | `recipe-page-repeat` (warning) | Two steps read one page. Give the second its own address, or remove it and read the first step's slot |
