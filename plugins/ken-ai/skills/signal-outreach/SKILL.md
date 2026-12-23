@@ -35,7 +35,7 @@ Ask what the user sells and what change makes a company need it. Then pick the s
 | "companies hiring SDRs / AEs / RevOps" | `job_postings(operation="search")` on the titles | `open_roles` (open posts that match the titles), or `hiring_surge` (net adds in a function) |
 | "companies that just raised" | `triggers(operation="funding-rounds-search")` | `fundraising` |
 | "new VP Sales / new CRO" | `search(operation="search-companies")` with `leadershipChange` | `new_in_seat` (people new in their seat) |
-| "fast-growing companies" | `search(operation="search-companies")` with `hiringSurge` or `headcountGrew` | `headcount_growth`, `company_headcount_growth` |
+| "fast-growing companies" | `search(operation="search-companies")` with `hiringSurge` or `headcountGrew` | `company_headcount_growth` |
 | "people who used us and changed jobs" | - | `job_change` (needs `audience_filter`, `'{"sourceCampaignIds": [12]}'`: the campaigns whose contacts it watches) |
 | "our target accounts changed" | `account_signals(operation="list-workspace")` (then the `accounts` skill) | - |
 
