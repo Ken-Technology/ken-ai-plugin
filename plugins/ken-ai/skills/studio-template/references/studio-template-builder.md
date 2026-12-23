@@ -191,6 +191,16 @@ Another keyword (`pattern`, `oneOf`, `anyOf`, `$ref`, `additionalProperties`, `m
 - A static fallback is plain JSON that matches the slot's own schema (`slot-fallback-invalid`).
 - A Liquid fallback is a string with `{{ }}`, only on `string` slots. It reads only Kenso variables, never `data.*` (`slot-fallback-data-ref`), and uses no `{% render %}`. Example: `"host": {"type": "string", "minLength": 2, "maxLength": 80, "fallback": "{{ sender.name | default: 'Our team' }}"}`.
 - An unfilled optional slot without a fallback is absent at render: wrap its markup in `{% if data.x %}`.
+- Only a slot's own `fallback` renders. One on a property inside the slot, or on an array's `items`, never does: guard that field in the template.
+- No fallback or link holds a stand-in: `example.com` and the other reserved domains get a `placeholder-address` warning, and "Not recorded" or "Not available" tells a buyer the page is broken. Leave the field out instead.
+
+### When nothing was found
+
+Some accounts have no domain, no pricing page or nothing worth quoting. Decide what the page shows then, in `fallback.liquid` or an `{% if %}`, and render it before you finish:
+
+- The page claims only what it holds. A count ("three findings"), "we read your pricing page" and a heading over a list go inside the `{% if %}` of the data they speak about.
+- `fallback.liquid` has two readers: one who opens the link while the page is being filled, and one whose page found nothing and never will. Write what is true for both: who is writing, what you look at on any site and why, and the one ask. Say nothing about this reader's own pages or notes: not that you read them, how many findings there are, that the notes are not written yet, or that they come later, by hand or in a message. For the second reader nothing comes.
+- The day a page was read comes from the tool: `{% if data.site.captured_at %}Read on {{ data.site.captured_at | date: '%-d %B %Y' }}{% endif %}`. A page read live has no `captured_at`, so the page then gives no date. No prompt step can know it, and `'now' | date` is the day the reader opens the page.
 
 ### What renders when
 
@@ -536,6 +546,10 @@ Follow the issue's own `fix`; this table adds what you need beyond it. Every rul
 | `section-invalid`, `section-duplicate`, `section-mismatch` | Follow "Tracked sections" |
 | **Recipe** | |
 | `recipe-kind`, `recipe-tool`, `recipe-id-missing`, `recipe-id-duplicate`, `recipe-to`, `recipe-requires`, `recipe-grade-on`, `recipe-grade-checks`, `recipe-webhook-url`, `recipe-webhook-timeout`, `recipe-liquid-tag`, `recipe-model`, `recipe-slot-type` | Follow "Recipe steps" and the step's own section |
+| `recipe-page-address` (warning when the host only looks like a name, or a tag names a variable Kenso does not have) | The step reads a made-up site, or no address at all. Write `https://{{ account.domain }}/pricing`: the account's site is `account.domain`, and there is no `account.website` |
+| `recipe-page-field` (warning) | Declare a `scrape.page` slot as `{"type": "object"}` with no `properties`: the page's text is `data.<slot>.markdown` |
+| `recipe-page-repeat` (warning) | Two steps read one page. Give the second its own address, or remove it and read the first step's slot |
+| `placeholder-address` (an error only for a page a step reads) | Use the real address or a Kenso variable, or leave it out of the step, the fallback or the link |
 | `recipe-field-missing` | Add the kind's required fields: bind `from`, `to`; tool `tool`, `to`; prompt `prompt`, `to`; grade `rubric`, `on`; webhook `url`, `to`; dataset `dataset`, `to` |
 | `recipe-field-unknown` (warning) | Remove the field; for a tool step, tool arguments go inside `args` |
 | `recipe-input`, `recipe-bind-from` | Read only what a step may read (`role` and `roles` only on a recruiting page). A `defaults.<slot>` needs a `fallback` that renders as recipe text; a `lead.custom.<key>` is lowercase snake case. Move the step that writes a `data.<slot>` earlier. A template reads `data.*` directly, no bind needed |
