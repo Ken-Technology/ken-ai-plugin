@@ -214,6 +214,25 @@ In a run a step can stop with these codes:
 
 Publish checks it against the catalog: `unknown_integration_operation`, `integration_input_missing`, `integration_input_unknown`, `integration_input_type`, `integration_connection_mismatch` (the connection is the wrong type or host; the fix names the preset), `unknown_connection` and `connection_not_connected`. A run's step fails with the codes of `http.request@1` and of OAuth and CRM connections. It is free and counts against the workspace's HTTP request limits.
 
+## Connected apps in a workflow
+
+`app.call@1` ("Use an app") runs one action of a connected app (Typeform, Asana and over 1,000 more) while the workspace has `connected_apps_workflows` on. Find the app with `apps(operation="list")`, its action with `apps(operation="actions-search")`, and the action's fields and current version with `apps(operation="actions-get")`; `apps(operation="connections-list")` gives the connection ids.
+
+```json
+{ "id": "forms", "type": "app.call@1", "with": { "app": "typeform", "action": "TYPEFORM_LIST_FORMS", "connection": 12, "version": "20261218_00", "input": { "page_size": 10 } } }
+```
+
+- `app`, `action`, `version` and `connection` are written in the step, never taken from run data. `input` holds the action's fields and may use references.
+- `version` is the version `actions-get` gave when the step was tested. The step always runs it, and publish needs it (`app_version_missing`).
+- The step runs as the member who last saves the workflow: its connection must be theirs or one shared with the workspace. Publish warns about a member's own connection (`app_connection_private`). An app that needs no connection takes none.
+- The output is `app`, `action`, `kind` (`read`, `change` or `delete`), `version` and `data`, the app's answer, a list in it cut to 200 KB with `truncated: true`.
+- A test run sends a read for real and never sends a change or delete: it returns `dryRun: true` and `wouldSend`, the fields it would send.
+- Only a read is retried, and never one whose fields the app refused: fix the step's fields. A change is sent once, and one that ends with no answer fails as `unknown_outcome`: check the app before running the step again.
+- Kenso never sends a message to someone outside the workspace through an app (`sending_blocked`). Each run counts against the workspace's monthly app calls; at the limit the step waits for the next month and runs then.
+- Where Kenso has its own step for an action (a CRM lookup or update, Slack, or an operation of `integration.call@1`), publish refuses the action with `app_action_has_kenso_step` and names that step.
+
+Publish also checks `unknown_app`, `app_action_mismatch`, `app_connection_required`, `unknown_app_connection`, `app_connection_mismatch`, `not_connected`, `needs_reconnect` and `kenso_integration` (an app Kenso integrates itself with no connection the step can run as). A run's step waits for a person with `not_configured`, `not_connected`, `needs_reconnect`, `kenso_integration` (an app Kenso integrates itself, connected from its own card in Settings > Integrations), `unknown_app_connection`, `app_not_allowed` or `reads_only`, and fails with `app_call_failed` when the app refused the action.
+
 ## A workflow that calls a workflow
 
 A workflow says what it takes and what it gives back with a top-level `interface`: typed inputs, and outputs written as formulas.
