@@ -34,16 +34,16 @@ The one thing you need is what the prompt should decide or write. When the reque
 
 `knowledge_prompts(operation="list", type="scoring")`, with your type. When one already does this job, or already applies to the audience you would give yours, offer to change it instead: keep the rules it holds and add the new one. Kenso may have written a first `tiers` or `stop_rules` prompt itself: change that one.
 
-Before a change, read the prompt with `get` and say what the change reaches: its audience (`appliesTo`) and each place in `usedIn`. A new body is copied to every synced AI variable and draft workflow step. A change that reaches a live client campaign needs that client named in the person's yes.
+Before a change, read the prompt with `get` and say what the change reaches: its audience (`appliesTo`) and each place in `usedIn`. An empty `usedIn` does not mean unused: a prompt with an audience runs without being linked (`tiers` and `stop_rules` as step 1 says). A `qualification` prompt for Everyone judges the leads of every campaign, except where a more specific one wins; a `research` one is added to account briefs and to the AI research steps of workflows. A new body is copied to every synced AI variable and draft workflow step. A change that reaches a live client campaign needs that client named in the person's yes.
 
 Take company facts from the request or `knowledge(operation="search", q="...")`. Never invent a customer, a number or a competitor.
 
 ## 3. Write it
 
-Short, plain rules a model can check against what it can see. `load_skill(name="knowledge-setup", reference="references/knowledge-prompts.md")` says how each type reaches the work; load it when you are unsure where a prompt will run.
+Short, plain rules a model can check against what it can see. Write the rules the person gave and what to do when a fact is missing. Add no rule of your own (`scoring` signs aside), and never swap theirs for one that is easier to see. `load_skill(name="knowledge-setup", reference="references/knowledge-prompts.md")` says how each type reaches the work; load it when you are unsure where a prompt will run.
 
 - **qualification:** who to keep in one sentence, then what drops a lead. Prefer reasons to drop over reasons to keep, and only clear ones. Judge on the profile, the company's industry, size, location and description, and the website's title: news, funding, tech stack and social posts are not there. Do not repeat what the search already filters. Under 1,500 characters. More: `references/qualification-guide.md` of `knowledge-setup`.
-- **scoring:** what a high and a low score mean, with two or three signs for each, from the same facts as qualification. Say what to do when a sign is missing. Scores run from 1 (no fit) to 10 (perfect fit): when the person gives another scale, turn it into this one and tell them.
+- **scoring:** what a high and a low score mean, with two or three signs for each, from the same facts as qualification. When the person gave no signs, choose them and say which you chose. Say what to do when a sign is missing. Scores run from 1 (no fit) to 10 (perfect fit): when the person gives another scale, turn it into this one and tell them.
 - **research:** each question on its own line, answerable from public sources. A brief answers them under "Your questions".
 - **personalization:** what to write, from which facts, the length and tone, and what to write when the fact is missing. No example sentences and no variable tokens such as `{firstName}`. More: `references/prompt-writer.md` of `knowledge-setup`.
 - **replies:** how to answer one kind of reply, what never to promise, when to leave it to a person.
