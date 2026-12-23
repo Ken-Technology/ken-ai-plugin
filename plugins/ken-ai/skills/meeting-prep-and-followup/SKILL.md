@@ -94,10 +94,11 @@ From the transcript only, with the minute it was said:
 
 `load_skill("meeting-prep-and-followup", reference="references/followup-template.md")` has the email layout and the checks.
 
-When the user wants coaching on the call:
+When the user wants coaching on the call, or a score for it, look for `call_coaching` in the `features` of `account(operation="get")` first:
 
-- With the `coaching` tool: `coaching(operation="get-review", meeting_id="mtg_812")` returns each scorecard criterion scored 1 to 5 with the words behind it, and up to three moments to handle differently; `coaching(operation="review-call", meeting_id="mtg_812")` reviews the call now when it has none. Lead with the moments. A 404 that names the `call_coaching` flag means coaching is off, or the meeting or its review is not the user's to see: name the two weakest moments as below, and leave the Coaching tab out.
-- Without it: name the two weakest moments from the transcript (the money layer skipped, a next step without a date, an objection left open), each with the minute it was said, and add that the meeting's Coaching tab in Kenso holds the full review where coaching is on.
+- Not there: answer with three things and end there. First, one sentence on what happened on the call, as facts. Then the two weakest moments from the transcript (the money layer skipped, a next step without a date, an objection left open), each with the minute it was said. Last, this line as written: "This workspace has no call reviews, so I have no score for this call."
+- There, and your `coaching` tool has `get-review`: `coaching(operation="get-review", meeting_id="mtg_812")` returns each scorecard criterion scored 1 to 5 with the words behind it, and up to three moments to handle differently; `coaching(operation="review-call", meeting_id="mtg_812")` reviews the call now when it has none. Lead with the moments. A 404 that names the `call_coaching` flag means the meeting or its review is not the user's to see: name the two weakest moments as above.
+- There, without `get-review`: name the two weakest moments as above, and add that the meeting's Coaching tab in Kenso holds the full review.
 
 ### 3. Show the CRM changes
 
