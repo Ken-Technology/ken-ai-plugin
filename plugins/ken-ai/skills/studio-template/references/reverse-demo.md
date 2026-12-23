@@ -52,7 +52,7 @@ Keep the cover free of `data.*`: it renders the same before and after the fill, 
 
 Optional: `offer`, `segment_notes`, `funnel_notes` and `sampling_criteria` print when present. Working slots the template never prints: `site`, `dossier`, `why_now`, `search` and `candidates`. Every `to` must name a declared slot, so intermediate results get optional slots too.
 
-Give a slot a fallback only when a generic value is still true for every account. The funnel's planning numbers are; a generic segment plan or a made-up lead list is worse than no page, so the bundle ships `fallback.liquid`: the cover, "I'm still finishing it. This link is the right one, so check back later today", and the booking button.
+Give a slot a fallback only when a generic value is still true for every account. The funnel's planning numbers are; a generic segment plan or a made-up lead list is worse than no page, so the bundle ships `fallback.liquid`: the cover, what the demo shows and for whom, and the booking button. It stays for good when nothing was found, so it promises nothing. The starters' says "check back later today": change that line when some of your accounts have no domain.
 
 `rd-ken-native` requires `shortlist` (3 to 6 people) and `emails` (1 to 3); `headline` and `intro` have Liquid fallbacks such as `"We built {{ account.name }} a campaign"`. `rd-your-product` requires `metric` (`label`, and `value` as a 1 to 12 character string so "8.4 MB" fits) and `findings` (1 to 6, `severity` one of `high`, `medium`, `low`); `headline`, `meaning` and `chart_title` have Liquid fallbacks over `account.domain`.
 
