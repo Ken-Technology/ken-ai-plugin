@@ -124,7 +124,7 @@ The person sends from `https://app.ken.so/<workspace id>/inbox`, or approves one
 1. List the yeses: `threads(operation="list", interest="interested", limit=100)`. A row shows the contact's newest reply, not your answer.
 2. Read them 50 a call with `replies(operation="threads-batch-messages", thread_ids=[...])`, never one `list-messages` call per thread.
 3. Keep a thread when its last message is yours (`direction` `outbound`) and 3 or more days old (or the gap the user names). When the contact wrote last, it is Step 1's work.
-4. Check they have not booked: `scheduler(operation="bookings-list", campaign_id=4410, start_after="2026-10-01T00:00:00Z")` and match the booker's email.
+4. Check they have not booked: `bookings(operation="bookings-list", campaign_id=4410, start_after="2026-10-01T00:00:00Z")` and match the booker's email.
 5. Draft one short nudge per thread with a concrete time or the booking link (Step 4), save it as in Step 3, and hand it over as in Step 5.
 6. For "not now, try me in March", set a reminder instead: `threads(operation="update", thread_id="thr_...", changes={"reminder_at": "2027-03-02T09:00:00Z"})`.
 
