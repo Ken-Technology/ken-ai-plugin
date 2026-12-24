@@ -32,11 +32,11 @@ Never size by hand, and never clamp to `kenMailboxSlots`, which does not cap mai
 
 The plan turns a goal into mailboxes at the planning rate of 25 emails a day per Google or Outlook inbox. Every domain ordered here takes Google or Outlook mailboxes (deliverability rule 6, in the `deliverability-guard` skill's `rules.md` reference). Domains for SMTP sending are picked by Sending volume, where the workspace has it, not here (rule 5). Azure is not offered for new orders.
 
-Every order starts from the sending plan. Read `domain_setup(operation="delivery-defaults-get")` first and use its values, saying where each came from: `senders` for the mailbox names, `redirectUrl` for the forwarding URL, `websiteMode` for the website answer. Ask only for what has none. Then:
+Every order starts from the sending plan. Read `inboxes(operation="delivery-defaults-get")` first and use its values, saying where each came from: `senders` for the mailbox names, `redirectUrl` for the forwarding URL, `websiteMode` for the website answer. Ask only for what has none. Then:
 
 1. `domain_orders(operation="sending-plans-create", people_per_month=1500, emails_per_person=3, mix={"google": 0.67, "microsoft": 0.33})` (or `emails_per_day=500`). The `mix` keeps SMTP and Azure lines out of the order. Quote it as `infra-planning` says: emails a day, lines, cost a month and due today in credits with dollars (each amount's `usd`; `usdCents` is US cents, never dollars), timeline, `capped` and `limits.refusal`.
 2. Search names (section 5), pick the ones the plan needs, and call the plan again with the same goal and `mix` plus `domains=[{"name": "tryacme.com", "provider": "google", "kind": "register", "quote_usd_cents": 1040}]` and `senders=[{"first_name": "Jane", "last_name": "Doe"}]`. It then returns `cart`, the exact body for `domain_orders(operation="domain-orders-create")`. With no domains it estimates each at $10.40 and `cost.dueTodayIsEstimate` is true: say the registration part is an estimate until the search quotes are in.
-3. A plan with the warning `senders_required` returns no `cart`: ask for sender names, save them with `domain_setup(operation="delivery-defaults-update", senders=[...])` when the person wants them as the default, and plan again with `senders`.
+3. A plan with the warning `senders_required` returns no `cart`: ask for sender names, save them with `inboxes(operation="delivery-defaults-update", senders=[...])` when the person wants them as the default, and plan again with `senders`.
 4. Build the order from `cart` (section 6), never by hand.
 
 ## 3. Naming rules (advice only)

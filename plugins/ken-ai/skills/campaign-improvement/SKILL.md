@@ -32,7 +32,7 @@ If an operation is not listed for you, or a write answers 403, the caller cannot
 Each row is one step. Put the counts next to every rate. Where `clicksTracked` is `false` (a plain text campaign), judge the steps without clicks. A gap of one or two replies is not a finding: say the step needs more sends before it can be judged.
 
 - The user named a step: read its numbers anyway, and say whether they agree.
-- Per variant (optional): `analytics_campaign(operation="get-variant-performance", campaign_id=42)` or, for a chosen window, `analytics_campaign(operation="query", metrics=["sent", "replies", "interested"], group_by=["step", "variant"], filters={"campaignId": [42]}, window={"preset": "last_30_days"})`. Use the one that is listed for you; with neither, judge the step as a whole.
+- Per variant (optional): `analytics(operation="get-variant-performance", campaign_id=42)` or, for a chosen window, `analytics_campaign(operation="query", metrics=["sent", "replies", "interested"], group_by=["step", "variant"], filters={"campaignId": [42]}, window={"preset": "last_30_days"})`. Use the one that is listed for you; with neither, judge the step as a whole.
 - What was tried before: `analytics(operation="get-weekly-report", campaign_id=42)` lists recent changes under `changed`. Never propose an angle the record shows already failed.
 - With experiments on, `analytics(operation="experiments-list", campaign_id=42)` also lists what did not work.
 

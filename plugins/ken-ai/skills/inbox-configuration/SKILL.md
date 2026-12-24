@@ -38,7 +38,7 @@ After the user approves a number:
 
 The sender tokens `{sender_first_name}` and `{sender_last_name}` are filled at send time. Preview the HTML first. A signature is plain text, or HTML that is reduced on save to bold, italic, links and line breaks (at most 10,000 characters); a link to a Kenso domain is refused.
 
-New mailboxes get the workspace signature default: read it with `domain_setup(operation="delivery-defaults-get")` (`signatureHtml`), change it with `domain_setup(operation="delivery-defaults-update", signature_html="...")`, or empty it with `clear=["signature_html"]` (a blank value is refused). Mailboxes that already exist keep their own signature until you update them here.
+New mailboxes get the workspace signature default: read it with `inboxes(operation="delivery-defaults-get")` (`signatureHtml`), change it with `inboxes(operation="delivery-defaults-update", signature_html="...")`, or empty it with `clear=["signature_html"]` (a blank value is refused). Mailboxes that already exist keep their own signature until you update them here.
 
 ## 5. Usernames (rename)
 

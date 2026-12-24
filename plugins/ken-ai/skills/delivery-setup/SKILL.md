@@ -31,7 +31,7 @@ If an operation this skill names is not listed for you, or answers 404, that par
 2. `domains(operation="list")` - the sending domains and their status.
 3. `linkedin(operation="list")` - the LinkedIn accounts.
 4. `billing(operation="credits-get")` - credits, for the paid paths.
-5. `domain_setup(operation="delivery-defaults-get")` - the saved setup choices: `redirectUrl`, `websiteMode`, `senders`, `profilePhotoUrl`, `replyForwardingEmail` and `signatureHtml`, each `{value, source}` with `source` `stored`, `derived` or `none`. Use these values for every order, import and mailbox below, and never ask again for a field that has one. Say where a value came from: "your saved choice" for `stored`, "from your workspace" for `derived`.
+5. `inboxes(operation="delivery-defaults-get")` - the saved setup choices: `redirectUrl`, `websiteMode`, `senders`, `profilePhotoUrl`, `replyForwardingEmail` and `signatureHtml`, each `{value, source}` with `source` `stored`, `derived` or `none`. Use these values for every order, import and mailbox below, and never ask again for a field that has one. Say where a value came from: "your saved choice" for `stored`, "from your workspace" for `derived`.
 
 New domains and warmed inboxes need a paid plan. On a Free workspace, say so and point to https://app.ken.so/<workspace id>/settings/billing.
 
@@ -41,7 +41,7 @@ Tell the user what they have in one short block: active inboxes and domains, inb
 
 Ask what the user wants in one of two terms: people to reach a month (and emails per person, default 3), or emails a day. When they name a daily volume ("2,000 a day"), size it before anything else.
 
-Call `domain_orders(operation="sending-plans-create", people_per_month=1500, emails_per_person=3, mix={"google": 0.67, "microsoft": 0.33})` (or `emails_per_day=500`). It buys nothing; `infra-planning` says how to read it. Never size in prose. Pass `senders` from Step 0 (convert each `{firstName, lastName, nickname}` to `first_name`, `last_name`, `nickname`). A plan with the warning `senders_required` returns no `cart` or `importCart`: ask for sender names, save them with `domain_setup(operation="delivery-defaults-update", senders=[...])`, then plan again.
+Call `domain_orders(operation="sending-plans-create", people_per_month=1500, emails_per_person=3, mix={"google": 0.67, "microsoft": 0.33})` (or `emails_per_day=500`). It buys nothing; `infra-planning` says how to read it. Never size in prose. Pass `senders` from Step 0 (convert each `{firstName, lastName, nickname}` to `first_name`, `last_name`, `nickname`). A plan with the warning `senders_required` returns no `cart` or `importCart`: ask for sender names, save them with `inboxes(operation="delivery-defaults-update", senders=[...])`, then plan again.
 
 A saved value changes with `delivery-defaults-update`, after the user says so. It changes only the fields you pass; `clear=["senders"]` (a list of field names) empties one, and a blank value is refused.
 
@@ -62,9 +62,9 @@ For SMTP sending, load the `sending-volume` skill when the `sending_volume` tool
 
 Kenso keeps pre-warmed domains ready to claim. These operations are for workspace members.
 
-1. `domain_setup(operation="inbox-stock-get", quote_mailboxes=3)` returns `claimableDomains`, a count per mailbox type (`gmail`, `outlook`), and `claimCharge` when a claim of that many mailboxes charges the workspace's card right away.
+1. `inboxes(operation="inbox-stock-get", quote_mailboxes=3)` returns `claimableDomains`, a count per mailbox type (`gmail`, `outlook`), and `claimCharge` when a claim of that many mailboxes charges the workspace's card right away.
 2. Propose one claim per domain: the mailbox type and 1 to 5 mailboxes, each with a username, first name and last name. Give the total for all the mailboxes and wait for the yes. With `claimCharge`, the total is `chargedNow` now and `monthly` a month (amounts are in cents); with a `refusal` in it, show the message and do not offer the claim. Without it, work the total out from the price per inbox in the claim operation's own description (its full docs in `describe_tools`). With `paidByManagingWorkspace` there are no amounts: say the inboxes bill to the parent workspace's plan. When the quote call itself fails (503, or 403 without the billing permission), do not offer the claim: the price is not known.
-3. `domain_setup(operation="inbox-stock-create-claim", mailbox_type="gmail", mailboxes=[{"username": "maya", "first_name": "Maya", "last_name": "Chen"}], idempotency_key="acme-claim-2026-10-27-1")`. Reuse the same `idempotency_key` to retry the same claim; a new key is a new claim. A claim takes up to a few minutes, and its mailboxes read `warmup` until Kenso activates them.
+3. `inboxes(operation="inbox-stock-create-claim", mailbox_type="gmail", mailboxes=[{"username": "maya", "first_name": "Maya", "last_name": "Chen"}], idempotency_key="acme-claim-2026-10-27-1")`. Reuse the same `idempotency_key` to retry the same claim; a new key is a new claim. A claim takes up to a few minutes, and its mailboxes read `warmup` until Kenso activates them.
 4. Refusals: 402 with `UPGRADE_REQUIRED` (Free plan), 402 with `INSUFFICIENT_CREDITS` (add credits at https://app.ken.so/<workspace id>/settings/billing, then claim again). Do not retry at the new-payer limit (402), for daily capacity (400) or a declined card (403): tell the user what the message says. On 500 `claim_incomplete` do not retry under any key, since a retry can buy a second domain: list the workspace's domains and contact support.
 
 ## Step 3 - Connect Google or Microsoft mailboxes
@@ -78,7 +78,7 @@ Kenso keeps pre-warmed domains ready to claim. These operations are for workspac
 
 ## Step 4 - Import SMTP and IMAP mailboxes
 
-`domain_setup(operation="inbox-imports-create", rows=[{"email": "maya@acme-mail.com", "password": "<password>", "smtp_host": "smtp.example.com", "smtp_port": 587, "imap_host": "imap.example.com", "imap_port": 993}])`
+`inboxes(operation="inbox-imports-create", rows=[{"email": "maya@acme-mail.com", "password": "<password>", "smtp_host": "smtp.example.com", "smtp_port": 587, "imap_host": "imap.example.com", "imap_port": 993}])`
 
 - Up to 500 rows. A row can carry `first_name`, `last_name` and `daily_send_limit` (a limit above the provider ceiling is stored at the ceiling, with the warning `daily_limit_clamped`); new mailboxes get the workspace signature default.
 - It returns a job: follow it with `jobs(operation="get", job_id="<job id>", job_type="inbox_import")`. `rowErrors` names the field of each row that was not sent. On the warning `settings_not_applied`, set the mailbox's names and limit with `inbox-configuration`.
