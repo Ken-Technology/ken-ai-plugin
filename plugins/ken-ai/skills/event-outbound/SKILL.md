@@ -92,7 +92,7 @@ It plans one Event touch per target account on the list ("Meet at <event>"), to 
 - When the default time has passed, the touch is due now.
 - It is safe to call again after you add rows: `touchesExisting` counts accounts that already have this event's touch.
 - `skipped` lists accounts left out: stage `paused`, `not_a_fit` or `lost`, or a Contact limits rule.
-- Speakers on the list also become event signals on their accounts.
+- Confirmed speakers on the list also become event signals on their accounts; a speaker from last year's list does not.
 - A past event is 409 `invalid_state`.
 
 For a written email before the event, add your own touch with the `accounts` skill: `account_touches(operation="create", account_id=101, stakeholder_id=301, channel="email", due_at="2026-11-10T14:00:00Z", reason="signal", title="Coffee at RevOps Summit", subject="RevOps Summit in Austin", body="Hi Maya, ...", rationale="Maya speaks at RevOps Summit on Nov 18 (speaker page); our team is going.")`. That skill's rule decides whether it waits for a person: where `send_email` reads `runs_everything` it sends at its due time with no click, so write it only on the person's yes to this text. Read it back and tell the person what its `status` shows; if it waits, send them to Today: `https://app.ken.so/<workspace id>/today`.
