@@ -19,7 +19,7 @@ The values behind campaign settings, prompts, segments and sequences, where each
 | `status` | get | Lifecycle string | Lifecycle calls only, never update |
 | `campaignStatuses` | status | CampaignStatus numbers | Lifecycle calls only, never update |
 | `autoSchedule` / `autoScheduleWindow` | get | `true` with `auto` is the create default: every day 08:00-17:00 in each lead's time zone. Sending any sending field makes the window `custom` | update `auto_schedule` / `auto_schedule_window`; on a live campaign also `sending_days_requested_by` |
-| `campaignAiWorkflows` | status (also `campaign_flow(operation="list-ai-workflows")`) | Flow ids. `[1, 4]` at create; you attach 2 and 3, scoring attaches 6, 8 (AI Line Check) goes with 2: keep 8 when you attach 2 with a replace | `campaign_flow(operation="replace-ai-workflows", ai_workflow_ids=[...])`, a full replace |
+| `campaignAiWorkflows` | status (also `campaign_processing(operation="list-ai-workflows")`) | Flow ids. `[1, 4]` at create; you attach 2 and 3, scoring attaches 6, 8 (AI Line Check) goes with 2: keep 8 when you attach 2 with a replace | `campaign_flow(operation="replace-ai-workflows", ai_workflow_ids=[...])`, a full replace |
 | `duplicationScope` | get (with `effectiveDuplicationScope`), status | DuplicationScope | create or update `duplication_scope` |
 | `recentlyEmailedDedupDays` | status | 1-3650 or null (off). Skips contacts emailed within the window when they are imported. For reactivation / winback | App setting |
 | `segmentationMode` | status | SegmentationMode | App setting (at create or later) |
@@ -143,7 +143,7 @@ Write one variable per call: create for a new name, update for an existing one (
 
 - Keep names non-empty and unique per segment, case-insensitively and after lowercase snake_case normalization: "Subject Line" and "subject_line" are the same variable, and a create does not refuse the second one, so list first
 - Prompts are non-empty
-- Creating a variable does not attach workflow 2: check `campaign_flow(operation="list-ai-workflows")`
+- Creating a variable does not attach workflow 2: check `campaign_processing(operation="list-ai-workflows")`
 
 ## Prompt writes per flow
 

@@ -234,7 +234,7 @@ Match names case-insensitively, and treat `Subject Line` and `subject_line` as t
 Every AI variable a segment's copy uses must exist on that segment: campaign-level ones are only a fallback for a segment with none of its own, and the two never merge.
 
 ### Attach the workflows
-Creating a variable does not attach Personalization. Read `campaign_flow(operation="list-ai-workflows", campaign_id=...)`; when 2 is missing, send the full list with 2 and 8 (AI Line Check) added: `campaign_flow(operation="replace-ai-workflows", campaign_id=..., ai_workflow_ids=[<current ids>, 2, 8])`. Add 3 the same way when any variable has `to_rewrite=1` or the segment has a rewriting prompt. While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed.
+Creating a variable does not attach Personalization. Read `campaign_processing(operation="list-ai-workflows", campaign_id=...)`; when 2 is missing, send the full list with 2 and 8 (AI Line Check) added: `campaign_flow(operation="replace-ai-workflows", campaign_id=..., ai_workflow_ids=[<current ids>, 2, 8])`. Add 3 the same way when any variable has `to_rewrite=1` or the segment has a rewriting prompt. While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed.
 
 **Post-verify:** list the variables again, then a sample with `prompts(operation="test", campaign_id=..., flow="personalization", segment_id=..., sample_size=5)` (spends model usage; needs prompt-test access).
 

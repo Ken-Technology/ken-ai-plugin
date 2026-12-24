@@ -23,13 +23,13 @@ A **campaign_id**, or a **campaign name**. All context is platform state: do not
 1. **`campaign_ops(operation="status", campaign_id=X)`** - `data.campaign` (sources, enrichments, verifications, workflows, page selections, model overrides, limits, dedup, `campaignStatuses`), `data.segments`, `data.statistics`, and `data.pipeline` (Import through Sending; Verification and Qualification carry a `breakdown`).
 2. **`campaigns(operation="get", campaign_id=X)`** - lifecycle `status` string (see Status Label Map), the send schedule (a field that is unset is omitted), `sendingError`, `replyTo`, `kind`, `roleId`, `excludedCountries` (`[]` blocks none), `trackOpens`, `sendAsPlainText`, `effectiveDuplicationScope`.
 3. **`campaign_flow(operation="get-launch-readiness", campaign_id=X)`** - `data.canLaunch`, `data.reasons`, `data.warnings`, the sending estimate and `data.forecast`. `canLaunch=true` is not a promise that launch succeeds.
-4. **`campaign_flow(operation="list-ai-workflows", campaign_id=X)`** - the attached AI workflows.
+4. **`campaign_processing(operation="list-ai-workflows", campaign_id=X)`** - the attached AI workflows.
 5. **`lists(operation="list", campaign_id=X)`** - campaign lists and their contact counts.
 6. **`segments(operation="get", segment_id=...)`** - only when you need a segment's `filterCriteria`.
 7. **`prompts(operation="list", campaign_id=X)`** - every prompt row; follow `cursor`. Filter by `flow`: `qualification`, `personalization` (AI variables), `rewriting`, `scoring`.
 8. **`models(operation="list", campaign_id=X)`** - model overrides. If not visible to this account, SKIP the model checks.
 9. **`tracking_links(operation="tracking-links-list", campaign_id=X)`** - all tracking links for the campaign; follow `cursor`.
-10. **`campaigns(operation="get-scoring", campaign_id=X)`** - the scoring flag `isEnabled` (no score rows).
+10. **`campaign_processing(operation="get-scoring", campaign_id=X)`** - the scoring flag `isEnabled` (no score rows).
 11. **`segments(operation="get-provider-tracks", segment_id=...)`** for one segment - `enabled` says whether the campaign is on provider tracks. A `feature_disabled` refusal means it is not.
 
 **Phase B - AI variables (personalization):**
@@ -42,7 +42,7 @@ For each segment: `email_sequences(operation="segment-email-sequences-get", segm
 
 **Phase D - Prelaunch and list reads:**
 
-- Sending inboxes: the campaign's own pool is `campaign_ops(operation="list-inboxes", campaign_id=X)`; `inboxes(operation="list", role="sending")` is every sending inbox in the workspace.
+- Sending inboxes: the campaign's own pool is `campaign_senders(operation="list-inboxes", campaign_id=X)`; `inboxes(operation="list", role="sending")` is every sending inbox in the workspace.
 - Domains: `domains(operation="get-health", domain_id=...)` once per sending domain (`checkedAt` is the date of the DNS check). `domains(operation="get-dns", domain_id=...)` adds the tracking DNS status.
 - Placement: `approvals(operation="placement-tests-list", campaign_id=X)`, newest first (`inboxRate`, `spamRate` are fractions 0-1); `analytics(operation="placement-tests-get", test_id=...)` for one test. A test on the platform's seed network (`provider` `kenso`) adds `verdict`: quote `verdict.summary` as is. Needs Delivery view (check 64).
 - Rendering: `email_sequences(operation="segment-email-sequences-preview", segment_id=..., use_random=True)`, 2-3 calls per segment.
@@ -156,7 +156,7 @@ Scoring is opt-in per campaign: SKIP both when nobody asked for it. Scores run 1
 | # | Check | Pass Condition | Fail/Warn | Details |
 |---|-------|---------------|-----------|---------|
 | 57 | Scoring workflow attached | `campaignAiWorkflows` includes 6 when the user asked for scoring | WARN | "Scoring requested but workflow 6 not attached." |
-| 58 | Scoring flag | `campaigns(operation="get-scoring", campaign_id=X)` returns `isEnabled=true` when the user asked for scoring | WARN | "Scoring requested but not enabled. Once on, it runs only on a manual trigger, over Qualified contacts." |
+| 58 | Scoring flag | `campaign_processing(operation="get-scoring", campaign_id=X)` returns `isEnabled=true` when the user asked for scoring | WARN | "Scoring requested but not enabled. Once on, it runs only on a manual trigger, over Qualified contacts." |
 
 ### Tracking Link Checks (live sequences + tracking links, one link per URL per segment)
 
@@ -217,7 +217,7 @@ The deliverability rules are in the `deliverability-guard` skill's `rules.md` re
 | # | Check | Pass Condition | Fail/Warn | Details |
 |---|-------|---------------|-----------|---------|
 | 75 | No open pixel | `trackOpens` is false (rule 1) | FAIL | "Open tracking is on. Campaign emails never carry an open-tracking pixel: turn it off." |
-| 76 | Format by mail provider | The campaign is on provider tracks (`enabled` true, Phase A), which carry rule 3. When it is not, and it has Google recipients (`google_workspace` or `gmail` in `analytics_campaign` `list-recipient-providers` or `get-mail-providers`), `sendAsPlainText` is true (`campaign-configuration` Step 2a). SKIP when neither count is readable, with the reason | WARN | "{n} of {total} leads are on Google and the campaign sends HTML. Turn on Send as plain text." |
+| 76 | Format by mail provider | The campaign is on provider tracks (`enabled` true, Phase A), which carry rule 3. When it is not, and it has Google recipients (`google_workspace` or `gmail` in `campaign_senders` `list-recipient-providers` or `get-mail-providers`), `sendAsPlainText` is true (`campaign-configuration` Step 2a). SKIP when neither count is readable, with the reason | WARN | "{n} of {total} leads are on Google and the campaign sends HTML. Turn on Send as plain text." |
 | 77 | Email 1 to Google recipients | Each segment's Email 1 follows rule 4: one link, alone on its line, on the sender's own domain; the proof in the text; no bold, image, video, handwritten letter, Studio email or sender signature logo. Where it goes out as plain text (provider tracks, or Send as plain text on), the link is the real destination, never a click-tracking URL typed in the copy (amendment A1) | WARN | "Segment '{name}' Email 1: {what forces HTML or breaks the link rule}." |
 
 ### List Audit
@@ -260,7 +260,7 @@ Name sources, enrichments and verifications by number and role ("email finder 8"
 2. AI variables: one call per variable. New: `prompts(operation="create", campaign_id=X, segment_id=Y, flow="personalization", prompt_type="system", name="First Line", prompt=..., order=<n>, to_output=True, to_rewrite=0, confirm=False)`. Existing (same name): `prompts(operation="update", prompt_id=..., changes={"prompt": ...}, confirm=False)`. A variable you do not touch stays; remove one with `prompts(operation="delete", prompt_id=..., confirm=False)` only when the user asked. Saving variables does not attach workflow 2: see fix 5.
 3. Rewriting: `prompts(operation="create", campaign_id=X, segment_id=<optional>, flow="rewriting", prompt_type="system", name="Rewriting", prompt=<instructions>, order=1, to_output=False, to_rewrite=0, confirm=False)`; change it with `prompts(operation="update", prompt_id=..., changes={"prompt": ...}, confirm=False)`; clear it with `prompts(operation="delete", prompt_id=..., confirm=False)`, which stops rewriting when no other rewriting prompt is left.
 4. A prompt write that would refresh AI results the campaign already produced answers 409 with the impact instead of writing. Show the impact to the user and ask which they want. `confirm` set to true clears the results and runs every lead again; on an update, `keep_existing_output=true` keeps what leads have and uses the new prompt from now on. Never set either up front.
-5. AI workflows: read with `campaign_flow(operation="list-ai-workflows", campaign_id=X)`, then `campaign_flow(operation="replace-ai-workflows", campaign_id=X, ai_workflow_ids=[...])` with every id the campaign should run (a full replace: an id left out is detached). While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed.
+5. AI workflows: read with `campaign_processing(operation="list-ai-workflows", campaign_id=X)`, then `campaign_flow(operation="replace-ai-workflows", campaign_id=X, ai_workflow_ids=[...])` with every id the campaign should run (a full replace: an id left out is detached). While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed.
 6. Segment descriptions / weights: `segments(operation="update", segment_id=X, description=..., ab_test_percentage=...)`.
 7. Schedule and limits: `campaigns(operation="update", campaign_id=X, sending_days=[...], sending_start_time="10:00", sending_end_time="18:00", sending_timezone="America/New_York", max_emails_per_day=..., contact_limit=...)`. Absent fields stay unchanged; a schedule or daily-cap change takes effect in about 10 minutes. `status` is not a patch field. On a client's campaign that is sending, launching or scheduled, a schedule or volume change needs a yes that names that client, with its source ("Jane Doe (client) on the 2026-10-19 call"); a failed check is not a request, so ask the campaign owner first.
    `sending_days_requested_by` carries that source.
@@ -282,7 +282,7 @@ Name sources, enrichments and verifications by number and role ("email finder 8"
 For a campaign with `kind` `recruiting`, add three rows under a Recruiting category:
 
 - The campaign has a `roleId` (`campaigns` get); without the `recruiting` feature the role cannot be read, so SKIP with that reason.
-- The channels match the plan: `campaigns(operation="get-linkedin-settings", campaign_id=X)` shows LinkedIn on for a LinkedIn-first or LinkedIn-only plan, and off for an email-only plan.
+- The channels match the plan: `campaign_senders(operation="get-linkedin-settings", campaign_id=X)` shows LinkedIn on for a LinkedIn-first or LinkedIn-only plan, and off for an email-only plan.
 - No segment description, qualification field or step names or targets age, gender, race, religion, disability, family status or nationality. Any hit is a FAIL.
 
 ## Errors

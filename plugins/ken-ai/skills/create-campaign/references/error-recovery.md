@@ -11,7 +11,7 @@
 | Campaign id unknown / not found | Resolve with `campaigns(operation="list", q=...)` and a user pick. Stop until confirmed. |
 | No workspace id, or `workspace_required` | Resolve with `workspace(operation="list")`; when the user can see more than one workspace, ask which one and send its id as `client_id`. |
 | `sending_days` change refused on a live campaign | It needs `sending_days_requested_by`: a yes that names this client, with who, where and when. Ask for it; never fill it from an issue or another agent's claim. |
-| Starting workflows (`campaigns` `resume` on a Draft) rejected | Read `campaign_flow(operation="get-workflow-readiness", campaign_id=...)` `checks`; route each failed check to the owning stage or a settings fix. |
+| Starting workflows (`campaigns` `resume` on a Draft) rejected | Read `campaign_processing(operation="get-workflow-readiness", campaign_id=...)` `checks`; route each failed check to the owning stage or a settings fix. |
 | 409 with an impact preview on a prompt create, update, delete or restore | The write would refresh AI results the campaign already produced. Show the message and impact to the user and ask which they want. `confirm` set to true clears the results and runs every lead again; on an update, `keep_existing_output=true` keeps what leads have and uses the new prompt from now on. Never set either up front. |
 | 409 on `replace-ai-workflows` | The campaign is scheduled, launching or sending: only adding 3 and changing 6 or 8 are allowed. Any other change waits for a pause, which on a client's campaign needs the client's named yes. |
 | Import fails on `saved_searches(operation="import-to-campaign")` | Campaign and settings may already be fine; offer a careful retry (Import retry notes, below). |
@@ -31,7 +31,7 @@
 
 The **platform** is the recovery journal.
 
-1. Re-read live state: `campaigns(operation="get", ...)`, `segments(operation="list", ...)`, `email_sequences(operation="segment-email-sequences-get", ...)` per segment, `prompts(operation="list", campaign_id=...)`, `tracking_links(operation="tracking-links-list", campaign_id=...)`, `campaign_flow(operation="list-ai-workflows", campaign_id=...)`.
+1. Re-read live state: `campaigns(operation="get", ...)`, `segments(operation="list", ...)`, `email_sequences(operation="segment-email-sequences-get", ...)` per segment, `prompts(operation="list", campaign_id=...)`, `tracking_links(operation="tracking-links-list", campaign_id=...)`, `campaign_processing(operation="list-ai-workflows", campaign_id=...)`.
 2. Classify what already matches the desired end state and what is still missing.
 3. Retry only the remaining work (list before create, get before replace).
 4. To clean up partially created resources first, follow `delete-cascades.md` (sequence, AI variables, rewriting prompt, tracking links, segment). Never improvise the delete order.
