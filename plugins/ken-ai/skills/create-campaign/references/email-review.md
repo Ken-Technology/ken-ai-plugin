@@ -20,15 +20,23 @@ Live bodies are HTML. Convert them to plain text before scoring and counting ([`
 - [`references/extra-info.md`](references/extra-info.md) - exercises, tips, common mistakes
 - [`references/spam-words.md`](references/spam-words.md) - NEVER/HIGH/MEDIUM tiers, budget rule, safe alternatives
 - [`references/sound-human.md`](references/sound-human.md) - AI-tell lexicon and structures, Voice Card spec
+- [`references/copy-styles.md`](references/copy-styles.md) - the copy styles, when the strategy or a variant's name has one
 - [`references/gold-standard.md`](references/gold-standard.md) - the 9/10 bar
 - [`references/copy-craft.md`](references/copy-craft.md) - start-with-them, pain math, so-what chain, proof lines
 - [`references/lead-variables.md`](references/lead-variables.md) - every lead variable, and which ones are safe in copy
 - [`references/review-template.md`](references/review-template.md) - review layout for a conversation
 - [`references/ai-check.md`](references/ai-check.md) - the Pangram AI check: when to run it, what to send, what a verdict means
 
+## Copy style (read before the checklists)
+
+An email in a copy style (`**Copy style:**` in the strategy, or a variant named after one, such as `Offer - iPhone`) is judged against that style in [`references/copy-styles.md`](references/copy-styles.md). The style's rules replace the ones below for the word bands, the 40-word floor, the greeting, the signature block, the PS (where, and on how many emails), contractions, paragraphs, bullets, staccato lines, imperfections, how the first line opens and how long it is, and the proof in a two-liner. Do not reject, flag, score down or "correct" what the style asks for. Everything else below holds in every style: truth, the offer and its ask, spam words, links, variables, events, and exact names, companies, numbers, prices and links. REJECT an email that is not in its style, a per-lead line that is not, and "Sent from my iPhone" without the client's yes in the strategy.
+
+In a copy style test, REJECT a Variant B that says, promises or asks for something Variant A does not. A short style may leave things out.
+
 ## Checklist 1: Lint contract (HARD - must match the code's lint exactly)
 
 Run the lint first on every email: `email_copy(operation="lint", subject="<subject>", body="<body>", step_order=<n>, variables=[<AI variable names with a prompt>], custom_variable_keys=[<registered keys>], is_finance_vertical=<bool>)`. It checks this list, the word bands, the Email 1 first-line checks and bridge, the wording rules and the merge fields in code, with no model call and no quota, and returns pass, fail or skipped per rule with the matched text. A failed rule at `reject` is a REJECT and at `flag` is a FLAG, each with its matches. It cannot judge truth, events, the offer, the CTA or the voice: read those yourself.
+For an email in a copy style, add `style="<style>"`, so the lint uses that style's limits.
 
 Any failure is a REJECT. Check each email:
 - [ ] **Variables:** every single-brace `{name}` is one of the 38 lead variables in email-copywriting's lint contract (`firstName`, `company`, `title`, ... `sender_first_name`, `sender_last_name`). `{first_name}`, `{company_name}`, `{job_title}` fail. Safe in copy: `{firstName}`, `{lastName}`, `{company}`, `{companyDomain}`, `{title}`. FLAG names that often render blank at send (`{fullName}`, `{industry}`, `{location}`, `{headline}`, ...).
