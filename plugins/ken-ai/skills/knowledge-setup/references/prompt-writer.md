@@ -29,6 +29,7 @@ Hold all of these: breaking one fails the check before launch or silently breaks
 | Reserved names | A name a lead field already uses, such as `Email`, is refused on save |
 | Sequence match | Names match the sequence's `{{Title Case}}` tokens exactly (`{{First Line}}` needs a variable named `First Line`) |
 | One value per LEAD | One prompt produces one value per lead, so a token reused in Emails 1-3 sends the same sentence three times (previews show it filled on Email 1 and blank later: blank means reused, not missing). Distinct openers need distinct names (`First Line`, `Bump First Line`, `Nudge First Line`). Reuse is right only for an identical value, such as `{{Subject Line}}` on every subject. If the copy reuses a body token across emails, flag it back to **email-copywriting** instead of writing one shared prompt. |
+| Copy style | When the strategy or a variant's name has a copy style (`iphone`, `lowercase`, ...), the lines are in it too: `load_skill(name="create-campaign", reference="references/copy-styles.md")` has each style's sentence for the prompt. Variant B of a style test gets its own variable (`First Line iPhone`) that rewrites the first one, run after it, with rewriting off (`to_rewrite` 0) for both |
 
 Keep it to 3-5 output variables per email: each one adds processing time, and over-personalizing every email is the most common complaint.
 
