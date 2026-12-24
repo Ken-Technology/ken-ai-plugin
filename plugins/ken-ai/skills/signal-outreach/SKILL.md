@@ -109,7 +109,7 @@ Bring those facts in as custom variables when you import (Step 5), or let the ca
 
 `saved_searches(operation="import-to-campaign", campaign_id=8123, selected_person_ids=[90011, 90012], await_ready=True)`
 
-To carry each company's signal facts as custom variables, import a CSV instead: `contacts(operation="contact-imports-create", source="csv", campaign_id=8123, csv_content="...", column_mappings=[...])`, one row per person with the job title or round use in its own column.
+To carry each company's signal facts as custom variables, import a CSV instead: `contact_imports(operation="contact-imports-create", source="csv", campaign_id=8123, csv_content="...", column_mappings=[...])`, one row per person with the job title or round use in its own column.
 
 The import skips people already in the campaign. Then hand it over: the person reviews and launches it in Kenso. Repeat weekly for a fresh list.
 

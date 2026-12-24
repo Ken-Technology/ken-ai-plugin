@@ -101,7 +101,7 @@ For a written email before the event, add your own touch with the `accounts` ski
 
 Rows whose company is not a target account can go into a campaign. Build or reuse a Draft campaign with copy about the event (the `create-campaign` skill), then:
 
-`contacts(operation="contact-imports-create", source="event", event_id=12, campaign_id=8123, roles=["speaker", "exhibitor"])`
+`contact_imports(operation="contact-imports-create", source="event", event_id=12, campaign_id=8123, roles=["speaker", "exhibitor"])`
 
 Rows with an email or a LinkedIn URL become contacts, at most 5,000. Rows on target accounts are left out, because the Accounts lane works them, unless `include_accounts=True`. A person launches the campaign.
 
