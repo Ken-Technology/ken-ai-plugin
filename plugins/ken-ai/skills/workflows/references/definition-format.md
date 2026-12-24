@@ -57,7 +57,7 @@ At most 256 KB, 200 steps (for-each bodies counted), 1,000 `next` links (branch 
 | `pinned` | optional. `true` when the config was written by hand (JSON, a `code.run@1` step): Ken never recompiles it, and its text only describes it. |
 | `mode` | optional. `compiled` (the default; leave it out) or `judgment` (one `ai.agent@1` step follows the text each run). Anything else is `plain_invalid_mode`. |
 
-`plain.steps` is in display order; the run order stays in `next`. With `plain` present, an engine step no plain step owns is a `plain_uncovered_step` warning: add its id to a step's `compiledTo`, or add a step that describes it. A for-each counts as owned when it or one of its body steps is.
+`plain.steps` is in display order; the run order stays in `next`. Once `plain` has a When line or a plain step, an engine step no plain step owns is a `plain_uncovered_step` warning: add its id to a step's `compiledTo`, or add a step that describes it. A for-each counts as owned when it or one of its body steps is.
 
 ## Trigger
 
@@ -255,7 +255,7 @@ On an account run, `data.find_people@1` with `"addToAccount": true` adds the peo
 |---|---|
 | `id` | required. `^[a-z][a-z0-9_]{0,39}$`, unique in the workflow, never a reference root (`trigger`, `secrets`, `account`, `person`, `lead`, `place`, `record`, `item`, `run`, `vars`). Codes `invalid_id`, `reserved_id`, `duplicate_id`. References use the id, never the title. |
 | `type` | required. A step type `key@version` such as `ai.qualify@1` (`invalid_step_type` when malformed, `unknown_step_type` when not registered). |
-| `title` | optional. What the editor shows. `titlePinned: true` keeps your title when the settings change. |
+| `title` | optional. What the editor shows. `titlePinned: true` keeps your title when the settings change. `plain.titles` lists the titles Kenso generated; never write it. |
 | `with` | the step's input; it must match the type's `inputSchema` (`invalid_input`). |
 | `when` | optional "only run if": a boolean formula. When it is false the step is skipped. |
 | `next` | the step ids that follow (`unknown_target` for an id that does not exist). A step with several parents waits for all of them. Steps no other step points at follow the trigger directly. |
