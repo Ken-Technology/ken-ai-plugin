@@ -95,14 +95,14 @@ Only after they confirm: `inboxes(operation="update-warmup", inbox_id=301, enabl
 
 For workspace members, a placement test sends copy from one domain or inbox to test mailboxes and reads where it lands. It sends mail, so ask first. Starting one needs Delivery edit (never a client seat).
 
-Read `domain_setup(operation="placement-tests-availability")` first: `planAllowed` (paid plans only), which seed `providers` are live, whether the copy check is available (`control.available`) and how many tests are left (`testsLeftToday`, `testsLeftThisMonth`).
+Read `placement_tests(operation="placement-tests-availability")` first: `planAllowed` (paid plans only), which seed `providers` are live, whether the copy check is available (`control.available`) and how many tests are left (`testsLeftToday`, `testsLeftThisMonth`).
 
-- `approvals(operation="placement-tests-create", campaign_id=42, domain_id=12)` starts one from a domain, `inbox_id=301` instead of `domain_id` from one inbox, and `campaign_id=42` alone from the campaign's senders. It sends the campaign's live copy; `subject` and `body` together test custom copy without a campaign. `control=True` adds the copy check (a second, neutral message from the same senders) when it is available.
+- `placement_tests(operation="placement-tests-create", campaign_id=42, domain_id=12)` starts one from a domain, `inbox_id=301` instead of `domain_id` from one inbox, and `campaign_id=42` alone from the campaign's senders. It sends the campaign's live copy; `subject` and `body` together test custom copy without a campaign. `control=True` adds the copy check (a second, neutral message from the same senders) when it is available.
 - A 200 instead of a 201 returns the test already running for that domain, inbox or campaign, whatever its copy: start yours once it completes.
 - Results come in about an hour. Read `verdict.summary` first and show it as is: it names the likely cause.
 - Paid plans get 10 tests a day and 60 in 30 days, a trialing workspace 2 a day and 8 in 30 days, and each sending inbox 3 a day. Where `testsPerDay` is 50 (Basic, Growth and Pro), only the first 10 in any 24 hours are included and each one after is charged in credits (`billing(operation="credit-rate-card-get")` has the price): when `testsLeftToday` is 40 or less, say so and get a yes first. On a 429, tell the user which limit it names and when it resets, and do not retry before then. 402: it needs a paid plan or credits, as the message says. 422: fix the copy or sender problem it names. 503: busy, or tests are paused, so try later.
 - Where availability answers `enabled` false, a test needs `campaign_id` with `domain_id` or `inbox_id`, sends the live copy, and a workspace gets 2 a day and 8 in 30 days.
-- `approvals(operation="placement-tests-list", campaign_id=42)` lists them, and `analytics(operation="placement-tests-get", test_id=77)` reads one.
+- `placement_tests(operation="placement-tests-list", campaign_id=42)` lists them, and `placement_tests(operation="placement-tests-get", test_id=77)` reads one.
 
 ## Step 8 - Propose, then apply on a named yes
 

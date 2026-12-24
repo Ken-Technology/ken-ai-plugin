@@ -40,7 +40,7 @@ Use this layout for every verify-campaign run, with one row per executed check. 
 **WARNINGS (recommended fixes):**
 1. Status is Draft (0) - launch from the campaign page when ready; this check does not launch.
 2. Segment "enterprise" description drifts from the campaign plan - update with `segments(operation="update", segment_id=..., description=...)`.
-3. No placement test yet - a member with Delivery edit can start one after your yes. Where `domain_setup(operation="placement-tests-availability")` answers `enabled: true`, `approvals(operation="placement-tests-create", campaign_id={id})` sends the live copy from the campaign's senders to the platform's seed inboxes, with results in about an hour (paid plans: 10 tests a day, 60 in 30 days). Otherwise `approvals(operation="placement-tests-create", campaign_id={id}, random_scope=True)`; it sends the live copy to seed inboxes and uses one of the workspace's 2 tests a day (8 in 30 days).
+3. No placement test yet - a member with Delivery edit can start one after your yes. Where `placement_tests(operation="placement-tests-availability")` answers `enabled: true`, `placement_tests(operation="placement-tests-create", campaign_id={id})` sends the live copy from the campaign's senders to the platform's seed inboxes, with results in about an hour (paid plans: 10 tests a day, 60 in 30 days). Otherwise `placement_tests(operation="placement-tests-create", campaign_id={id}, random_scope=True)`; it sends the live copy to seed inboxes and uses one of the workspace's 2 tests a day (8 in 30 days).
 4. No canary plan - agree the first 50-200 leads and how long to watch them before the rest send.
 
 Want me to apply the critical fixes?

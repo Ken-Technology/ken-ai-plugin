@@ -84,7 +84,7 @@ Many clicks with few replies points at the call to action or the page behind the
 
 - By step: the same performance call with `group_by="step"` shows which email gets the replies. A step with no replies after a few hundred sends is a candidate for `campaign-improvement`.
 - By segment: `group_by="segment"`, and the classification read's `bySegment`, show which audience answers. Different segments are different people, so a gap between segments is a targeting finding, not a copy finding.
-- By variant: `analytics_campaign(operation="get-variant-performance", campaign_id=42)` splits each step by variant, over the campaign to date unless you pass `from_date` and `to_date`. Each reply counts against the variant it answers. A row with `stillFilling` true is mostly sends under 7 days old, so its replies are still coming in: too early to judge. When the operation is not listed, the workspace does not have it yet. Before you call one variant the winner, test it (see "What proof means" below).
+- By variant: `analytics(operation="get-variant-performance", campaign_id=42)` splits each step by variant, over the campaign to date unless you pass `from_date` and `to_date`. Each reply counts against the variant it answers. A row with `stillFilling` true is mostly sends under 7 days old, so its replies are still coming in: too early to judge. When the operation is not listed, the workspace does not have it yet. Before you call one variant the winner, test it (see "What proof means" below).
 
 ## Step 6 - What already changed
 
@@ -131,8 +131,8 @@ The proof level sets your words: below `proven`, never say won, beat, proven or 
 
 Test two arms before you call one the winner. It needs experiments on, and uses the same math as the Experiments page:
 
-- One step's email variants against variant A: `analytics_campaign(operation="experiments-significance", campaign_id=42, step=2)`
-- Two arms of counts: `analytics_campaign(operation="experiments-significance", control_contacted=1000, control_interested=12, variant_contacted=1000, variant_interested=25)`
+- One step's email variants against variant A: `experiments(operation="experiments-significance", campaign_id=42, step=2)`
+- Two arms of counts: `experiments(operation="experiments-significance", control_contacted=1000, control_interested=12, variant_contacted=1000, variant_interested=25)`
 
 It returns `proof`, `verdict` (about `headlineArm` against `controlArm`), `estimate` (the lift, 0.12 is +12%) and `interval`, the range of that lift at 80%.
 

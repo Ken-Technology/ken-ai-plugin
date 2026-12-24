@@ -84,8 +84,8 @@ Style the page from the workspace brand kit: `brand.colors.primary`, `brand.colo
   ```
 
 - Never hard-code a brand color or font the kit has.
-- Read the kit with `studio_docs(operation="brand-kit-get")`: `primaryColor` and `accentColor` (`#RRGGBB`), `headingFont` and `bodyFont` (Google Fonts families), `logoUrl`, `iconUrl` and `isEmpty`. It answers 404 while the `brand_kit` flag is off: build with the defaults and say the page uses them.
-- When `isEmpty` is true, offer `studio_docs(operation="brand-kit-suggest")`. It reads the workspace's website and saves nothing (10 a workspace an hour). Show the suggestion, and save only what the user agrees to: `studio_docs(operation="brand-kit-update", primary_color="#4F00D0", heading_font="Space Grotesk", fill_empty_only=True)`. `fill_empty_only` keeps any field a person already set. Pass a suggested `logoUrl` as `logo_source_url`.
+- Read the kit with `workspace_brand(operation="brand-kit-get")`: `primaryColor` and `accentColor` (`#RRGGBB`), `headingFont` and `bodyFont` (Google Fonts families), `logoUrl`, `iconUrl` and `isEmpty`. It answers 404 while the `brand_kit` flag is off: build with the defaults and say the page uses them.
+- When `isEmpty` is true, offer `studio_docs(operation="brand-kit-suggest")`. It reads the workspace's website and saves nothing (10 a workspace an hour). Show the suggestion, and save only what the user agrees to: `workspace_brand(operation="brand-kit-update", primary_color="#4F00D0", heading_font="Space Grotesk", fill_empty_only=True)`. `fill_empty_only` keeps any field a person already set. Pass a suggested `logoUrl` as `logo_source_url`.
 
 ## Step 4 - Validate until it passes
 

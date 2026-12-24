@@ -22,7 +22,7 @@ For that, load the `sending-volume` skill when the `sending_volume` tool is list
 
 The plan, not you, turns the goal into inboxes and domains per provider. Do not work out counts by hand. Its facts: Google takes 1-5 inboxes per domain and Outlook 3-5 (Microsoft 365 needs at least 3), Azure 1-50, every imported domain gets at least one mailbox, and an import takes at most 50 domains. Planning rate: Google and Outlook 25 emails a day each, Azure 5 (a mailbox's own sending ceiling is higher: 50 for Google and Outlook, 30 for Azure and SMTP). New payers are limited to 3 domains and 10 inboxes (Azure inboxes count) until 14 days of paid history.
 
-1. Read `domain_setup(operation="delivery-defaults-get")` for the senders, forwarding URL and website answer.
+1. Read `inboxes(operation="delivery-defaults-get")` for the senders, forwarding URL and website answer.
 2. Size the import as `infra-planning` says: `domain_orders(operation="sending-plans-create", emails_per_day=500, mix={"google": 0.67, "microsoft": 0.33}, domains=[{"name": "acme.io", "provider": "google", "kind": "import"}], senders=[...])`. Quote its numbers, and use its `importCart` as the import body in step 5.
    - `cost.dueOnConnect` is the first month of the imported inboxes. Nothing is charged at import, but the import is refused unless the credits cover it, and it is charged as each domain is set up.
    - `balance.shortfallCredits` is the credits to buy before the import. With `balance.creditsExempt` true the inboxes are on the plan: quote no credits and ask for no packs.

@@ -98,7 +98,7 @@ The bundle is `studio.json`, `template.liquid`, an optional `fallback.liquid`, `
 
 **Brand kit.** Style the page from the workspace brand kit, never from a color or font you pick: `brand.colors.primary`, `brand.colors.accent`, `brand.fonts.heading`, `brand.fonts.body`, `brand.logo_url`, `brand.icon_url` and `brand.name`. Any of them can be null, so give each a `| default:`, assigned once at the top of `template.liquid`: `{%- assign accent = brand.colors.primary | default: '#4f00d0' -%}`. Never hard-code a brand color or font the kit has.
 
-Read the kit with `studio_docs(operation="brand-kit-get")` (flag `brand_kit`). When it is empty, offer `studio_docs(operation="brand-kit-suggest")`, which reads the workspace's website and saves nothing. Save only what the user agrees to with `studio_docs(operation="brand-kit-update", fill_empty_only=True, ...)`.
+Read the kit with `workspace_brand(operation="brand-kit-get")` (flag `brand_kit`). When it is empty, offer `studio_docs(operation="brand-kit-suggest")`, which reads the workspace's website and saves nothing. Save only what the user agrees to with `workspace_brand(operation="brand-kit-update", fill_empty_only=True, ...)`.
 
 ## Step 4 - Validate, then push
 
