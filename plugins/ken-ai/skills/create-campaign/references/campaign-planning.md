@@ -73,7 +73,7 @@ State these in the plan so they flow to campaign-strategy, email-copywriting, an
 - **The offer drives every email.** Every email closes by asking for the actual offer (demo, walkthrough, call, sample), **including Email 1**. Never open with a soft diagnostic question as a fake CTA.
 - **Short and punchy.** Email 1 is 50-80 static words, follow-ups 30-60 (one value-stack email may reach about 100), and the whole body 40-180 words.
 - **No salesy follow-up endings.** The final email never announces itself ("Last note from me", "just following up").
-- **Variable + signature format.** AI variables use double braces around a Title Case name. Every email signs off `{sender_first_name} {sender_last_name} - [title] at [linked client company]`. `{sender_signature}` is deprecated.
+- **Variable + signature format.** AI variables use double braces around a Title Case name. Every email signs off `{sender_first_name} {sender_last_name} - [linked client company]`. When the person who sends has a stated job title, put it in the plan as one sentence, "The sender signs as <title>.": without it the copy signs with no title. `{sender_signature}` is deprecated.
 
 ## Plan Contents
 

@@ -56,7 +56,7 @@ End with the explicit signature formula, never a hard-coded sender name:
 
 ```markdown
 Best,
-{sender_first_name} {sender_last_name} - Founder at [Acme](https://acme.com)
+{sender_first_name} {sender_last_name} - [Acme](https://acme.com)
 ```
 
 **Company name link (DEFAULT):** link the client company name to its root domain homepage, or a deep link when it fits the campaign better. The push turns it into a tracking link. It is the email's one link; in an email whose CTA already carries a link, or a step sent as a handwritten letter, write the company name plain.
