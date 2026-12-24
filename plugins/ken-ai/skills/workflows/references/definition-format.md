@@ -340,7 +340,7 @@ To turn one plain-words condition into a formula: `workflow_builder(operation="c
 
 | Field | Meaning |
 |---|---|
-| `creditsPerMonth` | required to publish: credits the workflow may spend in a month |
+| `creditsPerMonth` | required to publish: the monthly credit limit the workflow starts with. The first publish writes this, `creditsPerRun`, `runsPerDay` and `atLimit` to the workflow's spend limits when it has none: at most the workspace's default numbers when the publisher lacks the billing permission, and nothing in a workspace under a done-for-you maximum. From then on the spend limits apply, and changing these fields does not change them |
 | `creditsPerRun` | credits one run may spend |
 | `runsPerDay` | runs a day |
 | `atLimit` | what happens at a limit: `pause` (the workflow turns `off`), `ask` (the run waits in Needs attention) or `hold` (runs wait until the window resets). Left out, the workflow's spend limits start from the workspace's at-limit rule (`pause` unless the workspace changed it) |
