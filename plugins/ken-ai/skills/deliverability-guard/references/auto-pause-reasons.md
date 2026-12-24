@@ -8,7 +8,7 @@ What each `reason` from `analytics(operation="auto-pauses-list")` means, and wha
 | `campaign_hard_bounce_rate` | campaign | The campaign's hard bounces passed the threshold | The campaign's `bounceBreakdown`. Mostly `invalidRecipient` is the list: clean it before resuming |
 | `domain_complaint_rate` | domain | Too many spam complaints on the domain | Domain health, and the copy and targeting of the campaigns on that domain |
 | `domain_gmail_spam_rate` | domain | Gmail reports too much of the domain's mail as spam | Domain health and a placement test |
-| `domain_placement_spam` | domain | A placement test found the domain's mail in spam | The test result, then domain health and blocklists |
+| `domain_placement_spam` | domain | Placement tests found the mail of one sending host in spam: `sendingHost`, the part of the address after `@`. It pauses that host and every subdomain below it, so the root pauses them all and a subdomain pauses only itself | That host's test results, then domain health and blocklists |
 | `reply_ingest_dead` | inbox | Replies stopped arriving from the inbox, so its replies would be missed | The inbox's connection: it may need to be reconnected |
 | `uri_blocklist_listed` | domain | History only: the domain was on a blocklist (Spamhaus DBL, SURBL). A listing is now tracked and never pauses | Domain health and blocklists. Delisting is requested; sending goes on |
 | `domain_dns_unresolvable` | domain | Public DNS cannot resolve the domain | The domain's nameservers, and whether its registration is still active |
@@ -20,6 +20,6 @@ What each `reason` from `analytics(operation="auto-pauses-list")` means, and wha
 Rules for reading the list:
 
 - `isActive` true means it still blocks. Inactive rows are history: use them to spot a pattern, such as the same inbox paused every week.
-- A domain pause blocks that domain's inboxes. The campaigns keep sending from their other inboxes.
+- A domain pause blocks that domain's inboxes, or only those under `sendingHost` when it is set. The campaigns keep sending from their other inboxes.
 - A campaign pause stays until someone resumes it: fix the cause first, and on a client's campaign get a yes that names the client.
 - `rate` and `threshold` are fractions. Say them as percentages with the counts when you have them.
