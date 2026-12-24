@@ -24,6 +24,7 @@ The definition's `plain` key holds the words. The engine never runs them and the
 - `summary`: one line on what the engine steps do, in your words.
 - `pinned`: `true` when the step's config was written by hand (see Pinning).
 - `mode`: `compiled` (the default) or `judgment` (see Judgment).
+- `titles`, `description`, `whenSummary` (on `plain` itself): Kenso's record of which words it generated and from which settings. Leave them as they are; a definition without them saves the same.
 
 `steps` order is the order the person reads; the engine order stays in `steps[].next`.
 
