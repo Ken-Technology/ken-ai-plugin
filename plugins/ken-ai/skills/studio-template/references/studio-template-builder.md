@@ -565,6 +565,7 @@ Follow the issue's own `fix`; this table adds what you need beyond it. Every rul
 | `liquid-unknown-render`, `liquid-render-syntax` | `{% render 'ken/x', key: value %}`: a kit snippet's quoted name, values that are quoted strings, numbers or variables, no filter, no trailing comma. Write other markup inline |
 | `liquid-render-arg` | Error: chart `type` outside `bar`, `funnel`, `line`, `pie`. Warning: drop an argument the snippet does not read; use `href` instead of a cta `kind` other than `booking` |
 | `liquid-unknown-variable` (warning), `liquid-undeclared-slot` | Use a root variable or `assign` it first; declare the slot in `studio.json`, or fix the name |
+| `liquid-private-slot` | No template reads a slot marked `"private": true`: print a public slot that a prompt step writes from it |
 | `liquid-output-context` | Follow "Printing values safely" and "Plain markup": end the value with a number filter, use `\| js_string` in a directive, or move it into quoted attribute text or the element's text. Reading it as `['data']` or through a `group_by` or `where_exp` string counts too |
 | `html-parse` | A browser would read an element differently from the checks: follow "Plain markup" |
 | `liquid-date-format` | At most 64 characters; write other text outside the filter |
