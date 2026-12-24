@@ -119,7 +119,7 @@ Click tracking is separate: every sending domain has its own click-tracking host
 
 1. A new account costs a monthly price, charged when it connects (credits, or an add-on on the plan): tell the user and get a yes before you create the link. A reconnect keeps the account it has. `linkedin(operation="create-connect-session")` returns a link for the account owner to open and sign in. To reconnect an account that dropped, pass its `linkedin_account_id`.
 2. `linkedin(operation="list")` shows the accounts and their state afterwards. In the app: https://app.ken.so/<workspace id>/delivery?tab=linkedin.
-3. To put accounts on a campaign: read `campaigns(operation="list-linkedin-accounts", campaign_id=42)`, show the change, and after a yes `campaigns(operation="replace-linkedin-accounts", campaign_id=42, linkedin_account_ids=[5, 6])`. It replaces the whole list, so send every account the campaign keeps.
+3. To put accounts on a campaign: read `campaign_senders(operation="list-linkedin-accounts", campaign_id=42)`, show the change, and after a yes `campaign_senders(operation="replace-linkedin-accounts", campaign_id=42, linkedin_account_ids=[5, 6])`. It replaces the whole list, so send every account the campaign keeps.
 
 ## Step 9 - Check and hand over
 

@@ -118,7 +118,7 @@ A variable you do not touch stays as it is: nothing is removed unless the user a
 
 Open `campaign-configuration`. Apply the settings the plan needs (contact limit, schedule, daily cap, AI workflows), run the search import into the campaign, keep open tracking off and set plain text by the deliverability rules once the leads' mail providers are known (Step 2a). Give the user the list of what can only be set in the app. Starting the AI workflows (`campaigns(operation="resume", ...)` on the Draft campaign) spends credits: run it only on the user's yes.
 
-A campaign created from here has no sending inboxes, and launch refuses it until it has some. Ask which inboxes to use, then set them with `campaign_ops(operation="replace-inboxes", campaign_id=..., inbox_ids=[...])` (Step 2b), or the user assigns them at https://app.ken.so/<workspace id>/campaigns/<campaign id>.
+A campaign created from here has no sending inboxes, and launch refuses it until it has some. Ask which inboxes to use, then set them with `campaign_senders(operation="replace-inboxes", campaign_id=..., inbox_ids=[...])` (Step 2b), or the user assigns them at https://app.ken.so/<workspace id>/campaigns/<campaign id>.
 
 ### 9. Verify
 

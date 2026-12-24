@@ -27,7 +27,7 @@ Data sources, enrichments and the other settings only the app can change: `campa
 
 ## AI workflows
 
-Read: `campaign_flow(operation="list-ai-workflows", campaign_id=...)`. Write: `campaign_flow(operation="replace-ai-workflows", campaign_id=..., ai_workflow_ids=[...])`, a full replace: read first, then send every id the campaign should run. While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed; anything else answers 409 until it is paused. Pause only when the user asks for it, with the client's yes on a client's campaign.
+Read: `campaign_processing(operation="list-ai-workflows", campaign_id=...)`. Write: `campaign_flow(operation="replace-ai-workflows", campaign_id=..., ai_workflow_ids=[...])`, a full replace: read first, then send every id the campaign should run. While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed; anything else answers 409 until it is paused. Pause only when the user asks for it, with the client's yes on a client's campaign.
 
 | Flow | ID | Purpose | Attached by |
 |------|----|---------|-----------|
@@ -55,8 +55,8 @@ Qualification, segmentation and lead scoring share one evaluation call per conta
 
 **Scoring is opt-in per campaign:**
 - Enable: `campaigns(operation="replace-scoring", campaign_id=..., is_enabled=True)`.
-- Run (manual only, no automatic pass): `campaigns(operation="run-scoring", campaign_id=..., contact_ids=..., limit=...)`. Only qualified contacts; default limit 100, max 1000; ineligible ids count as skipped.
-- Read: `campaigns(operation="get-scoring", campaign_id=...)` returns whether scoring is on. Scores are on each contact as `qualityScore`.
+- Run (manual only, no automatic pass): `campaign_processing(operation="run-scoring", campaign_id=..., contact_ids=..., limit=...)`. Only qualified contacts; default limit 100, max 1000; ineligible ids count as skipped.
+- Read: `campaign_processing(operation="get-scoring", campaign_id=...)` returns whether scoring is on. Scores are on each contact as `qualityScore`.
 - The score uses the qualification fields plus company context. An optional `scoring` prompt with `scoring_criteria` adds tuning ("what makes a lead good or bad").
 
 Editing the qualification prompt clears prior qualification results, so contacts are evaluated again. On a campaign that already has results, that write answers 409 with the impact first: show it and ask which they want. `confirm` set to true clears the results and runs every lead again; on an update, `keep_existing_output=true` keeps what leads have and uses the new prompt from now on. Never set either up front.
@@ -82,7 +82,7 @@ Say the cost before you run a step on more than a handful of contacts. Never sta
 | Search import, then enrichment (email finding and verification) | Credits |
 | `campaigns(operation="resume")` on a Draft campaign and the AI workflows it starts | AI work: the plan's AI limit, or credits on a plan without one |
 | `prompts(operation="test", ...)` | AI work per sample |
-| `campaigns(operation="run-scoring", ...)` | AI work per contact |
+| `campaign_processing(operation="run-scoring", ...)` | AI work per contact |
 
 **Quote the campaign before it spends.** `billing(operation="credit-estimates-create", client_id=..., kind="campaign", campaign_id=318)` prices the campaign as it is configured; add `target_leads=500` to price another lead count, and use `kind="leads"` with `lead_count=500` before the campaign exists. It charges nothing. Never work a price out yourself.
 
@@ -101,8 +101,8 @@ Ways to spend less:
 - **Low qualification rate (under 25%)**: review the criteria with knowledge-setup's `qualification` playbook (they may be too strict), broaden the search filters with the ken-search skill, or sample-test on imported contacts (`prompts(operation="test", campaign_id=..., flow="qualification")`, which spends AI work).
 - **Segment writes fail**: names must be unique, and Default is never renamed or deleted. Percentage weights sum to 100. An AI segment saves without a description but is then matched on its name alone, so always write one.
 - **A prompt write fails**: the prompt text cannot be empty, and every create takes `flow` and `campaign_id` or `segment_id` (pass both for a per-segment prompt). A 409 with an impact preview means the write would refresh AI results: show it and ask which they want. `confirm` set to true clears the results and runs every lead again; on an update, `keep_existing_output=true` keeps what leads have and uses the new prompt from now on. Never set either up front.
-- **Variables exist but nothing generates**: workflow 2 is not attached (`campaign_flow(operation="list-ai-workflows")`). Attach it as in AI workflows above.
-- **Workflows do not start**: read `checks` from `campaign_flow(operation="get-workflow-readiness", campaign_id=...)`. Every AI variable the copy uses needs a prompt, `{{Subject Line}}` included (knowledge-setup `prompt-writer`).
+- **Variables exist but nothing generates**: workflow 2 is not attached (`campaign_processing(operation="list-ai-workflows")`). Attach it as in AI workflows above.
+- **Workflows do not start**: read `checks` from `campaign_processing(operation="get-workflow-readiness", campaign_id=...)`. Every AI variable the copy uses needs a prompt, `{{Subject Line}}` included (knowledge-setup `prompt-writer`).
 - **Wait days look wrong in the dashboard**: check the stored `waitDays` first (`0, 3, 4, 4` for send days 0/3/7/11). Never shift stored values to match the UI (`enums.md`, Wait days).
 
 Lifecycle calls (launch, pause, resume, archive) run only on the user's explicit request, and launch is the user's decision after verify passes. Never set `status` through `campaigns(operation="update")`.
