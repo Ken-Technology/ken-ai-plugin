@@ -51,13 +51,13 @@ Hey {firstName},
 Want me to send the setup for {company}?
 
 Best,
-{sender_first_name} {sender_last_name} - Founder at [Acme](https://acme.com)
+{sender_first_name} {sender_last_name} - [Acme](https://acme.com)
 
 {{PS Line}}
 ```
 
 ```
-<p>Hey {firstName},</p><p><br /></p><p>{{First Line}}</p><p><br /></p><p>30+ clinics use this to cut no-shows in half. Most saw it inside the first month, without changing their booking system.</p><p><br /></p><p>Want me to send the setup for {company}?</p><p><br /></p><p>Best,<br />{sender_first_name} {sender_last_name} - Founder at <a href="{{tracking_link:116}}">Acme</a></p><p><br /></p><p>{{PS Line}}</p>
+<p>Hey {firstName},</p><p><br /></p><p>{{First Line}}</p><p><br /></p><p>30+ clinics use this to cut no-shows in half. Most saw it inside the first month, without changing their booking system.</p><p><br /></p><p>Want me to send the setup for {company}?</p><p><br /></p><p>Best,<br />{sender_first_name} {sender_last_name} - <a href="{{tracking_link:116}}">Acme</a></p><p><br /></p><p>{{PS Line}}</p>
 ```
 
 `Best,` and the name line are consecutive lines (one newline), so they share a paragraph joined by `<br />`. Only blank lines get the `<p><br /></p>` separator.

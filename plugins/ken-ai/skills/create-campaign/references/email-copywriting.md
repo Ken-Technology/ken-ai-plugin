@@ -28,7 +28,7 @@ Every email must pass this list before it is saved; fix a failing email first. e
 2. **Spintax is `{spin:a|b}`, and only that.** 2 to 20 options split by `|`, every brace closed, no nesting; an option may hold a lead variable or an AI variable. Use it only when the user wants wording to vary between leads, and keep options to a few words: the lint counts every option's words toward the word bands. Where the workspace's `spintax_send` is off (the default is on), launch refuses with `spintax_send_disabled`, so remove it. A bare `{a|b}` is not spintax: the sequence save reads it as a lead variable with a fallback and rejects it. The only legitimate `{x|y}` outside a spin block is a listed lead variable with a short plain fallback, such as `{firstName|there}`.
 3. **No em-dashes** (and no en-dashes) anywhere in subject or body. Use the simple keyboard dash `-`.
 4. **Subject is 1-60 characters** on every step, follow-ups included.
-5. **Body is 40-180 words**, counted on the whole body (greeting through signature and PS). The word bands below (Email 1 50-80 static words, follow-ups 30-60) are stricter at the top; at the bottom, count the whole body: the greeting and the two-line signature add about 9 words, so a close under about 32 static words with no PS fails.
+5. **Body is 40-180 words**, counted on the whole body (greeting through signature and PS). The word bands below (Email 1 50-80 static words, follow-ups 30-60) are stricter at the top; at the bottom, count the whole body: the greeting and the two-line signature add about 7 words, so a close under about 34 static words with no PS fails.
 6. **At most 1 link per email**, counting raw URLs, markdown links, an address typed as text (count that one yourself: the lint does not) and the signature company link.
 7. **No unresolved placeholders:** no square-bracket stand-ins (`[Company]`, `[Name]`, `[First Line]`), no `TODO` / `TBD`, and no double-brace token other than a declared `{{Title Case}}` AI variable or an existing `{{tracking_link:ID}}` in a live body. Never hand-write a new tracking token: the push inserts it.
 
@@ -136,9 +136,10 @@ Rewrite any sentence that cannot start with them, their team, their initiative, 
 - Every email signs off with a two-line block using sender variables, never a hard-coded name:
   ```
   Best,
-  {sender_first_name} {sender_last_name} - Founder at [Client Company](https://client-site.example)
+  {sender_first_name} {sender_last_name} - [Client Company](https://client-site.example)
   ```
-  Signoff by reader: `Best regards,` for enterprise, finance and legal; `Best,` or `Cheers,` for SaaS and technical buyers; `Cheers,` for startups and creative teams (`Regards,` also works). The title, company name and URL are literal client values from context; the sender variables resolve to the sending mailbox at launch.
+  Signoff by reader: `Best regards,` for enterprise, finance and legal; `Best,` or `Cheers,` for SaaS and technical buyers; `Cheers,` for startups and creative teams (`Regards,` also works). The company name and URL are literal client values from context; the sender variables resolve to the sending mailbox at launch.
+- **No title unless it is stated:** a campaign sends from many people's inboxes, so the signature names no job title. Put one before the company (`- <their title> at [Client Company](...)`) only when the plan, the sender's own profile or approved company context states it for the person who sends. A title the context gives someone else, the founder included, is not the sender's. In copy for one named person who sends it all, use that person's own stated title.
 - `{sender_signature}` is deprecated: never write it in new copy.
 - **Company name as a link (default):** link the client company to its root domain (deep link when it fits better). That link is the email's one link, so write the name plain in an email whose CTA needs a link. In a campaign that sends as plain text, write the name plain and, when this is the email's one link, its address as text on the next line (`client-site.example`).
 - Placement: after the CTA. A PS variable goes on its own line after the signature. No taglines, phone numbers, proof lines, or extra sender variables.
