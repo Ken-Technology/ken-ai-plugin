@@ -80,7 +80,7 @@ The answer's `follow_up` holds its `scheduled_message_id` and `send_at`. To stop
 When the person is in a live campaign (`compose-context` shows a campaign with `sequenceState` `active`), the email changes nothing there: tell the person, and ask whether to pause their sequence. Pass `pause_sequences=true` only when they say yes, and only where `canPauseSequences` is true: without Campaigns edit, the launch permission and lead pausing, the send is refused with `403 forbidden` and nothing is sent. The answer's `paused_contact_ids` lists the campaign contacts paused (empty when the person is in no live campaign).
 
 - It pauses at once, also with `send_at`: the sequence stops when the email is queued, and stays paused if the email is cancelled or fails. Tell the person.
-- `warnings` with `pause_sequences_failed`: the email stands, but a sequence may still run. Do not send again. Pause them with `search(operation="contacts-bulk-pause", ids=[...])`, using the `contactId` of each campaign `compose-context` lists.
+- `warnings` with `pause_sequences_failed`: the email stands, but a sequence may still run. Do not send again. Pause them with `contacts(operation="contacts-bulk-pause", ids=[...])`, using the `contactId` of each campaign `compose-context` lists.
 - A replay's answer carries no `paused_contact_ids`: the first call paused them, and the replay pauses nothing.
 
 ## Retries

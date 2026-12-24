@@ -68,7 +68,7 @@ Reading the results:
 - **Cost**: each row returned counts as extended-data use. Count with `"pageSize": 1`, and page only as far as the user needs: send each page's `searchAfter` back unchanged while `hasMore` is true.
 - `totalIsApproximate` true means `totalResults` is an estimate: say so when you give the number.
 - There are no facets on this source: skip the Facets step.
-- A row with `kenId` 0 is only in this source: `get-person` cannot open it. Import it with `contacts(operation="contact-imports-create", source="search", campaign_id=..., contacts=[...])`, carrying its `linkedInUrl`, `searchToken`, `fullName`, `companyName` (its `currentCompanyName`), `companyDomain` or `companyLinkedInUrl`, `rowKey`, and `rowSource` set to its `source`. The import drops a row without a name and a company.
+- A row with `kenId` 0 is only in this source: `get-person` cannot open it. Import it with `contact_imports(operation="contact-imports-create", source="search", campaign_id=..., contacts=[...])`, carrying its `linkedInUrl`, `searchToken`, `fullName`, `companyName` (its `currentCompanyName`), `companyDomain` or `companyLinkedInUrl`, `rowKey`, and `rowSource` set to its `source`. The import drops a row without a name and a company.
 - `data.fallback` on a page whose rows have `source` `"kenso"`: Kenso Search answered in place of the extended data, without the filters in `droppedFilters`. Say so in one line.
 - `data.fallback` on a page of `"extended"` or `"both"` rows, or none, with `hasMore` true: the list paused partway. Say that it paused, not that these are Kenso Search's rows. To go on, send the `searchAfter` this page returned, after `resetAt` when it is set, or in about a minute when `reason` is `unavailable` and `resetAt` is null.
 
