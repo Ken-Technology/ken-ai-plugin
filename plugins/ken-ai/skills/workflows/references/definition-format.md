@@ -518,7 +518,7 @@ In the three campaign steps a carried key new to the campaign joins its catalog 
 - `slots` maps slot names to values the fill starts with, usually references such as `{"intro": "{{grade.body}}"}`. Each is checked against the slot's schema (a bad value fails that slot, which shows its fallback), unknown slots are dropped with a warning, a recipe step whose every slot is given is skipped, and later prompts read the given values.
 - The run waits for the fill up to `waitMinutes` (default 30, at most 120); past it the step fails.
 - A page that is ready (every grade passed) gets the person's link: the output has `status` `ready`, `assetId`, `state`, `url`, `previewUrl`, `slotStatus` and `charged` (true when this link was the page's first and published it). A page that needs review or failed gets no link: the step fails with `page_needs_review` (`status` `needs_review` with `message` stays in its output), so put `"onFailure": "continue"` and a branch on `{{<id>.status}}` before a send that needs `{{<id>.url}}`.
-- Studio charges it, not the run: the fill's data and model credits plus 1 credit for the page's first link, which the estimate shows as a `chargedBy: "studio"` line. A test run returns `exampleOutput` and fills nothing. It needs the `studio` and `accounts` features.
+- Studio charges it, not the run: the fill's data and model credits plus 1 credit for the page's first link (none where the workspace's AI limit pays for AI), which the estimate shows as a `chargedBy: "studio"` line. A test run returns `exampleOutput` and fills nothing. It needs the `studio` and `accounts` features.
 
 ### Events, podcasts and social
 
