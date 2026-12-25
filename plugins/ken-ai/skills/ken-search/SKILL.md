@@ -1,11 +1,11 @@
 ---
 name: ken-search
-description: Create and validate people-search filters for the 250M+ contact database and persist them as a saved search bound to the campaign.
+description: Create and validate people-search filters for the database of 600M+ profiles and persist them as a saved search bound to the campaign.
 ---
 
 # Lead Search Skill
 
-Build people-search filters for the Kenso contact database (250M+ people), check that the lead count fits the campaign, and save the filters as a saved search.
+Build people-search filters for the Kenso contact database (600M+ profiles), check that the lead count fits the campaign, and save the filters as a saved search.
 
 ## Inputs
 
