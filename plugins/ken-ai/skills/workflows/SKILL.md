@@ -219,10 +219,10 @@ Then open `references/runs.md`: result and run statuses, how to recover a run (`
 ## Rules
 
 - Show the cost before every publish and every run on records, and set or confirm a spend limit before you publish. State only the credits, dollars and AI-limit percent the tools return.
-- Keep `approval: "required"` on every send step (`send.email@1`, `send.linkedin@1`, `send.whatsapp@1`, `send.imessage@1`, `send.facebook@1`, `send.instagram@1`, `reply.draft_in_thread@1`) and on every `browser.run@1` step with `canSubmit: true`: a person approves each one.
-  - Set `"auto"` on `send.linkedin@1`, `send.whatsapp@1` or `send.imessage@1` only when the user asks for automatic sends and the workspace has the `workflows_auto_send` flag. Without the flag it stays `"required"`, whatever the user asks.
+- Keep `approval: "required"` on every send step (`send.email@1`, `send.linkedin@1`, `send.whatsapp@1`, `send.imessage@1`, `send.text@1`, `send.facebook@1`, `send.instagram@1`, `reply.draft_in_thread@1`) and on every `browser.run@1` step with `canSubmit: true`: a person approves each one.
+  - Set `"auto"` on `send.linkedin@1`, `send.whatsapp@1`, `send.imessage@1` or `send.text@1` only when the user asks for automatic sends and the workspace has the `workflows_auto_send` flag. Without the flag it stays `"required"`, whatever the user asks.
   - Never set it yourself on an email, a reply or a submitting browser step: where the workspace allows it, that goes out with no person reading it. The meeting reminder templates come with it set: tell the user before you publish one.
-  - `send.facebook@1` and `send.instagram@1` wait for a person whatever their `approval`. So does an iMessage text that would answer the person in a conversation or go to a person who said no on any channel.
+  - `send.facebook@1` and `send.instagram@1` wait for a person whatever their `approval`. So does an iMessage text that would answer the person in a conversation or go to a person who said no on any channel, and a `send.text@1` text to someone in a conversation or who has already written on that channel.
 - `logic.wait_for_event@1` on `reply.received` also resolves on a 1:1 email, LinkedIn, WhatsApp or iMessage reply from the person in a person run, with `channel` in the event (`"match": {"channel": "whatsapp"}` waits for one channel). An iMessage reply Kenso could not class (a photo, voice memo or file with no words) is `unclassified`, so a wait that matches a class (`"match": {"classification": "interested"}`) does not resolve on one.
 - A campaign workflow on a client's campaign decides who that campaign sends to. Publishing, unpublishing or bulk-cancelling one needs a yes that names that client, with its source (who said it, where and when).
 

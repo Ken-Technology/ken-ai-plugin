@@ -50,7 +50,7 @@ A send step whose text is written (an email `body`, or `text` on another channel
 
 - **Approved:** it sends where sending is on for the workspace, and the step succeeds with status `sent`. A sent message costs one send credit.
 - **Skipped or deleted by a person:** the step ends with status `skipped` or `deleted` and charges nothing.
-- **Failed to send:** the touch stays in Today for a retry, and the step keeps waiting. `send.imessage@1` instead ends and succeeds on every outcome, a failed one too: branch on its `status` and `reason`.
+- **Failed to send:** the touch stays in Today for a retry, and the step keeps waiting. `send.imessage@1` and `send.text@1` instead end and succeed when the touch is sent, skipped, deleted or failed: branch on the step's `status` and `reason`.
 - **No send in 14 days:** the step fails with `wait timed out: touch.sent` and charges nothing.
 - **Refused by the workspace's Contact limits:** no touch is created. The step succeeds at once with status `skipped`, `reason` `contact_limit`, the `rule` and `nextAllowedAt`; it charges nothing and the run goes on.
 - **Refused only by the send window's day rule** (`agent_send_window`): the touch is created for the window's start (Monday to Friday at 08:00 America/New_York by default) on the next allowed day, at most a week out. The output's `deferredUntil` says when, and the 14 days count from then. Refused again at that time, the step skips as above.
