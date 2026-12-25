@@ -63,7 +63,7 @@ Group the human replies into situations. `references/situations.md` has what to 
 | Pushes back | `objection` or `negative` |
 | No thanks | `negative` or `not_interested` |
 
-Read the newest inbound message before you trust its label. `replies(operation="threads-batch-messages", thread_ids=["thr_...", "thr_..."])` reads up to 50 email threads a call, oldest message first. Use `threads(operation="list-messages", thread_id="thr_...")` for each LinkedIn or other non-email thread (the call lists them in `data.failed`), and for every thread when the batch call is not in your tools. Use each message's `extractedText`, the contact's own words without the quoted history and signature.
+Read the newest inbound message before you trust its label. `thread_messages(operation="threads-batch-messages", thread_ids=["thr_...", "thr_..."])` reads up to 50 email threads a call, oldest message first. Use `threads(operation="list-messages", thread_id="thr_...")` for each LinkedIn or other non-email thread (the call lists them in `data.failed`), and for every thread when the batch call is not in your tools. Use each message's `extractedText`, the contact's own words without the quoted history and signature.
 
 When a label is wrong, fix it (reports and the To Reply tab follow it) and tell the user each one you changed:
 
@@ -76,7 +76,7 @@ Interest values: `interested`, `not_interested`, `negative`, `automated`, `uncla
 For each thread that needs an answer:
 
 1. Read the whole thread, as in Step 2. Answer every question the contact asked, in the order they asked.
-2. Check for a draft first: `threads(operation="get-draft", thread_id="thr_...")`. A 404 means there is none. If a person wrote the draft, leave the thread and tell the user.
+2. Check for a draft first: `thread_messages(operation="get-draft", thread_id="thr_...")`. A 404 means there is none. If a person wrote the draft, leave the thread and tell the user.
 3. Find a template that fits: `replies(operation="reply-templates-list", channel="email")`, then `replies(operation="reply-templates-get", reply_template_id=12)`. Fill its tokens, such as `{firstName}`, from the thread and contact yourself, and never save or send one unfilled.
 4. When Knowledge is on, read the writing style and what the workspace says about its offer and prices once per session: `knowledge(operation="context", purpose="answer cold email replies about pricing and meetings")`. When the thread has an `accountId`, add `account_id` for that account's files and history. Use only what the pack says.
 5. Write the draft: short, in the sender's voice, one clear next step. Kenso can write a first version, which it does not save: `threads(operation="suggest", thread_id="thr_...", action="custom", tone_or_instruction="Answer the pricing question from the Starter template and offer two times")`. Check it against the rules before you use it.
@@ -122,7 +122,7 @@ The person sends from `https://app.ken.so/<workspace id>/inbox`, or approves one
 ## Step 6 - Nudge the yeses that went quiet
 
 1. List the yeses: `threads(operation="list", interest="interested", limit=100)`. A row shows the contact's newest reply, not your answer.
-2. Read them 50 a call with `replies(operation="threads-batch-messages", thread_ids=[...])`, never one `list-messages` call per thread.
+2. Read them 50 a call with `thread_messages(operation="threads-batch-messages", thread_ids=[...])`, never one `list-messages` call per thread.
 3. Keep a thread when its last message is yours (`direction` `outbound`) and 3 or more days old (or the gap the user names). When the contact wrote last, it is Step 1's work.
 4. Check they have not booked: `bookings(operation="bookings-list", campaign_id=4410, start_after="2026-10-01T00:00:00Z")` and match the booker's email.
 5. Draft one short nudge per thread with a concrete time or the booking link (Step 4), save it as in Step 3, and hand it over as in Step 5.
