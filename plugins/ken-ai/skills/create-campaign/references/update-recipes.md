@@ -158,7 +158,7 @@ Read the live sequence first. Write per segment with `segment-email-sequences-re
 
 The step array **replaces the set**: a step without `id` is created, a present `id` is updated, and a live step you leave out is deleted. The read and the write use the same shape, so send each kept step back as you read it and change only what the edit needs.
 
-Carry these from the read on every step you send back: `isActive`, `openTrackingEnabled`, `handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro`, and `studioTemplateVersionId` when the step has one. A step sent without `handwrittenEnabled` turns the handwritten letter off, and without `studioTemplateVersionId` unpins its Studio template. A handwritten step's body above the `{sender_signature}` line or the unsubscribe link takes no links, and neither does `handwrittenIntro` (the save fails with 400); put links after the `{sender_signature}` line. A typed sign-off without `{sender_signature}` is part of the letter.
+Carry these from the read on every step you send back: `isActive`, `handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro`, and `studioTemplateVersionId` when the step has one. A step sent without `handwrittenEnabled` turns the handwritten letter off, and without `studioTemplateVersionId` unpins its Studio template. A handwritten step's body above the `{sender_signature}` line or the unsubscribe link takes no links, and neither does `handwrittenIntro` (the save fails with 400); put links after the `{sender_signature}` line. A typed sign-off without `{sender_signature}` is part of the letter.
 
 ```python
 current = email_sequences(operation="segment-email-sequences-get", segment_id=<segment_id>)
@@ -175,7 +175,6 @@ steps = [
         "waitDays": 0,                 # days BEFORE this email; standard 0/3/4/4
         # carry every field below from the read
         "isActive": True,
-        "openTrackingEnabled": <bool>,
         "handwrittenEnabled": <bool>,
         "handwrittenBackground": <str or None>,
         "handwrittenIntro": <str or None>,
@@ -195,7 +194,7 @@ snake_case names (`step_order`, `wait_days`, ...) are accepted too. Keep the des
 
 The response may carry `data.contentWarnings` (for example more than 2 distinct links in a cold step, or link text that reads as a web address). The save still succeeds: show the warnings to the user and fix them in the copy.
 
-**Post-verify:** get the sequence again: count steps, spot-check `body`, check `waitDays` against the intended send days, and confirm `openTrackingEnabled` and `handwrittenEnabled` did not change.
+**Post-verify:** get the sequence again: count steps, spot-check `body`, check `waitDays` against the intended send days, and confirm `handwrittenEnabled` did not change.
 
 ## 6. AI personalization variables (flow 2, per segment)
 

@@ -83,7 +83,6 @@ Best,
 | `bodyFormat` / `body_format` | `plain` for copy written here; `markdown`; `html` only for full HTML emails |
 | `waitDays` / `wait_days` | Days before this step sends; Email 1 is 0 |
 | `isActive` | Carry over, so a paused variant stays paused. New steps send `true` |
-| `openTrackingEnabled` | Carry over. It changes no send: campaign emails carry no open pixel (deliverability rule 1) |
 | `handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro` | Carry all three over; omitting them turns the handwritten letter off |
 | `studioTemplateVersionId` | Carry over when set; omitting it unpins the Studio template and the step sends its stored body |
 

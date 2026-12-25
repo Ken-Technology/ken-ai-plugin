@@ -108,7 +108,6 @@ Read with `email_sequences(operation="segment-email-sequences-get", segment_id=.
 | `bodyFormat` | `plain` for copy you author, even with `<p>` and links; `markdown`; `html` only for full HTML emails (needs the workspace's `html_steps` feature). In numbers 1 = Plain, 2 = Markdown, 3 = Html |
 | `waitDays` | See Wait days |
 | `isActive` | An inactive variant does not send. Carry it from the read, so a paused variant stays paused |
-| `openTrackingEnabled` | Changes no send: campaign emails carry no open pixel (deliverability rule 1) |
 | `handwrittenEnabled` | The body above the signature or unsubscribe line goes out as a handwritten letter image (needs the workspace flag `handwritten_letters`). Omitting it turns the letter off |
 | `handwrittenBackground` | Letter paper: `walnut` (also null), `linen`, `kraft`, `marble`, `deckle` or `notepad` |
 | `handwrittenIntro` | One-line intro above the letter, at most 200 characters, no links |
