@@ -48,7 +48,7 @@ Reference for the reply-handling skill. Ids: threads are `thr_`, messages `msg_`
 
 ## Drafts
 
-- `threads(operation="get-draft", thread_id="thr_...")`: 404 when there is none.
+- `thread_messages(operation="get-draft", thread_id="thr_...")`: 404 when there is none.
 - `threads(operation="replace-draft", thread_id="thr_...", body="...")`: saves your draft. A person's draft is never replaced: the result then has `kept_person_draft: true`. An empty body deletes your draft.
 - `threads(operation="delete-draft", thread_id="thr_...")` deletes any draft, a person's too. Use it only when the user asks to discard the draft.
 - `threads(operation="suggest", thread_id="thr_...", action="rewrite", draft="...")`: actions are `rewrite`, `simplify`, `shorten`, `lengthen`, `tone`, `custom`, `continue` and `draft_from_chip`. `tone` and `custom` read `tone_or_instruction`. It saves and sends nothing. It needs Inbox edit and the Ask feature.
