@@ -119,7 +119,6 @@ The import skips people already in the campaign. Then hand it over: the person r
 
 - `parameters` is a JSON string with camelCase keys. Read the exact fields and defaults before you write one: `triggers(operation="trigger-schemas-list")`. Unknown keys are rejected. Funding-round search keys (`reportedWithinDays`, `amountRaisedUsd`) differ from the trigger's (`raisedWithinDays`, `minRaisedUsd`).
 - The campaign must be in Trigger mode. `switch_campaign_to_trigger=True` switches a Batch campaign in the same call, and a Trigger campaign never goes back to Batch: pass it only when the user agreed to that.
-- Leave `tier` out: it is deprecated and has no effect. Every trigger fires at the same speed.
 - A new trigger is active at once. People it adds to a Draft campaign are not emailed until a person launches the campaign.
 
 **Capacity.** Read `triggers(operation="trigger-capacity-get", campaign_id=8123)`. A daily cap is volume: set it with `triggers(operation="trigger-capacity-update", campaign_id=8123, daily_cap=25)` only when the user gave the number, and on a client's campaign only with a yes that names that client.
