@@ -33,7 +33,7 @@ Ask for the goal in one of two terms: people to reach a month (and emails per pe
 - `domain_orders(operation="sending-plans-create", people_per_month=1500, emails_per_person=3, mix={"google": 0.67, "microsoft": 0.33})`
 - `domain_orders(operation="sending-plans-create", emails_per_day=500, mix={"google": 0.67, "microsoft": 0.33})`
 
-Always pass that `mix` (Google and Outlook 2:1, as in rule 6) unless the user asks for other shares, which add up to 1. Without it the plan can add Azure lines, or SMTP lines, which a domain order refuses where the workspace has Sending volume.
+Always pass that `mix` (Google and Outlook 2:1, as in rule 6) unless the user asks for other shares, which add up to 1. Without it the plan can add Azure lines, or SMTP lines where the workspace does not have Sending volume.
 
 The plan adds only what the workspace's current inboxes do not cover (`emailsPerDay.toAdd`), and buys nothing. To change it, call it again with another goal or mix: never adjust its numbers by hand, and never size in prose. Optional: `inboxes_per_domain` (only when the user asks), `domains` (names already picked, with `provider`, `kind` `register` or `import`, and `quote_usd_cents` from the domain search) and `senders`.
 
