@@ -52,7 +52,7 @@ While the workspace's `workflows_runtime` flag is off, a test answers 404 `Workf
 - `timedOut` true: the run is still going. Poll `workflow_runs(operation="get", client_id=..., run_id=5531)` until its status is `succeeded`, `failed` or `cancelled`, then call `workflow_builder(operation="test", client_id=..., workflow_id=12, run_id=5531)` to record the pass.
 - The run ended `failed` or `needs_attention`: read its trace (`references/runs.md`), fix the draft, test again.
 
-A pass is tied to the draft's `definitionHash`: any edit means test again.
+A pass belongs to the definition the run tested (`definitionId`): any edit except to the `plain` words, a rename included, means test again.
 
 ## The publish gate
 
