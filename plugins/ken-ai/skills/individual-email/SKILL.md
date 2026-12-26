@@ -19,7 +19,7 @@ Kenso:
 
 - **Picks the inbox.** Leave `sender_inbox_id` out: Kenso sends from the shared cold inbox that last emailed this person, else from one with room today, those whose placement tests reach the inbox first and those that land in spam last. The answer's `data.inbox` says which: `email`, `pickedBy`, `reason` and `sendsLeftToday`. Pass `sender_inbox_id` only when the person names an inbox.
 - **Signs it.** The sending inbox's signature goes under the body. Do not write a sign-off name or a signature into the body. Pass `signature="none"` only when the person wants no signature.
-- **Sends at once.** There is no draft and no approval step, and the send window does not hold it. Call it only once the email says what the person wants.
+- **Sends at once.** There is no draft and no approval step, and the send window does not hold it. An answer with `scheduled_message_id` has not gone yet (see Send later). Call it only once the email says what the person wants.
 
 ## Before you send
 
@@ -60,6 +60,8 @@ replies(operation="threads-create", to="ana@example.com", subject="Pilot next st
 The answer is the queued email, not a thread: `scheduled_message_id`, `send_at` and `data.status` (`scheduled`). With no `sender_inbox_id`, Kenso picks the inbox when it sends. To stop it before it goes, `threads(operation="cancel", scheduled_message_id=41)`. Where send later is off, the tool refuses `send_at` and sends nothing: tell the person, and send it now only if they say so.
 
 The same call again answers that queued email as it is now. `data.status` `cancelled` or `failed` means nothing goes out: to queue it again, pass a new `idempotency_key`.
+
+**Queued without `send_at`.** A call without `send_at` can answer with a queued email too: `scheduled_message_id`, `send_at` and `data.status` (`scheduled`). It goes without a card because the person you work for turned on "Let these go alone". It has not been sent: it waits 15 minutes in Needs you, where they can cancel it. Tell them that, with the time it goes, and do not send it again. Cancelling it, there or with `threads(operation="cancel", ...)`, also turns "Let these go alone" off, so cancel one only when they ask.
 
 **When they write first.** A queued email is not sent when the person writes to the workspace by email before it goes: a new email to an inbox Kenso reads, or a reply to a campaign or to another email. An out-of-office does not count. The email fails with `failure.code` `replied` and keeps its draft. Read their message and tell the person you work for. Then answer it in its thread, or, if they still want this email sent, queue it again with a new `idempotency_key`: only a message that comes after the new queueing stops it.
 
