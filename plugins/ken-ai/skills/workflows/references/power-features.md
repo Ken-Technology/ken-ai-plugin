@@ -553,7 +553,9 @@ Both steps are free and run for real in a test.
 
 - `strategy` is `round_robin`, `least_loaded` (fewest picks in the last 7 days) or `random`.
 - It picks from `members` (ids) and `roles` (`admin`, `editor`, `member`, `client`, `network_member`), up to 50 candidates; with neither, from every member who can edit workflows.
+- `prefer` is a member id or a reference such as `{{lead.ownerMemberId}}`: when that person is an active member who fits `members` and `roles` (with neither, who can edit workflows), the step returns them, Kenso staff included, and spends no turn; otherwise it picks as if `prefer` were left out.
 - Steps of one workflow with the same `key` share one rotation.
+- `ifNone` says what happens when there is nobody to pick: `wait` (the default) holds the run in Needs attention and tries again until there is, whatever `onFailure` says; `fail` fails the step, so with `"onFailure": "continue"` the run goes on and `{{owner.memberId}}` is empty.
 - The output is `memberId`, `name` and `email`.
 
 `notify.email@1` emails workspace members, never a lead:
