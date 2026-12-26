@@ -52,7 +52,7 @@ At most 256 KB, 200 steps (for-each bodies counted), 1,000 `next` links (branch 
 |---|---|
 | `id` | required, unique among the plain steps and the When line (`plain_duplicate_id`; a blank one is `invalid_id`). Steps are `p1`, `p2`, ... and an id is never reused; the When line's is `when`. |
 | `text` | required, not blank (`plain_empty_text`). What the person wrote. |
-| `compiledTo` | the engine ids the step became: `trigger` (or an `additionalTriggers` id) for a source or When step, otherwise step ids, for-each body steps included. Each must exist (`plain_unknown_ref`). An engine step belongs to at most one plain step; a source to the When line plus at most one other plain step (`plain_duplicate_owner`). Absent or empty: not compiled yet. |
+| `compiledTo` | the engine ids the step became: a data source's id for a source or When step (`trigger` names the first source, whatever its own id), otherwise step ids, for-each body steps included. Each must exist (`plain_unknown_ref`). An engine step belongs to at most one plain step; a source to the When line plus at most one other plain step (`plain_duplicate_owner`). Absent or empty: not compiled yet. |
 | `summary` | optional one-line reading of what the step does. |
 | `pinned` | optional. `true` when the config was written by hand (JSON, a `code.run@1` step): Ken never recompiles it, and its text only describes it. |
 | `mode` | optional. `compiled` (the default; leave it out) or `judgment` (one `ai.agent@1` step follows the text each run). Anything else is `plain_invalid_mode`. |

@@ -192,7 +192,7 @@ A test proves the workflow only when the record reaches the last step:
 3. A run that `succeeded` while a `logic.filter@1` step's `output` is `{"passed": false}` and the steps after it are `skipped` **stopped** at that filter. A stop is not a pass, whatever `testPassed` and `publishPassRecorded` say. Compare the filter's `input` with the value the record should have. A record that should have passed means the filter reads a wrong field or value (a misspelled output name renders empty): fix that step. A record that rightly failed: test another one.
 4. A branch: reach every arm that ends in an action once. Steer with `pinned_outputs` on the deciding step only, then finish with one test without pins (`references/test-and-publish.md`).
 
-`timedOut` true means the run is still going: poll `workflow_runs(operation="get", ...)` until it is `succeeded`, `failed` or `cancelled`, then call the test again with `run_id=5531` to record the pass. A pass is tied to the draft's `definitionHash`, so any edit means test again, and never edit the draft while a test runs.
+`timedOut` true means the run is still going: poll `workflow_runs(operation="get", ...)` until it is `succeeded`, `failed` or `cancelled`, then call the test again with `run_id=5531` to record the pass. A pass belongs to the definition the run tested (`definitionId` in its answer; pass it to publish as `expected_definition_id`). Any edit except to the `plain` words saves a new one (a rename too), so test again, and never edit the draft while a test runs.
 
 Done when `publishPassRecorded` is true on the current draft and the run you read reached the last step.
 
