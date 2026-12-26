@@ -171,7 +171,7 @@ steps = [
         "name": "Email 1",
         "subject": "{{Subject Line}}",
         "body": "<p>...</p>",          # HTML per html-serializer.md
-        "bodyFormat": "plain",         # plain for copy you author; html only for full HTML emails (html_steps feature)
+        # bodyFormat: leave it out; on a step that reads html, send "html" back
         "waitDays": 0,                 # days BEFORE this email; standard 0/3/4/4
         # carry every field below from the read
         "isActive": True,

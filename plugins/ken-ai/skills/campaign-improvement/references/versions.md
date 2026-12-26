@@ -20,7 +20,7 @@ The detail behind Steps 5 and 6 of `campaign-improvement`. A campaign has one em
 | `id` | Keeps the step as the same step. A step sent with no id is a new step. |
 | `stepOrder` | The step's place in the sequence. |
 | `variant` | `a` to `d`. Omitted means `a`. |
-| `name`, `subject`, `body`, `bodyFormat` | The copy. `bodyFormat` omitted means `plain`. |
+| `name`, `subject`, `body`, `bodyFormat` | The copy. Send `bodyFormat` back when it reads `html`; left out it means `plain`. |
 | `waitDays` | Days after the previous step. |
 | `isActive` | A paused variant stays paused only if you send `false`. |
 | `handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro` | A step sent without them turns its handwritten letter off. |
@@ -30,7 +30,7 @@ A step you leave out of the list leaves the live sequence.
 
 Example, changing only step 3's body on a three-step segment:
 
-`email_sequences(operation="segment-email-sequences-replace", segment_id=7, steps=[{"id": 901, "stepOrder": 1, "variant": "a", "subject": "<step 1 subject as read>", "body": "<step 1 as read>", "bodyFormat": "plain", "waitDays": 0, "isActive": True, "handwrittenEnabled": False}, {"id": 902, "stepOrder": 2, "variant": "a", "subject": "", "body": "<step 2 as read>", "bodyFormat": "plain", "waitDays": 3, "isActive": True, "handwrittenEnabled": False}, {"id": 903, "stepOrder": 3, "variant": "a", "subject": "", "body": "<the approved new step 3>", "bodyFormat": "plain", "waitDays": 4, "isActive": True, "handwrittenEnabled": False}])`
+`email_sequences(operation="segment-email-sequences-replace", segment_id=7, steps=[{"id": 901, "stepOrder": 1, "variant": "a", "subject": "<step 1 subject as read>", "body": "<step 1 as read>", "waitDays": 0, "isActive": True, "handwrittenEnabled": False}, {"id": 902, "stepOrder": 2, "variant": "a", "subject": "", "body": "<step 2 as read>", "waitDays": 3, "isActive": True, "handwrittenEnabled": False}, {"id": 903, "stepOrder": 3, "variant": "a", "subject": "", "body": "<the approved new step 3>", "waitDays": 4, "isActive": True, "handwrittenEnabled": False}])`
 
 ## What the replace can refuse or warn
 
