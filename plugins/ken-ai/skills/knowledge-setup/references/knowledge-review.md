@@ -20,6 +20,13 @@ The workspace's review mode decides what goes live by itself. Read it with `know
 | `exceptions` (the default) | Pricing and commercial terms, a person's own preferences, and company-wide facts and files. Facts from the workspace's own website, social posts or picked Notion pages go live, unless they are about its products, proof or competitors. The rest goes live once Kenso's checks pass, with undo. A skill Ken drafts is added too, private and off until its owner turns it on. |
 | `auto` | Pricing. Company-wide changes and preferences go live too, except while the auto-approve pause holds. A share of them (the spot-check rate) comes back to Review as spot checks. |
 
+Kenso is switching workspaces one by one to facts that settle without a person. In a switched one, under `exceptions` and `auto`:
+
+- The workspace's own website, social posts, picked Notion pages and files a teammate uploaded make company-wide facts, prices included.
+- What someone said in a reply or a call, or what research found, goes live only on that account, deal or person, with its source label. A price in it is what they said, not the workspace's price: never quote it as the workspace's own, and never move it to a company file without a person's yes.
+- A fact whose text names its end ("until 30 November 2026") stops holding on that day, and a newer value from the same source replaces the older one (`fact_replaced` in the change log).
+- File changes, preferences and facts Kenso's checks could not run on wait as the table says.
+
 Kenso pauses auto-approve by itself when people reject too many spot checks in Review. A dismissal through these tools does not count toward that.
 
 To change the mode or rate (admins): `knowledge_review(operation="settings-update", review_mode="exceptions")`, or `spot_check_rate=0.1`. To lift the pause after an admin agreed: `knowledge_review(operation="settings-update", auto_approve_paused=false)`. Only `false` is accepted.
@@ -51,9 +58,10 @@ Tell the person it is waiting in Review for someone with edit rights.
 
 ## The change log and undo
 
-- List: `knowledge_review(operation="change-list", limit=50)`, filtered by `file_id`, `account_id` or `kind` (`fact_added`, `file_edited`, `file_created`, `suggestion_accepted`, `suggestion_dismissed`, `restored`, `undone`, `prompt_created`, `prompt_edited`, `prompt_deleted`, `prompt_restored`). Each change has its summary, file name, actor and `undoable`.
+- List: `knowledge_review(operation="change-list", limit=50)`, filtered by `file_id`, `account_id` or `kind` (`fact_added`, `file_edited`, `file_created`, `suggestion_accepted`, `suggestion_dismissed`, `restored`, `undone`, `prompt_created`, `prompt_edited`, `prompt_deleted`, `prompt_restored`, `fact_replaced`). Each change has its summary, file name, actor and `undoable`.
 - One change: `knowledge_review(operation="change-get", change_id=...)`.
 - Undo, on a yes: `knowledge_review(operation="change-undo", change_id=...)`. 409 `invalid_state` with code `later_saves` means the file was saved again since: restore an older version from the file's History instead (`knowledge(operation="versions-list", file_id=...)`, then `knowledge(operation="versions-restore", file_id=..., version=..., base_version=...)`). `not_undoable` and `already_undone` mean there is nothing to undo.
+- Undoing a `fact_replaced` change brings the older fact back beside the newer one; undoing the newer fact's own change retires it and brings the older one back.
 - For a Knowledge prompt, only a delete can be undone, and the undo restores it.
 
 ## Export
