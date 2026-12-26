@@ -22,6 +22,7 @@ Part of the `workflows` skill: pick a template and take it live. Use it when the
 | fewer no-shows: notes and reminders to the guest | `meeting-looking-forward`, `meeting-value-before-call`, `meeting-reminder-24h`, `meeting-starting-soon`, `meeting-still-on`, `meeting-rebook` |
 | leads who replied "not now" or out of office, or lost deals, followed up later on their own thread | `revive-not-now-replies`, `revive-lost-deals` |
 | leads who replied interested, texted on iMessage | `text-interested-replies` |
+| leads who replied interested, texted on WhatsApp or iMessage, or emailed when a text cannot reach them | `text-interested-reply-any-channel` |
 | ads warming up leads (matched audiences on Meta or Google Ads) | `clickers-to-meta-audience`, `ready-campaigns-to-ad-platform`, `campaign-leads-to-meta-matched-audience` |
 | a campaign that never runs out of leads | `keep-campaign-full` |
 | picked people warmed up on Facebook or Instagram before a message | `facebook-warm-touch`, `instagram-warm-up` |
@@ -56,6 +57,7 @@ What to know on top of a template's own `description`.
 | `find-people-at-local-businesses` | Run it on places by their `plc_` ids. To add the people to a campaign, set the `deliver` step's `destination` and `campaignId` |
 | `revive-not-now-replies`, `revive-lost-deals` | Each reply sent costs one send credit; a draft nobody sends costs nothing |
 | `text-interested-replies` | Each text sent costs one send credit, and each number found costs credits |
+| `text-interested-reply-any-channel` | A company without an owner gets one before the text, since WhatsApp and the email send from its owner: the lead's owner when they are an active Admin or Editor, else the next Admin or Editor in turn. With nobody to pick, the run goes on without one. Each text or email sent costs one send credit, and each number found costs credits. The email is drafted only when no text could reach the person (`no_channel`, `no_phone`, `not_on_whatsapp`, `country_blocked`): a text someone skipped or deleted, a refusal, a contact limit or a failed send ends the run. |
 | `clickers-to-meta-audience`, `ready-campaigns-to-ad-platform` | For Google Ads, edit the step's `provider` |
 | `keep-campaign-full` | The threshold is `minActiveLeads`, else 3 days of the campaign's inbox sending and at least 50: a LinkedIn-only campaign usually has no inboxes, so it sits at 50 unless you set it. Caps: `maxLeadsPerDay` (500), `maxLeadsPerWeek` (2000) and `monthlyLeadBudget` (25% of the plan's monthly leads by default; an unlimited plan must set it). Each lead takes a lead credit inside the import. Publishing it needs a workspace admin with Search view, Campaigns edit and the import permission, and it imports as the workflow's creator, who needs the same rights (not Kenso staff) |
 | `speed-to-lead-test` | About 2.5 credits a browser run (browser minutes plus model tokens), nothing for a failed run. Its limits allow 460 credits a run: a 3-minute browser step can cost up to 451, so it needs 451 credits available to start (held only until the browser run queues), and a lower per-run limit stops it before it starts |

@@ -144,7 +144,7 @@ A campaign trigger (Mode A) adds each match to one campaign. A workflow trigger 
 | A visit to your website | `trigger.website_visit@1` | account | `who`, `pages`, `minVisits`, `withinDays`, `oncePerRecordDays` | `hot-website-visitor`, `visitor-id` |
 | A past champion moved to a new company | `trigger.champion_moved@1` | person | `leadersOnly`, `reachableOnly` | none yet |
 | An account heats up | `trigger.account_hot@1` | account | `minScore`, `oncePerRecordDays` | `hand-off-hot-accounts` |
-| A reply | `trigger.reply@1` | lead | `classes`, `campaignId`, `channels`, `oncePerRecordDays` | `revive-not-now-replies`, `find-phones-interested-replies`, `text-interested-replies` |
+| A reply | `trigger.reply@1` | lead | `classes`, `campaignId`, `channels`, `oncePerRecordDays` | `revive-not-now-replies`, `find-phones-interested-replies`, `text-interested-replies`, `text-interested-reply-any-channel` |
 
 From a terminal, the CLI lists every trigger with its scope, the flags it needs and its cost, with no sign-in (hiring is under `bulk_import`), and the templates the workspace can start from:
 
