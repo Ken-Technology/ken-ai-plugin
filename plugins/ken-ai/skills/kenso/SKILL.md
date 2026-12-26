@@ -74,6 +74,7 @@ Load a skill with `kenso skill show <name>`, or with `load_skill` through the Ke
 | Hiring, funding, job changes, website visits or replies that start outreach | `signals` |
 | Outreach around a conference or trade show | `event-outbound` |
 | A job opening turned into a candidate campaign | `role-intake` |
+| What to write to candidates, on which channel and when | `candidate-outreach` |
 | Someone's social profiles and recent posts | `social-data` |
 | Build, test and run a workflow, as a file or in the app | `workflows` |
 | Build or edit a Studio template | `studio-template` |

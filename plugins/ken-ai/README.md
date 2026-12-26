@@ -44,6 +44,7 @@ The server URL has not changed. Configs that already name the server `ken` keep 
 | `call-scorecard` | Set up the call scorecard: draft it from won and lost calls, or write it from your own criteria, then check and save it. |
 | `campaign-diagnosis` | Find out why a campaign is up or down, check the numbers are real first, and get one change to try next. |
 | `campaign-improvement` | Fix the email that isn't working in a live campaign: a before and after, graded, saved as a version you can roll back. |
+| `candidate-outreach` | Write to candidates about a role: the first message, pay, follow-ups and timing, with the evidence behind each rule. |
 | `connect-domains` | Import your own sending domains and complete the nameserver cutover. |
 | `create-campaign` | Build a campaign from an ICP and offer to launch-ready: plan, segments, copy, review, settings and prelaunch checks. |
 | `deal-watch` | See the deals Ken flagged for you, why, and what to do next. Snooze or dismiss the ones that can wait. |
