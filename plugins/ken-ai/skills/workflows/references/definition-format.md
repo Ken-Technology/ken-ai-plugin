@@ -603,7 +603,7 @@ The first three are checked first, once the person has a number to text. A reply
 - `channel` is the one the touch ended on: `whatsapp` or `imessage`, or `email` or `linkedin` when a member moved it in Today. While the step waits it is the channel picked.
 - It fails with `wait timed out: touch.settled` when nobody settles the touch in 14 days, so set `onFailure` if the run should go on.
 - For a person on the do-not-contact list the step is skipped with no output, so `{{text.reason}}` and `{{text.status}}` are empty.
-- With no touch, no `channel` and no charge, `status` is `skipped` and `reason` is `refused` (the person said no by email, LinkedIn, iMessage, Facebook or Instagram, or asked on WhatsApp to stop), `phone_opt_out` (they opted out of phone contact, or their number texted STOP), `no_phone` (no number, and `findNumber` is false) or `no_channel` (neither channel can text them for this account). Any other reason is the channel's own, listed below.
+- With no touch, no `channel` and no charge, `status` is `skipped` and `reason` is `refused` (the person said no by email, LinkedIn, iMessage, WhatsApp, Facebook or Instagram, or asked on WhatsApp to stop), `phone_opt_out` (they opted out of phone contact, or their number texted STOP), `no_phone` (no number, and `findNumber` is false) or `no_channel` (neither channel can text them for this account). Any other reason is the channel's own, listed below.
 
 ### iMessage
 
