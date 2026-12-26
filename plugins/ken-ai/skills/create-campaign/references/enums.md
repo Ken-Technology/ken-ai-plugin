@@ -120,7 +120,7 @@ Strings on the canonical calls, integers on the DTO.
 |----------|--------|-------|
 | `profile_visit` | 1 | No body, no versions |
 | `connection_request` | 2 | Note at most the sequence's `connectionNoteMaxChars`: 200 when a sending account has no LinkedIn Premium, else 275 (also when Premium was never checked). Write it well under 200 with the names filled in |
-| `message` | 3 | To someone not connected, the lane's first message step goes as an InMail; later message steps skip as `not_connected` |
+| `message` | 3 | To someone not connected, the lane's first message step goes as an InMail; later message steps skip as `not_connected`. A connection request that is not accepted in time is withdrawn and ends the lane with no InMail, unless a later step has condition `not_accepted` or the campaign has `is_withdraw_enabled` false |
 | `follow` | 5 | A body is never sent. No versions |
 | `like_post` | 6 | Likes the newest original post from the last 30 days that takes reactions. A body is never sent. No versions |
 | `endorse_skill` | 7 | 1st-degree only: place after the connection request with condition `accepted`. A body is never sent. No versions |
