@@ -80,7 +80,7 @@ These steps build a campaign's audience. A one-off search the person spelled out
 2. **People-first or account-first** - Default is people-first (role + company attributes). Account-first when research names target accounts or the plan says ABM: resolve names with `search(operation="search-companies", body={"name": "..."})`, then `search(operation="people-in-accounts", account_ids=[...], current_titles=[...])` (flat arguments).
 3. **Expand** - `search(operation="expand", kind="titles", titles=[...])` and `search(operation="expand", kind="industries", industries=[...])`; merge the variants. If expand errors, keep the values you have.
 4. **Build and validate** the filter object.
-5. **Facets** - `search(operation="get-people-facets", body=<filters>)`. If one bucket holds over 60% of results, the other dimensions are probably too narrow: loosen them.
+5. **Facets** - `search(operation="get-people-facets", body=<filters>)`. If one bucket holds over 60% of results, the other dimensions are probably too narrow: loosen them. Add `"extraFacets": ["titles", "companies"]` to also see the top titles and employers.
 6. **Count** - `search(operation="search-people", body={<filters>, "page": 1, "pageSize": 1})` and read `totalResults`. Too few: broaden titles, add industries, widen geography, drop a seniority constraint. Too many: narrow titles or geography, add seniority or company size. Up to 3 retunes, then go with the best and note the gap.
 7. **Sanity check (optional)** - `search(operation="lookup-person", linked_in_url=...)` on 1-2 example prospects from the research.
 

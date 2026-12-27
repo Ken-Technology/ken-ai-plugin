@@ -17,6 +17,8 @@ Keys with no note take an array of strings. A range is `{ "min": N, "max": N }`.
 - `nameList` - Full names for batch matching
 - `exactMatch` - Boolean, exact name match
 - `linkedInUrl` - One LinkedIn profile URL; matches exactly that person (an unparseable URL matches nothing)
+- `excludeLinkedInProfileUrls` - LinkedIn profile URLs to leave out
+- `inLinkedInConnections` - Boolean. `true` keeps only people the workspace's connected LinkedIn accounts are connected to. Needs the LinkedIn network features (403 `feature_disabled` without them)
 
 ### Current role
 - `currentTitles`, `excludeTitles`, `pastTitles` - Full-phrase job titles
@@ -31,6 +33,7 @@ Keys with no note take an array of strings. A range is `{ "min": N, "max": N }`.
 - `currentCompanyIds` - Numeric company index ids (from `search(operation="search-companies")` results; never invented)
 - `pastCompanies` - Any past employer in the experience history
 - `previousCompanies` - The immediately prior employer only (people who recently left a company)
+- `excludePastCompanies` - Drop people with an earlier job at one of these, an earlier role where they still work included. Someone in a first role there stays: add `excludeCompanies` to drop who works there now
 - `companyHeadcount` - Range on the current company's counted employees (the `employeesCount` each row shows). A company with no count matches only when its whole size band ("2-10 employees") lies inside the range
 - `foundedYear` - Range
 - `companyFundingAmount` - Range on the total funding raised by the current company, in whole USD (each bound optional)
@@ -47,27 +50,32 @@ Keys with no note take an array of strings. A range is `{ "min": N, "max": N }`.
 ### Location (the person's location)
 - `countries`, `states`, `cities`, `excludeCountries` - Full names, ISO codes and abbreviations all work (`"United States"` or `"US"`, `"California"` or `"CA"`)
 
+A metro area goes in `cities` and covers the city and the towns around it: `"New York City Metropolitan Area"`, `"Greater Boston"`, `"San Francisco Bay Area"`, `"Greater London"`. Leave `states` out next to one: it would cut the metro to that state.
+
 Supported countries: United Kingdom, United States, Canada, Ireland, New Zealand, Australia.
 
 ### Experience
 - `yearsOfExperience`, `yearsInCurrentRole`, `yearsInCurrentCompany` - Ranges
+- `yearsOfExperienceOrUnknown` - Boolean, next to `yearsOfExperience`: `true` also keeps people whose years are not known
 
 ### Education
-- `schools` - School names as written
+- `schools` - Full school names, e.g. `"University of Texas at Austin"`. A short form like `"UT"` finds little
 - `degrees` - `"Bachelor's Degree"`, `"Master's Degree"`, `"MBA"`, `"PhD"`, `"Doctorate"`, `"Associate's Degree"`, `"High School Diploma"`, `"Certificate"`
 - `fieldsOfStudy` - e.g. `"Computer Science"`, `"Business Administration"`
 
 ### Skills and languages
 - `skills` - A person matches when they have ANY listed skill (OR)
+- `skillsAll` - A person matches when they have EVERY listed skill
 - `excludeSkills` - Drop people with any listed skill
-- `languages`
+- `languages` - Many people list none
+- `certifications` - e.g. `"CPA"`. A certification matches when its name is the value or starts with it. Few people list any, so prefer it as proof over a must-have
 
 ### Job-change signals
 - `changedJobRecently` - Boolean
 - `changedJobWithinMonths` - Integer; employer change detected within the last N months (more precise). Combine with `currentCompanies` for people who just started at a target company.
 - `newInSeat` + `newInSeatWindowDays`, `newInRole` + `newInRoleWindowDays` - Boolean (new at the company, new in the role) + 30, 60 or 90 days (default 90)
 - `tenureRipe` + `tenureRipeThresholdYears` - Boolean + years in the role
-- `titleChangedRecently`, `promoted`, `seniorityIncreased` - Booleans
+- `titleChangedRecently`, `seniorityIncreased` - Booleans. (`promoted` is accepted and finds nobody today.)
 
 ### Other
 - `keywords` - One string of free text, matched on headline, summary, current title and skills. Avoid for campaign searches: it shrinks the audience.
