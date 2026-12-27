@@ -32,12 +32,14 @@ Ask what the user sells and what change makes a company need it. Then pick the s
 
 | The user says | One-off list (Mode B) | Always on (Mode A trigger `signal_type`) |
 |---|---|---|
-| "companies hiring SDRs / AEs / RevOps" | `job_postings(operation="search")` on the titles | `open_roles` (open posts that match the titles), or `hiring_surge` (net adds in a function) |
+| "companies hiring SDRs / AEs / RevOps" | `job_postings(operation="search")` on the titles | `open_roles` (open posts that match the titles) |
 | "companies that just raised" | `triggers(operation="funding-rounds-search")` | `fundraising` |
 | "new VP Sales / new CRO" | `search(operation="search-companies")` with `leadershipChange` | `new_in_seat` (people new in their seat) |
-| "fast-growing companies" | `search(operation="search-companies")` with `hiringSurge` or `headcountGrew` | `company_headcount_growth` |
+| "fast-growing companies" | `job_postings(operation="search")` with `postedWithin` 30 and `groupBy` `"company"`: the most new posts come first, so weigh `match_count` against the company's size. For headcount itself, the stored list in Step 2 | `open_roles` with `minOpenJobs` |
 | "people who used us and changed jobs" | - | `job_change` (needs `audience_filter`, `'{"sourceCampaignIds": [12]}'`: the campaigns whose contacts it watches) |
 | "our target accounts changed" | `account_signals(operation="list-workspace")` (then the `accounts` skill) | - |
+
+The company search filters `hiringSurge` (team growth), `headcountGrew` and `minHeadcountGrowthPct` (company growth) find nobody at the moment, and neither do the `hiring_surge` and `company_headcount_growth` triggers: use the "fast-growing companies" row.
 
 Then name the plan the signal points to, in one line: "They raised to build an EMEA sales team: three AE roles are open." That line drives the gate's titles, the person you write to and the copy.
 
@@ -57,7 +59,9 @@ Resolve partial names first with `job_postings(operation="resolve-filters", body
 
 Funds, real estate and banks are hidden by default. `location.states` takes US state codes.
 
-**Company changes** (the company search, six countries): `search(operation="search-companies", body={"hiringSurge": {"functions": ["Sales"], "windowMonths": 3, "minNetAdds": 3}, "companySizes": ["11-50", "51-200"], "countries": ["United States"], "page": 1, "pageSize": 25})`. Filter keys are in the `ken-search` skill's reference.
+**Company changes** (the company search, six countries): `search(operation="search-companies", body={"leadershipChange": {"types": ["GainedLeader"], "seniorityLevels": ["VP", "CLevel"], "months": 12}, "companySizes": ["11-50", "51-200"], "countries": ["United States"], "page": 1, "pageSize": 25})`. Filter keys are in the `ken-search` skill's reference.
+
+**Headcount growth** (a stored list whose newest month is May 2026): `search(operation="headcount-changes", min_growth_pct=20, page_size=100)`. Each row has the headcount before and after and its `detectedMonth`: tell the user how old it is. The largest jumps come first and some are wrong counts, so look each company up (Step 3, item 1), which also gives its size and country, and drop it when `employeesCount` is far from the row's `currentEmployeesCount`.
 
 Then apply the gate, cheapest check first, and keep the count after each one:
 
@@ -70,7 +74,7 @@ Then apply the gate, cheapest check first, and keep the count after each one:
 
 **Stop here for a yes.** Before it, search for no people, find no emails and import nobody. Show the user the funnel: "212 postings, 141 companies, 46 pass titles, 31 pass size and country, 29 new. Next: 29 companies, up to 29 people imported into a Draft campaign."
 
-Price it with `triggers(operation="triggers-preview", signal_type="open_roles", parameters='{...}')`, with the keys the trigger stores (`triggers(operation="trigger-schemas-list")`). It runs only for `fundraising`, `open_roles` and `company_headcount_growth`, and saves, fires and charges nothing. Show its `steps` (pass counts per gate step) and `estimatedCredits.basis` (an upper bound for the page, charged per lead), say that each imported person is enriched, verified and qualified by the campaign, and wait for the yes to start Step 3.
+Price it with `triggers(operation="triggers-preview", signal_type="open_roles", parameters='{...}')`, with the keys the trigger stores (`triggers(operation="trigger-schemas-list")`). It runs only for `fundraising`, `open_roles` and `company_headcount_growth` (no companies at the moment), and saves, fires and charges nothing. Show its `steps` (pass counts per gate step) and `estimatedCredits.basis` (an upper bound for the page, charged per lead), say that each imported person is enriched, verified and qualified by the campaign, and wait for the yes to start Step 3.
 
 ## Step 3 - One decision maker per company
 
@@ -139,7 +143,7 @@ A campaign trigger (Mode A) adds each match to one campaign. A workflow trigger 
 
 | Signal | Trigger | Runs on | Narrowed by | Template |
 |---|---|---|---|---|
-| Funding, headcount growth or decline, a job change, ICP timing, tenure, new in seat, a promotion, a reply, a click or open, a dormant lead | `trigger.signal@1` | lead | `signals`, `oncePerRecordDays` | `signals-to-pipeline`, `champion-changed-jobs` |
+| Funding, headcount growth or decline (neither fires at the moment), a job change, ICP timing, tenure, new in seat, a promotion, a reply, a click or open, a dormant lead | `trigger.signal@1` | lead | `signals`, `oncePerRecordDays` | `signals-to-pipeline`, `champion-changed-jobs` |
 | Hiring: open job posts that match your filters, read on a schedule | `trigger.job_posts@1` | account | `filters`, `backfillDays`, `limit`, `rerunAfterDays`, `includeUnmatched` | `hiring-signal-outreach` |
 | A visit to your website | `trigger.website_visit@1` | account | `who`, `pages`, `minVisits`, `withinDays`, `oncePerRecordDays` | `hot-website-visitor`, `visitor-id` |
 | A past champion moved to a new company | `trigger.champion_moved@1` | person | `leadersOnly`, `reachableOnly` | none yet |

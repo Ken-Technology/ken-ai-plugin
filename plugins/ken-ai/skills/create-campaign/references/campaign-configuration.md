@@ -61,7 +61,7 @@ Writable here with `campaigns(operation="update", ...)`:
 
 **Schedule of a new campaign.** Created without a schedule, it runs on auto schedule: every day, weekends included, 08:00-17:00 in each lead's time zone. Sending any sending field makes the window custom and keeps the values you did not send, so for a weekday window send days, start, end and timezone together. Trigger campaigns never use auto schedule. Gap-fill picks up a schedule or daily-cap change on its next pass, about every 10 minutes.
 
-**Set in the campaign settings in the app** (not writable through these tools): data sources (`[17]` KenSearch), website enrichments (`[3, 4]`, Home page; off at create), email enrichments (`[3, 8]`, the default), personal emails (off), the recently-emailed dedup window, and the campaign A/B (percentage) mode. Email verifications (`[1, 5, 7]`, the default) and `duplication_scope` are writable with `campaigns(operation="update", ...)`.
+**Set in the campaign settings in the app** (not writable through these tools): data sources (`[17]` KenSearch), website enrichments (`[3, 4]`, Home page; off at create), email enrichments (`[3, 8]`, the default), the recently-emailed dedup window, and the campaign A/B (percentage) mode. Email verifications (`[1, 5, 7]`, the default), `duplication_scope` and `block_personal_emails` (on by default) are writable with `campaigns(operation="update", ...)`.
 Read them from `analytics_campaign(operation="status", campaign_id=...)` (`data.campaign`). When an app setting differs from the plan, ask the user to change it there. Do not claim you changed it.
 
 ## Workflow
@@ -84,7 +84,7 @@ Call `health_check`. On missing tools or a 401, ask the user to reconnect the MC
 
 What the numbers mean: `references/enums.md`; lifecycle: `references/campaign-status-enums.md`.
 
-No campaign yet: campaign-planning normally creates it. If the user asks you to, `campaigns(operation="create", name=..., contact_limit=..., client_id=...)` (a recruiting campaign also takes `kind` and `role_id`).
+No campaign yet: campaign-planning normally creates it. If the user asks you to, `campaigns(operation="create", name=..., contact_limit=..., client_id=...)` (a campaign for a role also takes `role_id`, and no `kind`).
 Sequence A/B (percentage) mode is turned on in the app, at create time or later; a later switch needs every active segment, Default included, already `ab_test` with weights summing to 100.
 
 ### Step 2: Settings and schedule
@@ -255,7 +255,7 @@ Before starting, and when a start is rejected, read `campaign_processing(operati
 
 ## Recruiting campaigns
 
-A recruiting campaign (`kind` `recruiting`) fills one role. Its kind is set at create and never changes; `campaigns(operation="update", campaign_id=..., role_id=...)` moves it to another live role of the workspace (needs the `recruiting` feature). LinkedIn usually goes first, so check that the campaign has LinkedIn accounts (`campaign_senders(operation="list-linkedin-accounts", campaign_id=...)`) before you call it ready.
+A recruiting campaign is one with a role (`roleId` set; its `kind` then reads `recruiting`), and it fills that role. `campaigns(operation="update", campaign_id=..., role_id=...)` gives any campaign a role or moves it to another live role of the workspace (needs the `recruiting` feature), and `clear_role=True` removes the role, which makes it a sales campaign again. Before you give a campaign that already has leads its first role, tell the user what changes: it sends at most one first email and one first LinkedIn message per company a day, so people at the same company wait their turn, and a reply no longer stops the rest of that person's company, unless the same call sends `stop_company_on_reply=True`. LinkedIn usually goes first, so check that the campaign has LinkedIn accounts (`campaign_senders(operation="list-linkedin-accounts", campaign_id=...)`) before you call it ready.
 Never configure a manual segment filter, qualification field or scoring criterion on age, gender, race, religion, disability, family status or nationality, or on a guess at any of them.
 
 ## Errors

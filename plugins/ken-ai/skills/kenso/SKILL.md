@@ -73,8 +73,13 @@ Load a skill with `kenso skill show <name>`, or with `load_skill` through the Ke
 | A one-page brief on an account before a call | `account-brief` |
 | Hiring, funding, job changes, website visits or replies that start outreach | `signals` |
 | Outreach around a conference or trade show | `event-outbound` |
-| A job opening turned into a candidate campaign | `role-intake` |
+| Find candidates for a role: see a few, say yes or no, then build the list and the campaign | `source-candidates` |
+| A job opening saved as a role | `role-intake` |
 | What to write to candidates, on which channel and when | `candidate-outreach` |
+| Companies that would hire one strong candidate | `place-candidate` |
+| People from earlier roles who fit a new one | `second-chance` |
+| People the team already knows who fit a role | `warm-candidates` |
+| A report on the people, open jobs and pay for one job in one place | `talent-market-report` |
 | Someone's social profiles and recent posts | `social-data` |
 | Build, test and run a workflow, as a file or in the app | `workflows` |
 | Build or edit a Studio template | `studio-template` |

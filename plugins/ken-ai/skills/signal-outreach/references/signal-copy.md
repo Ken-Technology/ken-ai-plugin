@@ -27,11 +27,11 @@ Keep it under 90 words. No "I noticed", no "I hope this finds you well", no flat
 | Signal | Plan line | Write to |
 |---|---|---|
 | Open roles (job postings) | "Your careers page lists four SDR roles posted this month." | The hiring manager for that team (Head of Sales Development, VP Sales) |
-| Hiring surge (net adds) | "Your sales team grew by six people since July." | The leader of the growing function |
+| Team growth (net adds) | "Your sales team grew by six people since July." Only when the company says so itself (a post, its site): no search here has it at the moment | The leader of the growing function |
 | Funding round | "The round is going into an EMEA sales team, per your announcement." | The VP who owns that plan, not the CEO above 200 people |
 | New leader in seat | "You started as VP Sales in September." | The new leader |
 | Job change of a past champion | "You used us at Globex." | The champion, at the new company |
-| Headcount growth | "Headcount is up 18% in six months." | The function feeling the growth |
+| Headcount growth | "You went from 120 to 150 people in May." Only with the two counts and the month of that company's row in the headcount list, or in the company's own words | The function feeling the growth |
 
 ## Examples
 
