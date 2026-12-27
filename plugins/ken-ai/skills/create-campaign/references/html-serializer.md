@@ -70,7 +70,7 @@ Best,
 
 ## Step shape
 
-`email_sequences(operation="segment-email-sequences-get", segment_id=...)` returns each step in the shape `email_sequences(operation="segment-email-sequences-replace", ...)` takes, so a step goes back as it was read. The write accepts snake_case or the camelCase the read returns. It is a full replace: send every step, changed or not.
+`email_sequences(operation="segment-email-sequences-get", segment_id=...)` returns each step in the shape `email_sequences(operation="segment-email-sequences-replace", ...)` takes, so a step goes back as it was read. The write accepts snake_case or the camelCase the read returns. It is a full replace: send every step, changed or not, and the read's `modifiedAt` as `expected_modified_at`.
 
 | Field | Notes |
 |-------|-------|
@@ -96,7 +96,7 @@ Never retrofit a campaign with Send as plain text on: its addresses stay as text
 2. Find raw URLs in each body (regex `https?://[^\s<)"']+` on the text inside `<p>` tags).
 3. Create or reuse a tracking link per unique URL for this segment, as above, with a plain-word `text_value`.
 4. Replace each raw URL with `<a href="{{tracking_link:ID}}">a few plain words</a>`, rewording the sentence if needed so the link sits on a phrase; never use the URL or host as the link text.
-5. Write every step back with `email_sequences(operation="segment-email-sequences-replace", segment_id=..., steps=[...])`, each step carried over per the table above.
+5. Write every step back with `email_sequences(operation="segment-email-sequences-replace", segment_id=..., steps=[...], expected_modified_at=<modifiedAt of the read>)`, each step carried over per the table above. On 409 `stale_write` the emails changed after your read and nothing was saved: start again at 1.
 6. Save the checkpoint: `email_sequences(operation="save-version", segment_id=..., name="Tracking links")`.
 
 On a client's campaign that is already sending, this is a sequence change: it needs a yes that names that client, with its source.

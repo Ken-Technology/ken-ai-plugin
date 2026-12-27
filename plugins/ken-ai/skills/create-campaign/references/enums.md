@@ -95,7 +95,7 @@ The Default segment (`isDefault=true`) has no type in AI mode. In A/B mode it is
 - After every push, re-read the sequence and compare the cumulative waits with the intended send days.
 
 ## Email sequence step
-Read with `email_sequences(operation="segment-email-sequences-get", segment_id=...)` and write with `email_sequences(operation="segment-email-sequences-replace", segment_id=..., steps=[...])` in the same shape (snake_case or the camelCase the read returns). The write replaces the whole sequence, so carry every field from the read.
+Read with `email_sequences(operation="segment-email-sequences-get", segment_id=...)` and write with `email_sequences(operation="segment-email-sequences-replace", segment_id=..., steps=[...])` in the same shape (snake_case or the camelCase the read returns). The write replaces the whole sequence, so carry every field from the read, and send its `modifiedAt` as `expected_modified_at`.
 
 | Field | Notes |
 |-------|-------|

@@ -28,7 +28,7 @@ The standard cadence 0/3/7/11 is stored as `0, 3, 4, 4`, never `3, 4, 4, x` or `
 
 **Rule for improving existing copy, per segment:**
 
-1. `email_sequences(operation="segment-email-sequences-replace", segment_id=..., steps=[...])` with the improved copy. It is a **full replace** of the live step set: keep the designed variant structure and `waitDays` exactly, keep `id` on every step you keep, and carry `isActive`, the handwritten fields (`handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro`) and any `studioTemplateVersionId` from the read on every step. Any live step left out is deleted, which is also how wrongly added variant rows are removed.
+1. `email_sequences(operation="segment-email-sequences-replace", segment_id=..., steps=[...], expected_modified_at=<modifiedAt of the read>)` with the improved copy. On 409 `stale_write` someone changed the emails after your read: read again and make the change on that copy, never send the old steps again. It is a **full replace** of the live step set: keep the designed variant structure and `waitDays` exactly, keep `id` on every step you keep, and carry `isActive`, the handwritten fields (`handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro`) and any `studioTemplateVersionId` from the read on every step. Any live step left out is deleted, which is also how wrongly added variant rows are removed.
 2. `email_sequences(operation="save-version", segment_id=..., name="<short label>")` once for that segment, after the replace lands. Omit `steps` so it snapshots the live sequence.
 3. Confirm the new row with `email_sequences(operation="list-versions", segment_id=...)`. `email_sequences(operation="restore-version", ...)` can bring it back.
 

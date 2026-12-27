@@ -187,8 +187,11 @@ email_sequences(
     operation="segment-email-sequences-replace",
     segment_id=<segment_id>,
     steps=steps,
+    expected_modified_at=<modifiedAt of current>,  # leave out only when the read says there is no email sequence yet
 )
 ```
+
+409 `stale_write` means someone changed the emails after your read, and nothing was saved. Read again, make the change on that copy and send it with the new `modifiedAt`. When the text you are changing is no longer what the user approved, show the new before and after first. Never send the old steps again, and never leave `expected_modified_at` out to get the save through. Each replace moves `modifiedAt`, so read again before the next one.
 
 snake_case names (`step_order`, `wait_days`, ...) are accepted too. Keep the designed variant structure. Never add B/C rows to carry improved copy (stage body, versions vs step variants); after the replace, checkpoint with section 8a.
 
