@@ -64,6 +64,7 @@ These codes start a failed step's `errorMessage`. The step fails as `permanent` 
 | `unknown_outcome` | an earlier attempt started and never finished, on a step that is not safe to run twice (a send, or an `http.request` that is not a GET or HEAD) | check the target (the API, Slack, the CRM, Today). If it acted, skip the step or set its output; if not, restart the run |
 | `crm_unknown_outcome` | the CRM did not confirm a deal `crm.create_opportunity@1` sent, so the deal may exist | check the CRM. If the deal is there, set the step's output to the deal's id or skip it; if not, restart the run |
 | `code_unknown_outcome` | a `code.run@1` record may have run, so its calls to your hosts may have gone out | check what the code calls, then skip the step or restart the run |
+| `page_check_unknown_outcome` | the answer to a `web.page_change@1` check was lost after the page may have been read, so a second check could say unchanged and hide a change | look at the page, then restart the run |
 | `draft_changed` | the draft was saved while a test run (or a replay of one) ran | read the workflow again and test the current draft. Do not edit the draft while a test runs |
 
 ## Failed runs, in one pass

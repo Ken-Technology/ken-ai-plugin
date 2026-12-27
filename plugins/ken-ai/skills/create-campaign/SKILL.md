@@ -70,7 +70,7 @@ Run stages 4 to 7 for every segment, Default included: leads that fit no other s
 
 ### 1. Plan
 
-Gather the context first. With Knowledge on, `knowledge(operation="context", purpose="plan a cold email campaign")` returns the company files, instructions and writing style in one call; otherwise read the company context from `workspace(operation="get", workspace_id=...)`.
+Gather the context first. `knowledge(operation="context", purpose="plan a cold email campaign")` returns the company files, instructions and writing style in one call; the `Company overview` file there says what the company does. When that file is not there, or the call is refused or answers 404 (Knowledge is off), read `companyContext` from `workspace(operation="get", workspace_id=...)` instead.
 Ask at most 3 questions, in one message, only when the offer or audience is unclear.
 
 The plan is 1 broad ICP + 1 offer + segments. A different person (title, buying process) or a different offer is a different campaign. Segments are sub-ICP groups that get tailored messaging, never messaging tests; testing whole sequences is the A/B (percentage) mode. Every email asks for the real offer, Email 1 included.
