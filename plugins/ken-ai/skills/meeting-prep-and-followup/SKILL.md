@@ -42,7 +42,7 @@ Skip prep for internal meetings and calls with existing customers unless the use
 - `status: ready`: the brief has `openWith`, `attending` (with each person's role on the buying committee and whether they are new), `gotTheYes`, `relationship`, `whyNow`, `angle`, `openItems` and `touchHistory`, each line with its sources. `isStale` means the account moved after it was written.
 - `not_written` or `not_eligible`: build the prep yourself from step 3.
 - To save a brief you wrote, on the user's yes: `account_research(operation="meetings-replace-brief", meeting_id="mtg_812", open_with={"text": "...", "sources": [{"kind": "touch", "id": "4401"}]}, why_now=[...], angle=[...], open_items=[...])`. It is free. It replaces the whole brief: a section you leave out is saved empty, so copy every line you keep from `get-brief`.
-- To have Kenso write the first brief or refresh a stale one: `committee(operation="meetings-write-brief", meeting_id="mtg_812")`. It costs credits (about 1, charged to the meeting owner), so run it only when the user asks.
+- To have Kenso write the first brief or refresh a stale one: `meetings(operation="meetings-write-brief", meeting_id="mtg_812")`. It costs credits (about 1, charged to the meeting owner), so run it only when the user asks.
 - A brief a person wrote is never overwritten: both answer 409 `invalid_state` with `human_written`. Ask the person to change it in Kenso.
 - For anything shown to a client, read `account_research(operation="meetings-get-client-brief", meeting_id="mtg_812")`: the same brief without credit or write fields. A client seat gets that version, and both writes answer it 403.
 
@@ -110,7 +110,7 @@ With Opportunities on, find the open deal (`opportunities(operation="list", acco
 
 `opportunities(operation="update", opportunity_id=77, changes={"next_step": "Send the security review by Fri Oct 31; decision call Tue Nov 4", "stage": "proposal"})`
 
-- Stage keys differ per workspace: read them with `opportunities(operation="stages-list")`.
+- Stage keys differ per workspace: read them with `pipelines(operation="stages-list")`.
 - Change an amount or a close date only when the call stated it.
 - `opportunities(operation="fill-details", opportunity_id=77)` has Kenso write the deal's summary and next step from its context. It never overwrites a value a person, an import or a CRM set.
 - A first call that qualified and has no deal yet: propose `opportunities(operation="create", account_id=101, fields={"name": "Acme - EMEA rollout", "next_step": "..."})` and create it on the user's yes.

@@ -22,7 +22,7 @@ Go on only when they ask to see something, ask how it works, or say yes. Stop an
 
 Find the account with `accounts(operation="list", domain="acme.com")`, else add it with `accounts(operation="create", domains=["acme.com"])`. When research is on, adding it starts research, which is charged: ask first, or add `skip_research=True`. The Accounts tools need the `accounts` flag; without it, use the separate-workspace path in step 5.
 
-Read what research exists with `accounts(operation="get", account_id=3101, expand="research")`. When it is missing or stale, refresh it with `committee(operation="research", account_id=3101)` (flag `accounts_research`; charged, so ask first). You need three things from a real source, quoted:
+Read what research exists with `accounts(operation="get", account_id=3101, expand="research")`. When it is missing or stale, refresh it with `accounts(operation="research", account_id=3101)` (flag `accounts_research`; charged, so ask first). You need three things from a real source, quoted:
 
 1. **Their buyers**: who they sell to, in their own words from their site.
 2. **How they sell**: demo-led, self-serve or content-led. It decides what the sample's ask is.
@@ -62,7 +62,7 @@ No tool checks confidentiality and poaching: read the page's data line by line y
 ## 7. Link it and draft the reply
 
 1. Create the person's link: `studio_pages(operation="create-link", asset_id=901, person_id=5521)`. The first link publishes the page and is charged at the rate card's price. For a lead on a campaign page, use `contact_id=` instead. A doc page can also go out as a Google Drive or OneDrive file with the `rd_docs` flag: `studio_pages(operation="create-doc-export", asset_id=901, provider="google_drive")`.
-2. Check the thread for a draft first: `thread_messages(operation="get-draft", thread_id="thr_...")`. A draft a person wrote is theirs: do not replace it, and hand over the links in your summary instead.
+2. Check the thread for a draft first: `threads(operation="get-draft", thread_id="thr_...")`. A draft a person wrote is theirs: do not replace it, and hand over the links in your summary instead.
 3. Otherwise write the reply as a draft: `threads(operation="replace-draft", thread_id="thr_...", body="...")`. Short: thank them in their own terms, one line on what is in the sample, the link (and the External approvals link from step 5 when there is one), and one easy next step. No invented prices, times or offers. A person reads and sends it.
 
 ## 8. Report

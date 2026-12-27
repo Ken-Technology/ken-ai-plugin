@@ -69,7 +69,7 @@ Kenso keeps pre-warmed domains ready to claim. These operations are for workspac
 
 ## Step 3 - Connect Google or Microsoft mailboxes
 
-`domain_setup(operation="inboxes-create-connect-session", provider="google", purpose="campaign")` (or `provider="microsoft"`) returns `authorizationUrl` and `expiresAt`.
+`inboxes(operation="inboxes-create-connect-session", provider="google", purpose="campaign")` (or `provider="microsoft"`) returns `authorizationUrl` and `expiresAt`.
 
 - The mailbox owner opens `authorizationUrl` before `expiresAt` and signs in. The connect finishes in Kenso, where the member who started the session must be signed in, in this workspace.
 - When the company blocks new apps, a Google Workspace or Entra admin trusts the app first through `adminUrl` (or `adminConsentUrl` on Microsoft).
@@ -126,7 +126,7 @@ Click tracking is separate: every sending domain has its own click-tracking host
 - Each new inbox sends on the send ramp, not after warmup: read `timeline` from the sending plan and quote both dates, when sending starts (`startsSendingAt`) and when full volume arrives (`fullVolumeAt`), never a fixed number of weeks. Google and Outlook mailboxes start at 5 a day and add 2 per sending day, up to 30: about 13 sending days after sending starts. An SMTP inbox sends at the daily limit the product sets for it (rule 5 holds the numbers): never raise it.
 - Warmup is optional, off by default for new inboxes, and Kenso does not recommend it: never suggest it. If the user asks for it, `inbox-configuration` holds the warning to give before it goes on.
 - Each new domain, once its DNS is in: `domains(operation="verify-dns", domain_id=12)`, then `domains(operation="get-health", domain_id=12)`. Its `spfStatus`, `dkimStatus`, `dmarcStatus` and `mxStatus` (`pass`, `fail` or `unknown`) come from the last check, dated by `checkedAt`: run `domains(operation="domain-health-checks-create", domain_ids=[12])` after the records change, then read it again.
-- Placement auto-pause, a workspace setting, on by default: a Kenso placement test that finds a sending host's mail in spam (the part of the address after `@`) pauses sending from that host and every subdomain below it, so a failing subdomain never stops the root or another subdomain. `domain_setup(operation="delivery-settings-update", placement_auto_pause=False)` turns it off and `True` back on (Delivery edit, after a yes; 404 where the workspace's tests do not run on Kenso's seed network).
+- Placement auto-pause, a workspace setting, on by default: a Kenso placement test that finds a sending host's mail in spam (the part of the address after `@`) pauses sending from that host and every subdomain below it, so a failing subdomain never stops the root or another subdomain. `inboxes(operation="delivery-settings-update", placement_auto_pause=False)` turns it off and `True` back on (Delivery edit, after a yes; 404 where the workspace's tests do not run on Kenso's seed network).
 - Report: what is connected, where each new inbox is on the send ramp, what the user still has to do (DNS records, sign-ins, admin consent, payments), and the daily capacity now and at full volume.
 - Next: `inbox-configuration` for names, signatures, forwarding and limits; `deliverability-guard` once mail is flowing.
 

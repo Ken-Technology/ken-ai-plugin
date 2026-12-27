@@ -27,7 +27,7 @@ Data sources, enrichments and the other settings only the app can change: `campa
 
 ## AI workflows
 
-Read: `campaign_processing(operation="list-ai-workflows", campaign_id=...)`. Write: `campaign_flow(operation="replace-ai-workflows", campaign_id=..., ai_workflow_ids=[...])`, a full replace: read first, then send every id the campaign should run. While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed; anything else answers 409 until it is paused. Pause only when the user asks for it, with the client's yes on a client's campaign.
+Read: `campaign_processing(operation="list-ai-workflows", campaign_id=...)`. Write: `campaign_processing(operation="replace-ai-workflows", campaign_id=..., ai_workflow_ids=[...])`, a full replace: read first, then send every id the campaign should run. While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed; anything else answers 409 until it is paused. Pause only when the user asks for it, with the client's yes on a client's campaign.
 
 | Flow | ID | Purpose | Attached by |
 |------|----|---------|-----------|
@@ -35,7 +35,7 @@ Read: `campaign_processing(operation="list-ai-workflows", campaign_id=...)`. Wri
 | Personalization | 2 | Generate personalized content | **You**, with `replace-ai-workflows`, once the segments have AI variables (creating a variable does not attach it) |
 | Rewriting | 3 | Rewrite AI-generated content | **You**, when the campaign has a rewriting prompt and `to_rewrite=1` variables; without the prompt nothing is rewritten |
 | Segmentation | 4 | Sort contacts into segments | Campaign baseline `[1, 4]`; detach for Manual segments |
-| Scoring | 6 | 1-10 lead fit score | `campaigns(operation="replace-scoring")`, opt-in |
+| Scoring | 6 | 1-10 lead fit score | `campaign_processing(operation="replace-scoring")`, opt-in |
 | Line check | 8 | Grade each AI line before it is saved | **You**, together with 2; keep it unless the user asked to turn it off |
 
 AI variables are **per segment**. Campaign-level variables are a fallback only for a segment with none of its own; they never merge. Every AI variable a segment's copy references must exist on that segment, or it is never generated for those contacts.
@@ -54,7 +54,7 @@ Qualification, segmentation and lead scoring share one evaluation call per conta
 - **Lead score**: included whenever either of the two runs, and always in manual scoring runs. Scores are 1-10 (10 = perfect fit) and do not change qualification.
 
 **Scoring is opt-in per campaign:**
-- Enable: `campaigns(operation="replace-scoring", campaign_id=..., is_enabled=True)`.
+- Enable: `campaign_processing(operation="replace-scoring", campaign_id=..., is_enabled=True)`.
 - Run (manual only, no automatic pass): `campaign_processing(operation="run-scoring", campaign_id=..., contact_ids=..., limit=...)`. Only qualified contacts; default limit 100, max 1000; ineligible ids count as skipped.
 - Read: `campaign_processing(operation="get-scoring", campaign_id=...)` returns whether scoring is on. Scores are on each contact as `qualityScore`.
 - The score uses the qualification fields plus company context. An optional `scoring` prompt with `scoring_criteria` adds tuning ("what makes a lead good or bad").
@@ -69,7 +69,7 @@ Every search built for a campaign is saved (the ken-search skill makes that mand
 - **Multi-list**: import each list's own people search separately, with its share of the import limit (`5 * contact_limit` in total by default, split equally unless the plan weights the lists). Never merge them into one import.
 - **Never** pass an account search (`search_type="account"`) as `people_filters_json`: it resolves companies, and seeds `search(operation="people-in-accounts", account_ids=...)` instead.
 - No saved search for this campaign is a gap: run the ken-search skill or ask for a saved-search id.
-- A receipt (202) or a timeout is not a finished import: poll `saved_searches(operation="export-status", job_id=...)` until it ends, then report each list's counts. The import call: `campaign-configuration.md`, Step 8.
+- A receipt (202) or a timeout is not a finished import: poll `contact_imports(operation="export-status", job_id=...)` until it ends, then report each list's counts. The import call: `campaign-configuration.md`, Step 8.
 
 Get multi-list right the first time: `lists(operation="delete", list_id=...)` fails while a list still has contacts, and there is no bulk contact wipe. To fix a mixed import, convert segments to Manual filters on the existing contacts instead of planning a clean re-import.
 
@@ -97,7 +97,7 @@ Ways to spend less:
 
 ## Troubleshooting
 
-- **A Search import fails**: confirm the filters come from `saved_searches(operation="get")` (a people search, not an accounts search) and that the campaign id exists, then read the job with `saved_searches(operation="export-status", job_id=...)`. A 400 `unknown_filter_fields` means the saved search holds a key Search does not take, and the message names it: surface it and ask before rebuilding without it; never strip and retry silently. More: `error-recovery.md`, Import retry notes.
+- **A Search import fails**: confirm the filters come from `saved_searches(operation="get")` (a people search, not an accounts search) and that the campaign id exists, then read the job with `contact_imports(operation="export-status", job_id=...)`. A 400 `unknown_filter_fields` means the saved search holds a key Search does not take, and the message names it: surface it and ask before rebuilding without it; never strip and retry silently. More: `error-recovery.md`, Import retry notes.
 - **Low qualification rate (under 25%)**: review the criteria with knowledge-setup's `qualification` playbook (they may be too strict), broaden the search filters with the ken-search skill, or sample-test on imported contacts (`prompts(operation="test", campaign_id=..., flow="qualification")`, which spends AI work).
 - **Segment writes fail**: names must be unique, and Default is never renamed or deleted. Percentage weights sum to 100. An AI segment saves without a description but is then matched on its name alone, so always write one.
 - **A prompt write fails**: the prompt text cannot be empty, and every create takes `flow` and `campaign_id` or `segment_id` (pass both for a per-segment prompt). A 409 with an impact preview means the write would refresh AI results: show it and ask which they want. `confirm` set to true clears the results and runs every lead again; on an update, `keep_existing_output=true` keeps what leads have and uses the new prompt from now on. Never set either up front.

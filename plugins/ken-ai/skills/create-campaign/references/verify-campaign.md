@@ -13,16 +13,16 @@ A **campaign_id**, or a **campaign name**. All context is platform state: do not
 ### Step 1: Resolve Campaign ID
 
 - **campaign_id provided:** use it directly.
-- **Name provided:** call `campaigns(operation="list", q="<name>", limit=100)`; follow `cursor` while `pagination.hasMore` is true. Or call `campaign_ops(operation="status", campaign_name="<name>")`, which resolves the name and returns `candidates` on ambiguity. Prefer an exact match (ignoring case) when unique. Several matches: show candidates (`id`, `name`) and ask the user to pick. None: stop and ask for a correct id or name.
+- **Name provided:** call `campaigns(operation="list", q="<name>", limit=100)`; follow `cursor` while `pagination.hasMore` is true. Or call `analytics_campaign(operation="status", campaign_name="<name>")`, which resolves the name and returns `candidates` on ambiguity. Prefer an exact match (ignoring case) when unique. Several matches: show candidates (`id`, `name`) and ask the user to pick. None: stop and ask for a correct id or name.
 - **Nothing provided:** "Provide a campaign ID or campaign name to verify."
 
 ### Step 2: Gather Data (MCP only)
 
 **Phase A - campaign-level (prefer parallel):**
 
-1. **`campaign_ops(operation="status", campaign_id=X)`** - `data.campaign` (sources, enrichments, verifications, workflows, page selections, model overrides, limits, dedup, `campaignStatuses`), `data.segments`, `data.statistics`, and `data.pipeline` (Import through Sending; Verification and Qualification carry a `breakdown`).
+1. **`analytics_campaign(operation="status", campaign_id=X)`** - `data.campaign` (sources, enrichments, verifications, workflows, page selections, model overrides, limits, dedup, `campaignStatuses`), `data.segments`, `data.statistics`, and `data.pipeline` (Import through Sending; Verification and Qualification carry a `breakdown`).
 2. **`campaigns(operation="get", campaign_id=X)`** - lifecycle `status` string (see Status Label Map), the send schedule (a field that is unset is omitted), `sendingError`, `replyTo`, `kind`, `roleId`, `excludedCountries` (`[]` blocks none), `trackOpens`, `sendAsPlainText`, `effectiveDuplicationScope`.
-3. **`campaign_flow(operation="get-launch-readiness", campaign_id=X)`** - `data.canLaunch`, `data.reasons`, `data.warnings`, the sending estimate and `data.forecast`. `canLaunch=true` is not a promise that launch succeeds.
+3. **`campaigns(operation="get-launch-readiness", campaign_id=X)`** - `data.canLaunch`, `data.reasons`, `data.warnings`, the sending estimate and `data.forecast`. `canLaunch=true` is not a promise that launch succeeds.
 4. **`campaign_processing(operation="list-ai-workflows", campaign_id=X)`** - the attached AI workflows.
 5. **`lists(operation="list", campaign_id=X)`** - campaign lists and their contact counts.
 6. **`segments(operation="get", segment_id=...)`** - only when you need a segment's `filterCriteria`.
@@ -67,7 +67,7 @@ Execute ALL applicable checks below, each with one result:
 
 ## Check Matrix
 
-Fields: campaign DTO from `campaign_ops` status unless noted.
+Fields: campaign DTO from `analytics_campaign` status unless noted.
 
 ### Campaign Level Checks
 
@@ -234,7 +234,7 @@ Report counts and what would be dropped, never the contacts themselves. Counts f
 
 ### Optional pipeline notes (not numbered core FAILs)
 
-When useful, report from `data.pipeline` (or `campaign_ops(operation="pipeline", campaign_id=X)`) the stuck and failed counts and `stalledSince` on Qualification, Personalization, Export and Sending, and `sendingError` from `campaigns` get (it clears itself and never pauses the campaign). Informational unless the user asked about post-processing health.
+When useful, report from `data.pipeline` (or `analytics_campaign(operation="pipeline", campaign_id=X)`) the stuck and failed counts and `stalledSince` on Qualification, Personalization, Export and Sending, and `sendingError` from `campaigns` get (it clears itself and never pauses the campaign). Informational unless the user asked about post-processing health.
 
 ## Output Format
 
@@ -260,7 +260,7 @@ Name sources, enrichments and verifications by number and role ("email finder 8"
 2. AI variables: one call per variable. New: `prompts(operation="create", campaign_id=X, segment_id=Y, flow="personalization", prompt_type="system", name="First Line", prompt=..., order=<n>, to_output=True, to_rewrite=0, confirm=False)`. Existing (same name): `prompts(operation="update", prompt_id=..., changes={"prompt": ...}, confirm=False)`. A variable you do not touch stays; remove one with `prompts(operation="delete", prompt_id=..., confirm=False)` only when the user asked. Saving variables does not attach workflow 2: see fix 5.
 3. Rewriting: `prompts(operation="create", campaign_id=X, segment_id=<optional>, flow="rewriting", prompt_type="system", name="Rewriting", prompt=<instructions>, order=1, to_output=False, to_rewrite=0, confirm=False)`; change it with `prompts(operation="update", prompt_id=..., changes={"prompt": ...}, confirm=False)`; clear it with `prompts(operation="delete", prompt_id=..., confirm=False)`, which stops rewriting when no other rewriting prompt is left.
 4. A prompt write that would refresh AI results the campaign already produced answers 409 with the impact instead of writing. Show the impact to the user and ask which they want. `confirm` set to true clears the results and runs every lead again; on an update, `keep_existing_output=true` keeps what leads have and uses the new prompt from now on. Never set either up front.
-5. AI workflows: read with `campaign_processing(operation="list-ai-workflows", campaign_id=X)`, then `campaign_flow(operation="replace-ai-workflows", campaign_id=X, ai_workflow_ids=[...])` with every id the campaign should run (a full replace: an id left out is detached). While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed.
+5. AI workflows: read with `campaign_processing(operation="list-ai-workflows", campaign_id=X)`, then `campaign_processing(operation="replace-ai-workflows", campaign_id=X, ai_workflow_ids=[...])` with every id the campaign should run (a full replace: an id left out is detached). While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed.
 6. Segment descriptions / weights: `segments(operation="update", segment_id=X, description=..., ab_test_percentage=...)`.
 7. Schedule and limits: `campaigns(operation="update", campaign_id=X, sending_days=[...], sending_start_time="10:00", sending_end_time="18:00", sending_timezone="America/New_York", max_emails_per_day=..., contact_limit=...)`. Absent fields stay unchanged; a schedule or daily-cap change takes effect in about 10 minutes. `status` is not a patch field. On a client's campaign that is sending, launching or scheduled, a schedule or volume change needs a yes that names that client, with its source ("Jane Doe (client) on the 2026-10-19 call"); a failed check is not a request, so ask the campaign owner first.
    `sending_days_requested_by` carries that source.

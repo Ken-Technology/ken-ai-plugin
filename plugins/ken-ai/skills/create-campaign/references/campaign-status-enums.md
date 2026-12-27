@@ -20,11 +20,11 @@ Show a status as name and number: `Draft (0)`, `Sending (3)`. Map the string bac
 ## Where to read it
 
 - `campaigns(operation="get", campaign_id=...)` returns the `status` string above. When the campaign is both building and ready it says `ready`; a sending or launching campaign is `active`. `campaigns(operation="list", status=...)` filters on the same strings.
-- `campaign_ops(operation="status", campaign_id=...)` returns `campaignStatuses`, a list of the numbers (for example `[1, 2]` while building and ready overlap). Read that list, not the campaign's own `status` number there.
+- `analytics_campaign(operation="status", campaign_id=...)` returns `campaignStatuses`, a list of the numbers (for example `[1, 2]` while building and ready overlap). Read that list, not the campaign's own `status` number there.
 - `sendingStatus` on `campaigns(operation="get")` is the sending state, not the lifecycle: `not_started`, `scheduled`, `launching`, `sending`, `paused`, `completed`, `error`, `archived`. A campaign whose `sendingStatus` is `scheduled`, `launching` or `sending` is live: schedule, volume, pause and sequence changes there need a yes that names the client, with who said it, where and when.
 - While `sendingStatus` is `paused`, `pausedReason.kind` says why (`user`, `bounce_guard`, `sending_error`, `holiday`, `client_approval`, `billing`, `workspace_locked`, `other`, `unknown`; tolerate new values). A `bounce_guard` or `sending_error` pause means something needs fixing first: report it with `pausedReason.detail` before anyone talks about resuming.
 - `processingStatus` lists the processing flags (or `["none"]`).
-- `sourceStatus` on `campaigns(operation="get")` (`to_scrape`, `in_progress`, `scraped`, `error`, `done`, `draft`) and the `status` number of `campaign_ops` are the older lead-source state, with other numbers for the same words. Never report them as the campaign's status.
+- `sourceStatus` on `campaigns(operation="get")` (`to_scrape`, `in_progress`, `scraped`, `error`, `done`, `draft`) and the `status` number of `analytics_campaign` are the older lead-source state, with other numbers for the same words. Never report them as the campaign's status.
 
 ## Lifecycle
 

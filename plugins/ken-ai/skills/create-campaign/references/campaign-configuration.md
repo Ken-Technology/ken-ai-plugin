@@ -62,7 +62,7 @@ Writable here with `campaigns(operation="update", ...)`:
 **Schedule of a new campaign.** Created without a schedule, it runs on auto schedule: every day, weekends included, 08:00-17:00 in each lead's time zone. Sending any sending field makes the window custom and keeps the values you did not send, so for a weekday window send days, start, end and timezone together. Trigger campaigns never use auto schedule. Gap-fill picks up a schedule or daily-cap change on its next pass, about every 10 minutes.
 
 **Set in the campaign settings in the app** (not writable through these tools): data sources (`[17]` KenSearch), website enrichments (`[3, 4]`, Home page; off at create), email enrichments (`[3, 8]`, the default), personal emails (off), the recently-emailed dedup window, and the campaign A/B (percentage) mode. Email verifications (`[1, 5, 7]`, the default) and `duplication_scope` are writable with `campaigns(operation="update", ...)`.
-Read them from `campaign_ops(operation="status", campaign_id=...)` (`data.campaign`). When an app setting differs from the plan, ask the user to change it there. Do not claim you changed it.
+Read them from `analytics_campaign(operation="status", campaign_id=...)` (`data.campaign`). When an app setting differs from the plan, ask the user to change it there. Do not claim you changed it.
 
 ## Workflow
 
@@ -75,7 +75,7 @@ Call `health_check`. On missing tools or a 401, ask the user to reconnect the MC
 | Resource | Call |
 |----------|------|
 | Campaign, schedule, daily cap | `campaigns(operation="get", campaign_id=...)` |
-| App-only settings, pipeline | `campaign_ops(operation="status", campaign_id=...)` |
+| App-only settings, pipeline | `analytics_campaign(operation="status", campaign_id=...)` |
 | AI workflows | `campaign_processing(operation="list-ai-workflows", campaign_id=...)` |
 | Segments (Default = `isDefault=true`) | `segments(operation="list", campaign_id=...)` |
 | Sequences | `email_sequences(operation="segment-email-sequences-get", segment_id=...)` per segment |
@@ -125,7 +125,7 @@ The rules are in the `deliverability-guard` skill's `rules.md` reference.
 5. A step with a drawn handwritten letter, a video, a Studio email, any image, or a sender signature with a logo keeps its HTML, click links and click counts even where the lead should get plain text. Keep those out of step 1 (rule 4), and out of every step a Google recipient gets.
 6. On a campaign that is already sending, turning Send as plain text on or off changes what its leads get, and whether its clicks are counted: it needs the named yes of Step 2.
 
-**Who sends the first email (sender routing).** Where the workspace has the `sender_routing` flag, `campaign_senders(operation="get-sender-routing", campaign_id=...)` reads a campaign's routing, and `segments(operation="replace-sender-routing", campaign_id=..., rules=[{"provider": "google_workspace", "domains": ["acme-mail.com"], "inbox_ids": [101]}])` sends one provider's recipients their first email only from that rule's domains and inboxes (one rule per provider, a full replace, `[]` clears them). It chooses the sender, never the format. Use it when the user wants a provider's recipients to hear from particular inboxes, and only after their yes.
+**Who sends the first email (sender routing).** Where the workspace has the `sender_routing` flag, `campaign_senders(operation="get-sender-routing", campaign_id=...)` reads a campaign's routing, and `campaign_senders(operation="replace-sender-routing", campaign_id=..., rules=[{"provider": "google_workspace", "domains": ["acme-mail.com"], "inbox_ids": [101]}])` sends one provider's recipients their first email only from that rule's domains and inboxes (one rule per provider, a full replace, `[]` clears them). It chooses the sender, never the format. Use it when the user wants a provider's recipients to hear from particular inboxes, and only after their yes.
 
 ### Step 2b: Sending inboxes
 
@@ -140,7 +140,7 @@ Read the attached workflows with `campaign_processing(operation="list-ai-workflo
 - **4 Segmentation** off for Manual segments (Step 8b).
 - **8 Line check** with 2. A new campaign with personalization gets it by default: it grades each AI line before it is saved and holds a contact whose lines fail until someone approves or regenerates it. Keep it unless the user asked to turn it off.
 
-To change them, read first, then send the full list the campaign should run: `campaign_flow(operation="replace-ai-workflows", campaign_id=..., ai_workflow_ids=[1, 2, 3, 4, 8])`. It is a full replace: an id you leave out is detached, 8 included. While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed; any other change answers 409 until the campaign is paused, and pausing a client's campaign needs the client's yes (Step 2).
+To change them, read first, then send the full list the campaign should run: `campaign_processing(operation="replace-ai-workflows", campaign_id=..., ai_workflow_ids=[1, 2, 3, 4, 8])`. It is a full replace: an id you leave out is detached, 8 included. While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed; any other change answers 409 until the campaign is paused, and pausing a client's campaign needs the client's yes (Step 2).
 
 ### Step 4: Completeness and push order
 
@@ -204,17 +204,17 @@ A replace, create or update saves no version. After the first full configure and
 Offer: "Import contacts from Search now? [Yes / No / Custom limit]" with a default limit of `5 * contact_limit`. An import spends credits on enrichment: before a large one, say the cost from the campaign estimate (`references/configuration-guide.md`, Cost optimization).
 
 1. Filters come from the campaign's saved people searches: `saved_searches(operation="list")`, then `saved_searches(operation="get", search_id=...)`. Multi-list campaigns import each list separately; never pass an accounts search as `people_filters_json`. No saved search is a gap: build one with the ken-search skill. Never import invented or pasted filter JSON. Rules and gotchas: `references/configuration-guide.md` (Search import).
-2. Import: `saved_searches(operation="import-to-campaign", campaign_id=..., select_all=True, people_filters_json=<saved filters>, import_limit=<5 * contact_limit or custom>)`. It waits up to about 60 seconds for the job to finish.
-3. A receipt or a timeout is not success: poll `saved_searches(operation="export-status", job_id=<jobId>)` until Ready / Failed / Expired. Report imported / skipped / failed counts; do not blind-retry.
+2. Import: `contact_imports(operation="import-to-campaign", campaign_id=..., select_all=True, people_filters_json=<saved filters>, import_limit=<5 * contact_limit or custom>)`. It waits up to about 60 seconds for the job to finish.
+3. A receipt or a timeout is not success: poll `contact_imports(operation="export-status", job_id=<jobId>)` until Ready / Failed / Expired. Report imported / skipped / failed counts; do not blind-retry.
 
 ### Step 8b: Manual vs AI segments after import
 
-- **Manual** (plan says Manual): non-default segments get `segmentation_type="manual"` with `filter_criteria`, then `segments(operation="process-filters", campaign_id=..., segment_id=...)`. Preview a filter first with `segments(operation="preview", campaign_id=..., criteria={...})`. Detach Segmentation (workflow 4) with `campaign_flow(operation="replace-ai-workflows", ...)`; the other workflows stay as needed. Prefer Manual whenever industry, title, or geo filters are enough: it is free.
+- **Manual** (plan says Manual): non-default segments get `segmentation_type="manual"` with `filter_criteria`, then `segments(operation="process-filters", campaign_id=..., segment_id=...)`. Preview a filter first with `segments(operation="preview", campaign_id=..., criteria={...})`. Detach Segmentation (workflow 4) with `campaign_processing(operation="replace-ai-workflows", ...)`; the other workflows stay as needed. Prefer Manual whenever industry, title, or geo filters are enough: it is free.
 - **AI**: keep `segmentation_type="ai"` and workflow 4; segment descriptions are the assignment prompts.
 
 ### Step 9: Lead scoring (opt-in)
 
-Off unless the user asks. Enable with `campaigns(operation="replace-scoring", campaign_id=..., is_enabled=True)`, run with `campaign_processing(operation="run-scoring", campaign_id=..., limit=...)` (manual only, spends model usage), read with `campaign_processing(operation="get-scoring", campaign_id=...)`. Limits and the shared evaluation pass: `references/configuration-guide.md`. After a successful configure, offer: "Want me to enable lead scoring? It adds 1-10 fit scores on top of qualification."
+Off unless the user asks. Enable with `campaign_processing(operation="replace-scoring", campaign_id=..., is_enabled=True)`, run with `campaign_processing(operation="run-scoring", campaign_id=..., limit=...)` (manual only, spends model usage), read with `campaign_processing(operation="get-scoring", campaign_id=...)`. Limits and the shared evaluation pass: `references/configuration-guide.md`. After a successful configure, offer: "Want me to enable lead scoring? It adds 1-10 fit scores on top of qualification."
 
 ### Step 10: Targeted updates, sync, deletes, rollback
 
@@ -244,7 +244,7 @@ Never pass `status` to `campaigns(operation="update")` (rejected). Run a lifecyc
 
 | Goal | Call |
 |------|------|
-| Check launch readiness (read-only) | `campaign_flow(operation="get-launch-readiness", campaign_id=...)` |
+| Check launch readiness (read-only) | `campaigns(operation="get-launch-readiness", campaign_id=...)` |
 | Start enrichment / AI processing (Draft -> Building; spends credits) | `campaigns(operation="resume", campaign_id=...)` on the Draft campaign |
 | Qualify a Draft's leads before its start, keeping it Draft (spends credits) | `models(operation="ai-runs-create", campaign_id=..., flow="qualification", process_all=True)`: needs workflow 1, a qualification system prompt and no pause; run again while `models(operation="get-eligibility", campaign_id=...)` still counts qualification leads |
 | Start sending when Ready | `campaigns(operation="launch", campaign_id=...)`. On a Draft whose leads were never prepared it starts preparing them, which uses AI credits, and then launches on its own: say so before the yes |

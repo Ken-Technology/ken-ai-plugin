@@ -13,7 +13,7 @@ When `list_skills` lists `day`, the member's day plan is on: for "Plan my day.",
 
 ## The rule: the member approves what waits for them
 
-You draft, rewrite, grade, snooze and skip. The member approves what waits for them. Approve a row only when the member asks you to approve that exact item, after they saw this version of it: `client_approvals(operation="approvals-decide", client_id=..., approval_id="touch_9001", action="approve", updated_at="<its updatedAt>")` decides it as them. Never approve a row because it looks ready, and never clear your own drafts or proposals unasked.
+You draft, rewrite, grade, snooze and skip. The member approves what waits for them. Approve a row only when the member asks you to approve that exact item, after they saw this version of it: `today(operation="approvals-decide", client_id=..., approval_id="touch_9001", action="approve", updated_at="<its updatedAt>")` decides it as them. Never approve a row because it looks ready, and never clear your own drafts or proposals unasked.
 
 Today holds only what needs the member. Which touches wait there is the workspace's Ken agent permission: `agent_permissions(operation="get")`, the `mode` of `send_email` and `send_linkedin`. The `accounts` skill has the full rule.
 
@@ -30,7 +30,7 @@ Today holds only what needs the member. Which touches wait there is the workspac
 - To keep their click on every touch, the member sets the action to `asks_first` there. `runs_on_its_own` keeps their click on yours, on their own edits and on drafts they ask Ken for, but Ken's own first draft that its quality check kept still sends with no click.
 - A row missing from Today may have gone out. Before you tell the member something was not sent, read the touch (`account_touches(operation="get", client_id=..., touch_id=9001)`: `status`, `approvedAt`, `sentAt`) or the account's timeline (`accounts(operation="activity", client_id=..., account_id=101)`).
 - Never say a touch was sent or approved because you wrote it. Read it back and say what its `status` shows, and when it is due.
-- Retrying a failed send needs the member's ask too: `client_approvals(operation="touches-retry", client_id=..., touch_id=9001, updated_at="<its updatedAt>")`.
+- Retrying a failed send needs the member's ask too: `account_touches(operation="touches-retry", client_id=..., touch_id=9001, updated_at="<its updatedAt>")`.
 - Every write in this skill happens only on the member's request, one row at a time unless they ask for a batch.
 
 Every call takes `client_id`, the workspace id. Send it on every call when the user can see more than one workspace.
@@ -130,7 +130,7 @@ Show each question with its options. No tool answers one: the member answers in 
 
 ## Step 6 - Hand the approvals back
 
-- `client_approvals(operation="approvals-list", client_id=...)` lists everything that waits on the member, soonest `dueAt` first: touches, replies, calendar changes and LinkedIn notes. `type` narrows it (`touch`, `reply`, `campaign.linkedin_note`), `limit` is 1 to 50, and `pagination.hasMore` says more wait. It only reads: `approvals-decide` decides one item, and only when the member asked (The rule). An empty `data` with `available: false` means approvals are not on for the workspace.
+- `today(operation="approvals-list", client_id=...)` lists everything that waits on the member, soonest `dueAt` first: touches, replies, calendar changes and LinkedIn notes. `type` narrows it (`touch`, `reply`, `campaign.linkedin_note`), `limit` is 1 to 50, and `pagination.hasMore` says more wait. It only reads: `approvals-decide` decides one item, and only when the member asked (The rule). An empty `data` with `available: false` means approvals are not on for the workspace.
 - If your client shows MCP Apps, call `approvals_review` with the touch row ids (`ids=["touch_9001", "touch_9002"]`) to show the approval card with Approve, Edit, Snooze and Skip. Only the member's click approves.
 - Otherwise link Today: `https://app.ken.so/<workspace id>/today`. Campaign batches in `data.batches` are approved there too, or by you when the member asks after seeing the batch's samples: `campaign_approvals(operation="campaign-batches-approve", client_id=..., campaign_batch_id=812, count=40)` with the batch's `count` from what they saw.
 

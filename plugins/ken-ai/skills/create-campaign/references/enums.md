@@ -2,11 +2,11 @@
 
 The values behind campaign settings, prompts, segments and sequences, where each is read and how it is written. "App setting" means these tools cannot write it: the user changes it in the campaign settings in the app.
 
-**Wire formats.** The campaign DTO from `campaign_ops(operation="status", campaign_id=...)` (`data.campaign`) carries numbers. The canonical calls (`campaigns`, `segments`, `prompts`, `email_sequences`, `campaign_flow`) use lowercase strings (`status`, `segmentationType`, `flow`, `type`, `variant`, `bodyFormat`), except AI workflow ids, which stay numbers. Lifecycle status: [`campaign-status-enums.md`](campaign-status-enums.md).
+**Wire formats.** The campaign DTO from `analytics_campaign(operation="status", campaign_id=...)` (`data.campaign`) carries numbers. The canonical calls (`campaigns`, `segments`, `prompts`, `email_sequences`, `campaign_processing`) use lowercase strings (`status`, `segmentationType`, `flow`, `type`, `variant`, `bodyFormat`), except AI workflow ids, which stay numbers. Lifecycle status: [`campaign-status-enums.md`](campaign-status-enums.md).
 
 ## Campaign settings
 
-"get" is `campaigns(operation="get")`, "status" is `campaign_ops(operation="status")`, "update" is `campaigns(operation="update")`. A schedule field that is unset is omitted.
+"get" is `campaigns(operation="get")`, "status" is `analytics_campaign(operation="status")`, "update" is `campaigns(operation="update")`. A schedule field that is unset is omitted.
 
 | Read field | Read from | Values | Write |
 |-------|------|-------|-------|
@@ -19,7 +19,7 @@ The values behind campaign settings, prompts, segments and sequences, where each
 | `status` | get | Lifecycle string | Lifecycle calls only, never update |
 | `campaignStatuses` | status | CampaignStatus numbers | Lifecycle calls only, never update |
 | `autoSchedule` / `autoScheduleWindow` | get | `true` with `auto` is the create default: every day 08:00-17:00 in each lead's time zone. Sending any sending field makes the window `custom` | update `auto_schedule` / `auto_schedule_window`; on a live campaign also `sending_days_requested_by` |
-| `campaignAiWorkflows` | status (also `campaign_processing(operation="list-ai-workflows")`) | Flow ids. `[1, 4]` at create; you attach 2 and 3, scoring attaches 6, 8 (AI Line Check) goes with 2: keep 8 when you attach 2 with a replace | `campaign_flow(operation="replace-ai-workflows", ai_workflow_ids=[...])`, a full replace |
+| `campaignAiWorkflows` | status (also `campaign_processing(operation="list-ai-workflows")`) | Flow ids. `[1, 4]` at create; you attach 2 and 3, scoring attaches 6, 8 (AI Line Check) goes with 2: keep 8 when you attach 2 with a replace | `campaign_processing(operation="replace-ai-workflows", ai_workflow_ids=[...])`, a full replace |
 | `duplicationScope` | get (with `effectiveDuplicationScope`), status | DuplicationScope | create or update `duplication_scope` |
 | `recentlyEmailedDedupDays` | status | 1-3650 or null (off). Skips contacts emailed within the window when they are imported. For reactivation / winback | App setting |
 | `segmentationMode` | status | SegmentationMode | App setting (at create or later) |

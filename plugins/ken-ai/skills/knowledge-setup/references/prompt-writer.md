@@ -12,7 +12,7 @@ Never send, test-send, launch, delete, restore, or revert anything, and never st
 - **Strategy AI variables** (name, placement, short description): from the caller, or campaign file `strategy/<segment-slug>.md` (`files(operation="list", campaign_id=...)`, then `files(operation="content", file_id=...)`).
 - **Live sequence:** `email_sequences(operation="segment-email-sequences-get", segment_id=...)`. Every `{{Title Case}}` token in a subject or body needs a prompt.
 - **Saved prompts:** `prompts(operation="list", campaign_id=..., segment_id=...)`. The segment's AI variables are its `personalization` items with `toOutput` true; note each one's `id`, `name`, `toRewrite` and `order`.
-- **Data enrichments:** `campaign_ops(operation="status", campaign_id=...)`, field `data.campaign.campaignDataEnrichments` (see Data Source Constraints).
+- **Data enrichments:** `analytics_campaign(operation="status", campaign_id=...)`, field `data.campaign.campaignDataEnrichments` (see Data Source Constraints).
 - **Company context:** `companyContext` from `workspace(operation="get", workspace_id=...)` (the workspace id is `data.campaign.clientId` in the status answer), plus research and client notes from the caller or workspace files `research.md` / `notes.md` (`files(operation="list")` without `campaign_id`).
 
 When the workspace has Knowledge on, an AI variable can be linked to a personalization prompt in Knowledge > Prompts. It follows that prompt while its text is unchanged; editing its text here stops that. Tell the user before you edit a linked variable; `load_skill(name="knowledge-setup", reference="references/knowledge-prompts.md")` shows how to read the links.

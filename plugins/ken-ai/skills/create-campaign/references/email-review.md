@@ -8,7 +8,7 @@ Cap the copy-review loop at 3 rounds. Never send, test-send, launch, pause, resu
 
 - `campaign_id` and `segment_id` (resolve with `segments(operation="list", campaign_id=...)`).
 - The copy: a draft you were given, or the live sequence from `email_sequences(operation="segment-email-sequences-get", segment_id=...)`. Keep every field of every step: the pass path sends them back.
-- The offer and ICP to check claims against: with Knowledge on, `knowledge(operation="context", purpose="review the email copy for <segment>")` (its `stable` part holds the company files and writing style); otherwise `companyContext` from `workspace(operation="get", workspace_id=...)` (the campaign's `clientId` from `campaign_ops(operation="status", campaign_id=...)` `data.campaign`), plus any research the caller provides.
+- The offer and ICP to check claims against: with Knowledge on, `knowledge(operation="context", purpose="review the email copy for <segment>")` (its `stable` part holds the company files and writing style); otherwise `companyContext` from `workspace(operation="get", workspace_id=...)` (the campaign's `clientId` from `analytics_campaign(operation="status", campaign_id=...)` `data.campaign`), plus any research the caller provides.
 - Strategy, ICP Voice Card and client notes: from the caller, or with Knowledge on, the campaign's plan file (`knowledge(operation="list", tag="campaign-<campaign id>")`, then `knowledge(operation="get", file_id=...)`): its `## Strategy - <segment name>` and `## ICP Voice Card - <segment name>` sections. Without the workspace's `knowledge` feature these notes live in the conversation.
 - The segment's AI variables: `prompts(operation="list", campaign_id=..., segment_id=..., flow="personalization")`.
 

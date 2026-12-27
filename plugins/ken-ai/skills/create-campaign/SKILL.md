@@ -123,7 +123,7 @@ A campaign created from here has no sending inboxes, and launch refuses it until
 
 ### 9. Verify
 
-Open `verify-campaign`. It is read-only: `campaign_flow(operation="get-launch-readiness", campaign_id=...)`, the full checklist (segments, sequences, prompts, workflows, settings, tracking links), the prelaunch gate (domain authentication, inbox status, placement, schedule and caps, merge fields render, a 50 to 200 lead canary) and a list audit (duplicates, blocklist, free mail, unverified emails). Each check reports PASS, FAIL, WARN, INFO or "not checked" with the reason. Fixes go back to the stage that owns them, after a yes. Then hand the user the campaign at https://app.ken.so/<workspace id>/campaigns/<campaign id> to launch it themselves.
+Open `verify-campaign`. It is read-only: `campaigns(operation="get-launch-readiness", campaign_id=...)`, the full checklist (segments, sequences, prompts, workflows, settings, tracking links), the prelaunch gate (domain authentication, inbox status, placement, schedule and caps, merge fields render, a 50 to 200 lead canary) and a list audit (duplicates, blocklist, free mail, unverified emails). Each check reports PASS, FAIL, WARN, INFO or "not checked" with the reason. Fixes go back to the stage that owns them, after a yes. Then hand the user the campaign at https://app.ken.so/<workspace id>/campaigns/<campaign id> to launch it themselves.
 
 ## Picking up a campaign
 

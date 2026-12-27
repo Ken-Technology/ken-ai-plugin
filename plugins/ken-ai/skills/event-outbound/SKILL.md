@@ -79,7 +79,7 @@ A row with source `linkedin_post` is a person whose public LinkedIn post (its `s
 
 `outbound_events(operation="attendees-list", event_id=12, account="matched")` lists the rows on your target accounts, each with its `account` (name, stage, `eventTouch`), `personId` and `stakeholderId`.
 
-- An attendee who is on an account but not on its committee (no `stakeholderId`): add them with `accounts(operation="stakeholders-create", account_id=101, person={"full_name": "Maya Chen", "title": "VP Revenue Operations", "linkedin_url": "https://www.linkedin.com/in/mayachen"}, fields={"role": "unknown", "coverage": "planned"})`.
+- An attendee who is on an account but not on its committee (no `stakeholderId`): add them with `committee(operation="stakeholders-create", account_id=101, person={"full_name": "Maya Chen", "title": "VP Revenue Operations", "linkedin_url": "https://www.linkedin.com/in/mayachen"}, fields={"role": "unknown", "coverage": "planned"})`.
 - A company on the list that should be a target account: suggest it to the user, and add it only on their yes with `accounts(operation="bulk-create", items=[{"domains": ["globex.com"]}])`. When account research is on, each new account starts research, which is charged: say so when you ask.
 - `account="unmatched"` lists the rest.
 

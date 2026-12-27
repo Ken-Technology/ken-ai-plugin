@@ -45,7 +45,7 @@ Retry or dismiss an issue only on the user's yes. Editing the field map and crea
 
 `opportunities(operation="settings-get")`: the currency and `markCustomerOnWon`.
 
-`opportunities(operation="stages-list")`: the stages in order, each with its `key`, `category` (`open`, `won`, `lost`), counts and totals. The weighted open pipeline is the sum of `weightedAmountTotal` over the open stages.
+`pipelines(operation="stages-list")`: the stages in order, each with its `key`, `category` (`open`, `won`, `lost`), counts and totals. The weighted open pipeline is the sum of `weightedAmountTotal` over the open stages.
 
 `opportunities(operation="list", stage_category="open", sort="-stageChangedAt", limit=200)`
 
@@ -113,7 +113,7 @@ Show the proposed changes as a list: the deal, the field, the current value, the
 - Stage keys differ per workspace (the defaults include `interested`, `meeting_booked`, `meeting_held`, `qualified`, `proposal`, `won` and `lost`): use the `key` values from `stages-list`. An unknown key fails with `out_of_range` and lists the live keys.
 - A lost deal needs `lost_reason`, from what the contact said.
 - `account_id` in `changes` moves a deal to another account: only on the user's explicit request.
-- Win probabilities, on the user's explicit request only: `opportunities(operation="stages-replace", win_probabilities={"proposal": 50})`. Nothing else about the stages changes.
+- Win probabilities, on the user's explicit request only: `pipelines(operation="stages-replace", win_probabilities={"proposal": 50})`. Nothing else about the stages changes.
 
 A deal that should not exist goes to a lost stage with a reason, on the user's yes. Delete it (`opportunities(operation="delete", opportunity_id=78)`) only when the user asks for a delete by name. For 30 days `records(operation="opportunities-restore", opportunity_id=78)`, where it is listed, brings it back.
 
