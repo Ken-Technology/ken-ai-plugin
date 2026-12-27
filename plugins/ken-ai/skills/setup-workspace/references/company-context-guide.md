@@ -5,6 +5,10 @@ it is writing as* and *who it is writing to*, across ALL current and future
 campaigns. Write it campaign-agnostic: general enough for any ICP or angle
 tested later.
 
+When Knowledge is on, read the linked `Company overview` (the file whose
+`systemKey` is `company_overview`) before you ask for approval, and show its
+text beside the draft: this save replaces it.
+
 After the user approves the draft, save it with the workspace id from Step 1 of
 setup-workspace:
 

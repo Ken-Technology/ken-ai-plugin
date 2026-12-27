@@ -23,6 +23,7 @@ Use only these calls. Everything else in this flow is a link to a page in the ap
 |------|------|--------|
 | Workspaces this user can access | `workspace(operation="list")` | read |
 | Current company profile | `workspace(operation="get", workspace_id=<client_id>)` | read |
+| The linked `Company overview`, when Knowledge is on | `knowledge(operation="tree-get", client_id=<client_id>)`, then `knowledge(operation="get", file_id=..., client_id=<client_id>)` | read |
 | Plan, usage, sending status | `billing(operation="subscription-get", client_id=<client_id>)` | read |
 | Save name / website / LinkedIn / company context | `workspace(operation="update", workspace_id=<client_id>, ...)` | write |
 | Set the logo | `workspace(operation="set-logo-from-url", client_id=<client_id>, logo_url="https://...")` | write |
@@ -91,6 +92,8 @@ Condensed rules (full guide: `references/company-context-guide.md`):
 - Campaign-agnostic: no filters, no numeric disqualifiers, no case studies, no offers or CTAs
 - First-person plural ("we")
 - Target 400-700 tokens
+
+When Knowledge is on, first read the linked `Company overview`, the file whose `systemKey` is `company_overview`, and show its text beside your draft, also when `companyContext` is empty: saving the company context replaces it. When there is no such file, or the read is refused or answers 404, go on without it.
 
 Show the full proposed profile (name, website, LinkedIn URL, company context) and ask for approval or edits. On approval, send one update with only the fields that changed:
 

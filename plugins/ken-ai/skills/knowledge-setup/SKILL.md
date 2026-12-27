@@ -62,9 +62,12 @@ The company folder holds the company-wide files. It starts without files, except
 | Competitors (folder) | One file per competitor: what they do, where the company wins, where it loses |
 
 1. Gather: run the client-research playbook (website, past research, the person's notes), or take what the person pastes or says.
-2. For each file: when one with that name exists, `get` it and update only the sections that changed. Never make a second `Company overview`: a file you create is a plain file, not the one linked to the company context. Otherwise `knowledge(operation="create", folder_id=<company folder id>, name="Pricing", body="# Pricing\n...", tags=["pricing"])`.
+2. For each file but `Company overview`, which point 4 covers: when one with that name exists, `get` it and update only the sections that changed. Otherwise `knowledge(operation="create", folder_id=<company folder id>, name="Pricing", body="# Pricing\n...", tags=["pricing"])`.
 3. Proof and Competitors files go in those folders: `knowledge(operation="folders-list", parent_id=<company folder id>)` gives their ids. On a yes, `knowledge(operation="folders-create", parent_id=<company folder id>, name="Battlecards")` adds a missing folder and `folders-update` renames or moves one. `folders-delete` deletes a folder with everything below it: show the person what is inside first, and set its `confirm` argument only on their yes.
-4. Keep the workspace company context in step with Company overview. Read `companyContext` again after you save the file. When it now shows the file's text, the two are linked: stop there, because writing one replaces the other. Otherwise write it as the client-research playbook says: `workspace(operation="update", workspace_id=..., company_context=...)`.
+4. `Company overview`: one file is linked to the workspace's company context. Its `systemKey` is `company_overview` in `knowledge(operation="get", file_id=...)` and in the tree. Go by that, not by the name.
+   - **Linked:** saving the file or the company context saves both, so save the text once. Before that, compare the file with `companyContext` from Step 1: when they differ, or one is empty, show the person both and agree on one text, because the save replaces the other one.
+   - **Plain:** a `Company overview` without that `systemKey` is a file somebody created. Saving it does not change the company context. Show the person its text and ask what of it belongs in the company context.
+   - **No linked file:** `workspace(operation="update", workspace_id=..., company_context=...)` makes it, next to a plain one if there is one. Never create a `Company overview` yourself: a file you create is always a plain one.
 
 What you or the person saves goes live at once and can be undone from the change log. What Ken learns later from the website, calls and mail goes through the review mode, which by default holds pricing and most company-wide changes for a person.
 
