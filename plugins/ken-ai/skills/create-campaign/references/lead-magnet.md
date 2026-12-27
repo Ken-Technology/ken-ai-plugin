@@ -95,7 +95,7 @@ For service and agency offers, where the lead magnet sits in the cold email itse
 
 ### Step 1: Understand Client
 
-- Company context: `knowledge(operation="context", purpose="design lead magnets")` when the workspace has Knowledge (its `stable` part holds the company files, instructions and writing style); otherwise `workspace(operation="get", workspace_id=...)`. Older workspaces may hold `research.md` and `notes.md` as workspace files, read with `files(operation="list")` and `files(operation="content", file_id=...)` (needs Knowledge view, which a client seat lacks by default)
+- Company context: `knowledge(operation="context", purpose="design lead magnets")` returns the company files, instructions and writing style in its `stable` part; the `Company overview` file there says what the company does. When that file is not there, or the call is refused or answers 404 (Knowledge is off), read `companyContext` from `workspace(operation="get", workspace_id=...)` instead. Older workspaces may hold `research.md` and `notes.md` as workspace files, read with `files(operation="list")` and `files(operation="content", file_id=...)` (needs Knowledge view, which a client seat lacks by default)
 - Existing lead magnets: the Knowledge file `Lead magnets` (`knowledge(operation="list", q="Lead magnets")`, match the exact name, then `knowledge(operation="get", file_id=...)`)
 - Past campaigns: `campaigns(operation="list", client_id=...)`; when relevant, each campaign's plan file (`knowledge(operation="list", tag="campaign-<campaign id>")`, then `get`) for offers already tested
 
