@@ -146,9 +146,9 @@ A recruiting campaign (`kind` `recruiting`, with a `roleId`) fills one role. Rea
 - Channels: by default LinkedIn first (a connection request with a short note, then a message once they connect), then work email only when LinkedIn did not reach them. Plan the email steps as that fallback: every email must make sense to someone who never saw the LinkedIn messages. When the user asks for one channel, plan that channel only: email only means work email steps and no LinkedIn steps, LinkedIn only means the LinkedIn steps and no email.
 - Size: a candidate count the user gives ("up to 25 candidates") is the campaign's `contact_limit`. It caps what is sourced, so an audience larger than the count is fine: never narrow the audience, or a place the user named, to fit it.
 - Never plan on age, gender, race, religion, disability, family status or nationality.
-- Never plan a sales campaign for a role.
+- Never plan a product pitch for a role.
 
-A recruiting draft is created from its role: the builder link the role-intake skill shares, or the role's page in the app. When you create the draft yourself, pass `kind` `recruiting` and the `role_id` to the create call above.
+A draft gets its role from `role_id`: on the create call above, or later on `campaigns(operation="update", campaign_id=..., role_id=...)`. Send no `kind`: the role sets it. The builder link the role-intake skill shares gives the draft its role too.
 
 ## Errors
 

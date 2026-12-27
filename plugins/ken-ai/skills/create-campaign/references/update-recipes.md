@@ -43,7 +43,7 @@ Absent fields stay unchanged. `status` is rejected: use the lifecycle calls in t
 
 Adding Saturday or Sunday to a campaign that does not send then fails unless `sending_days_requested_by` names that request or `confirm_weekend_sending=True` is set, and set it only after the campaign owner asked for weekend sending. The other fields this call takes: `describe_tools(["campaigns.update"])`.
 
-Set in the campaign settings in the app (not writable here): data sources, enrichments, email enrichments, website page selections, personal emails, the recently-emailed dedup window, and the A/B (percentage) mode. Ask the user to change them there (link in the stage body).
+Set in the campaign settings in the app (not writable here): data sources, enrichments, email enrichments, website page selections, the recently-emailed dedup window, and the A/B (percentage) mode. Ask the user to change them there (link in the stage body).
 
 **Post-verify:** `campaigns(operation="get", campaign_id=<id>)` - confirm the changed fields.
 

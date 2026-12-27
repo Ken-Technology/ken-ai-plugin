@@ -44,7 +44,7 @@ The server URL has not changed. Configs that already name the server `ken` keep 
 | `call-scorecard` | Set up the call scorecard: draft it from won and lost calls, or write it from your own criteria, then check and save it. |
 | `campaign-diagnosis` | Find out why a campaign is up or down, check the numbers are real first, and get one change to try next. |
 | `campaign-improvement` | Fix the email that isn't working in a live campaign: a before and after, graded, saved as a version you can roll back. |
-| `candidate-outreach` | Write to candidates about a role: the first message, pay, follow-ups and timing, with the evidence behind each rule. |
+| `candidate-outreach` | Write to candidates about a role: messages, pay, follow-ups and timing, why a text did not arrive, and how to stop writing to one person. |
 | `connect-domains` | Import your own sending domains and complete the nameserver cutover. |
 | `create-campaign` | Build a campaign from an ICP and offer to launch-ready: plan, segments, copy, review, settings and prelaunch checks. |
 | `deal-watch` | See the deals Ken flagged for you, why, and what to do next. Snooze or dismiss the ones that can wait. |
@@ -68,18 +68,23 @@ The server URL has not changed. Configs that already name the server `ken` keep 
 | `objection-log` | List the objections on the call in focus: who raised each, when, how it was answered, and what is still open. |
 | `onboarding-signup` | Sign up from your agent: create the workspace, answer a few choice questions, and open your first account plans in the app. |
 | `pipeline-review` | Review your pipeline: open deals by stage and age, which ones are stuck and why, the next action for each, and a weekly sales update. |
+| `place-candidate` | Take one strong candidate to companies hiring for that job: who to write to, who knows them, and a drafted message. |
 | `reply-handling` | Go through your replies: sort them by interest, draft answers from your templates and offer real meeting times. You approve every send. |
 | `report` | Write the weekly or monthly results report for a client or your own team, with a short cover email. |
 | `role-intake` | Turn a job link or a few answers into a saved role, then build a campaign that finds candidates for it. |
+| `second-chance` | Find people from earlier roles who fit this one, with what each of them told you last time. |
 | `sending-volume` | Buy or change SMTP sending as emails a month, follow its setup, and plan campaigns from what is ready. |
 | `setup-workspace` | Set up a workspace: company profile, logo, invites, blocklist and integrations links, then your first campaign. |
 | `signal-outreach` | Email companies when a signal fires (hiring, funding, new leaders), gated for free first, with copy about the plan behind it. |
 | `skill-editor` | View, edit, switch on or off and restore the skills in Knowledge > Skills, Kenso's defaults included. |
 | `social-data` | Find someone's social profiles, read their recent posts and job openings, and look up companies on Crunchbase, with the cost shown first. |
+| `source-candidates` | Find candidates for a role, three at a time, then build the list and the campaign. |
 | `studio-asset` | Fill a Studio template for an account or candidate, check the page, then create each person's link to use in a touch. |
 | `studio-template` | Build or edit a Studio template: write the bundle, validate it, preview it on real accounts, publish it and manage its versions. |
+| `talent-market-report` | Make a shareable report on one job in one place: the people, their employers, the open jobs and the advertised pay. |
 | `tam-builder` | Size a market and build the list: every company that fits, why it fits, who to write to, saved with its stats. |
 | `today-review` | See what needs you today, draft or fix the touches you flag, snooze or skip the rest. You approve what waits for you. |
+| `warm-candidates` | Find people your team already knows who fit a role, who can introduce you, and ask teammates who they would hire again. |
 | `workflows` | Build a workflow from a goal: ask for the gaps, map each requirement to a step, fill it step by step, test, publish, recover runs. |
 | `write-prompts` | Write a shared prompt: who qualifies, how to score, what to research, how a line is written. Says where it applies, then saves. |
 | `write-sales-scripts` | Write the workspace's script for one call type from Knowledge and recorded calls, audit every fact, and save a draft or hand over a file. |

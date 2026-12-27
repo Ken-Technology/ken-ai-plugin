@@ -33,7 +33,7 @@ The work runs in stages. Each one ends at a gate where a person says yes, and ha
 | Part | Needs | When it is off |
 |---|---|---|
 | Campaign notes saved in Knowledge (plan, strategies, voice cards) | the `knowledge` feature | keep the notes in the chat and say they are not saved |
-| A recruiting campaign for a role | the `recruiting` feature (`roles`) | build a normal campaign or stop |
+| A campaign for a role | the `recruiting` feature (`roles`) | a campaign without a role, or stop |
 | LinkedIn steps | LinkedIn accounts connected | email-only campaign |
 | Placement tests | Delivery view to read them, Delivery edit to start one (never a client seat). On Kenso's seed network paid plans only: 10 a day and 60 in 30 days (2 and 8 while trialing), 3 a day per sending inbox; elsewhere 2 a day and 8 in 30 days per workspace | the check reports "not checked" |
 | HTML steps (never step 1 to Google recipients, deliverability rule 4) | the `html_steps` feature | plain steps (the default) |
@@ -155,7 +155,7 @@ Only a manual segment (`segmentationType` `manual`) holds filters: `update` refu
 
 ## Recruiting campaigns
 
-A recruiting campaign fills one role, needs the `recruiting` feature, and is created from the role (`kind` `recruiting` and the `role_id` on the create call). The plan, segments, copy, review, configuration and verify stage references each have a Recruiting campaigns section: follow it at that stage.
+There is one kind of campaign to create. A campaign with a role writes to candidates for that role, and its `kind` reads `recruiting`; one without works as it always has, and its `kind` reads `sales`. Give a campaign its role with `role_id` on the create call, or later with `campaigns(operation="update", campaign_id=..., role_id=...)`, and send no `kind`: the role sets it. A role needs the `recruiting` feature. When you cannot tell whether the user is hiring, ask "Is this for a role you are hiring for?", and never ask which kind of campaign they want. The plan, segments, copy, review, configuration and verify stage references each have a Recruiting campaigns section: follow it at that stage.
 The offer is the role, the ask is a reply or a short call, LinkedIn goes first unless the user names one channel, and nothing is ever planned, segmented or written on age, gender, race, religion, disability, family status or nationality.
 
 ## What this skill cannot do yet

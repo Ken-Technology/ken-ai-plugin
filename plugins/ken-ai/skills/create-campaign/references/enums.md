@@ -23,7 +23,7 @@ The values behind campaign settings, prompts, segments and sequences, where each
 | `duplicationScope` | get (with `effectiveDuplicationScope`), status | DuplicationScope | create or update `duplication_scope` |
 | `recentlyEmailedDedupDays` | status | 1-3650 or null (off). Skips contacts emailed within the window when they are imported. For reactivation / winback | App setting |
 | `segmentationMode` | status | SegmentationMode | App setting (at create or later) |
-| `allowPersonalEmails` | status | bool. Allow gmail / yahoo / etc. | App setting |
+| `blockPersonalEmails` (`allowPersonalEmails` on status is the same setting the other way round) | get | bool, default true: never emails gmail / yahoo / etc. | create or update `block_personal_emails` |
 | `campaignDataSources` | status | DataSource. `[17]` for search-sourced campaigns | App setting |
 | `campaignDataEnrichments` | status | DataEnrichment. `[3, 4]` for website scraping (off at create) | App setting |
 | `campaignEmailEnrichments` | status | EmailEnrichment. Default `[3, 8]`, applied at create when omitted | App setting |
