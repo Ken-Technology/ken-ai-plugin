@@ -107,7 +107,7 @@ Fields: campaign DTO from `campaign_ops` status unless noted.
 
 ### Segmentation Checks (description-based)
 
-AI Segmentation picks among the campaign's AI segments by their `description` (the name when it is blank); without a confident match the contact lands in Default, so vague descriptions push contacts into Default. Manual segments are never offered (contacts reach them by filter or by hand), and the Default segment's own description is never read. `segmentation` prompt rows do not change this; do not FAIL on them.
+AI Segmentation picks among the campaign's AI segments by their `description` (the name when it is blank); without a clear match the contact lands in Default, so vague descriptions push contacts into Default. Manual segments are never offered (contacts reach them by filter or by hand), and the Default segment's own description is never read. `segmentation` prompt rows do not change this; do not FAIL on them.
 
 | # | Check | Pass Condition | Fail/Warn | Details |
 |---|-------|---------------|-----------|---------|
