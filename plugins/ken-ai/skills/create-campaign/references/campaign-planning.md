@@ -55,7 +55,7 @@ Every campaign is created with a Default segment. Plan it like any other segment
 ### 5. Designing Segments for AI Assignment
 Assignment is one choice question per lead over the segment descriptions. Make it easy:
 - 1-5 audience segments plus Default, with mutually exclusive, self-contained descriptions. Each names its own observable signals (titles, company type, industry cues, size, geo) and never refers to another segment.
-- Default is a genuine catch-all: a lead the AI is not confident about (below 0.6) lands there too.
+- Default is a genuine catch-all: a lead that only partly fits a named segment, or has too little data to tell, lands there too.
 - Keep the broad-ICP wording consistent across qualification, segments, and scoring: one evaluation reads all three.
 
 ### 6. Multi-list Targeting and Manual Segments

@@ -19,7 +19,7 @@ Never mix A/B arms with criteria segments in one campaign.
 ## The Default Segment
 
 - The platform creates Default with the campaign, so it always exists. Update it; never create one, never rename it.
-- Default catches every qualified lead that fits no other segment, plus any lead the assigner is not confident about.
+- Default catches every qualified lead that fits no other segment, plus any lead that only partly fits one or has too little data to tell.
 - Its description is the short general audience description: persona + org type only (e.g. "Financial advisors at independent advisory practices"). No criteria, filters, headcount, geography, value prop, or "doesn't fit the above" wording.
 - Default gets its own sequence like any other segment. Leads that fall through still receive email.
 
@@ -34,7 +34,7 @@ Never mix A/B arms with criteria segments in one campaign.
 ## How the Platform Assigns (AI mode)
 
 - One choice question per lead, asked only when the Segmentation workflow is on and at least two segments (Default counts) exist. Each non-default AI segment is an option, with its description as the option text. Default is listed last with fixed catch-all text. Manual segments are not options.
-- Confidence of 0.6 or more stores the chosen segment; anything lower stores Default. An answer that names none of the segments is not stored, and the lead is tried again later.
+- A lead gets a named segment only when it clearly meets every part of that description. A partial match, a guess from the industry or job title, or too little data stores Default. The AI gives a one-line reason and no confidence score. An answer that names none of the segments is not stored, and the lead is tried again later.
 - The platform adds its own instructions and the qualification audience description. You write descriptions only.
 
 ## Save (MCP)
