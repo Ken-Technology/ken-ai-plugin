@@ -20,7 +20,8 @@
 | Settings or schedule update fails | Report the error body; do not invent values. Retry after the user confirms. |
 | Checkpoint fails | Best-effort: note it and continue; re-run `email_sequences(operation="save-version", segment_id=...)` for that segment later. |
 | Segment create or update fails | Report the segment name and id; offer a retry after a re-list confirms the current state. |
-| Sequence replace fails | Get the sequence, report which segment failed, retry the full replace from the fresh read. |
+| 409 `stale_write` on a sequence replace | Someone changed the emails after your read, and nothing was saved. Read the sequence again, make the change on that copy, and send it with the new `modifiedAt` as `expected_modified_at`. When the text you are changing is no longer what the user approved, show the new before and after first. Never send the old steps again or leave the field out. |
+| Sequence replace fails otherwise | Get the sequence, report which segment failed, retry the full replace from the fresh read. |
 | One AI variable create or update fails | Report the segment and the variable name; re-list the segment's `personalization` prompts and retry only the missing or stale one. |
 | Tracking link create or update fails | Report the URL and name; offer a retry. |
 | `to_rewrite` update fails | The campaign is not rewriting-ready. Re-run the per-prompt updates before attaching workflow 3. |

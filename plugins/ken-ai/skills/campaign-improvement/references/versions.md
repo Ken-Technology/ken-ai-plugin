@@ -28,13 +28,16 @@ The detail behind Steps 5 and 6 of `campaign-improvement`. A campaign has one em
 
 A step you leave out of the list leaves the live sequence.
 
+Next to `steps`, send `expected_modified_at`: the `modifiedAt` of the read the steps come from. It names the copy you changed, so the save is refused when someone changed the emails in between. A replace moves `modifiedAt`, a saved version does not: before a second replace, read again.
+
 Example, changing only step 3's body on a three-step segment:
 
-`email_sequences(operation="segment-email-sequences-replace", segment_id=7, steps=[{"id": 901, "stepOrder": 1, "variant": "a", "subject": "<step 1 subject as read>", "body": "<step 1 as read>", "waitDays": 0, "isActive": True, "handwrittenEnabled": False}, {"id": 902, "stepOrder": 2, "variant": "a", "subject": "", "body": "<step 2 as read>", "waitDays": 3, "isActive": True, "handwrittenEnabled": False}, {"id": 903, "stepOrder": 3, "variant": "a", "subject": "", "body": "<the approved new step 3>", "waitDays": 4, "isActive": True, "handwrittenEnabled": False}])`
+`email_sequences(operation="segment-email-sequences-replace", segment_id=7, steps=[{"id": 901, "stepOrder": 1, "variant": "a", "subject": "<step 1 subject as read>", "body": "<step 1 as read>", "waitDays": 0, "isActive": True, "handwrittenEnabled": False}, {"id": 902, "stepOrder": 2, "variant": "a", "subject": "", "body": "<step 2 as read>", "waitDays": 3, "isActive": True, "handwrittenEnabled": False}, {"id": 903, "stepOrder": 3, "variant": "a", "subject": "", "body": "<the approved new step 3>", "waitDays": 4, "isActive": True, "handwrittenEnabled": False}], expected_modified_at="<modifiedAt as read>")`
 
 ## What the replace can refuse or warn
 
 - `contentWarnings` on the response lists content findings per step and variant (`link_count_exceeded` for more than 2 distinct links in a cold step, `link_host_mismatch` for link text that reads as a web address). The save still succeeds; tell the user each one.
+- 409 `conflict` with a `stale_write` detail: the emails changed after your read. Nothing was written. Read them again, make the approved change on that copy and send it with the new `modifiedAt`. Never send the old steps again or leave `expected_modified_at` out.
 - 400 `validation_failed` whose detail code starts with `subject_required`: the campaign sends through a provider that cannot thread a follow-up, so every step needs a subject. Nothing was written.
 - 400 naming a step and variant with a handwritten letter: the letter part takes no links. Move the link after the signature line.
 - `html_steps_disabled`: the workspace cannot send HTML steps. Keep the step `plain`.
@@ -57,6 +60,6 @@ The version history a person opens on a segment in the app lists segment version
 - Sequence: `email_sequences(operation="list-versions", segment_id=7)` lists the versions newest first, and `email_sequences(operation="get-version", segment_id=7, version_id=55)` shows one. `email_sequences(operation="restore-version", segment_id=7, version_id=55)` puts it live. The history stays.
 - Segment, with its sequence and prompts: `segments(operation="list-versions", segment_id=7)`, then `segments(operation="restore-version", segment_id=7, version_id=31, dry_run=True)` to preview what it restores. A restore that would clear AI output the campaign already wrote answers 409 with the impact: show it to the user, and repeat with `confirm` set to true only after their yes.
 - Prompt: `prompts(operation="prompt-versions-list", segment_id=7)`, then `prompts(operation="restore", segment_id=7, version_id=12, dry_run=True)`, and `confirm` set to true after the yes.
-- Where `restore-version` is not available (the in-app support chat), the sequence rolls back by hand: read the version with `get-version`, read the live sequence with `segment-email-sequences-get`, and send `segment-email-sequences-replace` with the version's subject, body and wait days on each live step's `id` and the other fields as read. `save-version` alone stores a snapshot and puts nothing live. A segment or prompt restore is not available there: the user restores it from the segment's version history in the app.
+- Where `restore-version` is not available (the in-app support chat), the sequence rolls back by hand: read the version with `get-version`, read the live sequence with `segment-email-sequences-get`, and send `segment-email-sequences-replace` with the version's subject, body and wait days on each live step's `id`, the other fields as read and the read's `modifiedAt` as `expected_modified_at`. `save-version` alone stores a snapshot and puts nothing live. A segment or prompt restore is not available there: the user restores it from the segment's version history in the app.
 
 After any restore, read the live sequence again and tell the user what is live now.

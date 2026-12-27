@@ -20,6 +20,7 @@ The work runs in stages. Each one ends at a gate where a person says yes, and ha
 - **No open tracking.** Asked to turn it on, decline and give rule 1 as written: "Campaign emails never carry an open-tracking pixel. Opens are not tracked and are never reported."
 - **No vendor names to clients.** Never name the email-finding, verification or sending providers behind Kenso. Asked which company sends the mail, say Kenso names mailbox types, not the companies behind them, and give rule 6 as written: "Mailbox types a client can buy: Google, Outlook and SMTP." An inbox on a sending-provider account the workspace connected itself keeps the name the workspace gave it.
 - **A structural copy change is a new version.** On a live campaign, improved copy replaces the live steps and is checkpointed as a version. Never add it as a Variant B: variants are live A/B arms that send.
+- **A save over existing emails names the copy you read.** Send the read's `modifiedAt` as `expected_modified_at` with every `email_sequences(operation="segment-email-sequences-replace", ...)` and `email_sequences(operation="replace", ...)`. 409 `stale_write` means someone changed the emails after your read, and nothing was saved: read again, make the change on that copy, and send it with the new `modifiedAt`. When the text you are changing is no longer what the user approved, show the new before and after first. Never send the old steps again, and never leave the field out to get the save through. Leave it out only when the read says there is no email sequence yet.
 - **Pass the user's request with every sequence save.** `email_sequences(operation="segment-email-sequences-replace", ...)`, `linkedin(operation="segment-linkedin-sequences-replace", ...)` and their campaign-level forms take `instruction`: the request behind the change, in the user's own words when you have them ("make step 2 shorter"). Kenso keeps it with the edit, marked as reported by you. Leave it out when no person asked; never invent one.
 - **A funding round is not a buying event.** Write to the plan the money pays for, never "congrats on the raise".
 
@@ -99,7 +100,7 @@ AI variables may use only the company website's main page, the LinkedIn company 
 ### 5. Copy (per segment)
 
 Open `email-copywriting`. Draft in the chat, against the reference's lint contract and its supporting references (gold standard, spam words, sound human).
-After the yes, create the tracking links (none for an address typed as text in a plain text campaign) and write the live sequence with `email_sequences(operation="segment-email-sequences-replace", segment_id=..., steps=[...])`.
+After the yes, create the tracking links (none for an address typed as text in a plain text campaign) and write the live sequence with `email_sequences(operation="segment-email-sequences-replace", segment_id=..., steps=[...])`, plus `expected_modified_at` when the segment already has emails.
 
 ### 6. Review (per segment)
 

@@ -40,7 +40,7 @@ Done when you can name the step and variant to change, with its counts.
 
 ## Step 2 - Read the copy the way leads see it
 
-1. `email_sequences(operation="segment-email-sequences-get", segment_id=7)` returns the live steps with their ids. Keep this read: Step 5 sends it back.
+1. `email_sequences(operation="segment-email-sequences-get", segment_id=7)` returns the live steps with their ids, and the sequence's `modifiedAt`. Keep this read: Step 5 sends both back.
 2. `email_sequences(operation="segment-email-sequences-preview", segment_id=7, use_random=True)` renders the sequence for a random lead with its personalization filled in. Run it two or three times. A weak AI line is a prompt problem, not a body problem (Step 4).
 3. The AI lines come from the segment's personalization prompts: `prompts(operation="list", segment_id=7, flow="personalization")`.
 
@@ -82,7 +82,9 @@ When the weak part is an AI line, change the prompt, not the body:
 Only after the yes. Once per segment you change:
 
 1. **Checkpoint the live copy:** `email_sequences(operation="save-version", segment_id=7, name="Before step 3 rewrite")`. With no `steps`, it snapshots the live sequence, so the user can go back to it.
-2. **Replace the live sequence:** `email_sequences(operation="segment-email-sequences-replace", segment_id=7, steps=[...])`. It is a full replace: a step you leave out leaves the live sequence, and a field you leave off a step falls back to its default. Send every step from the Step 2 read, changed only where the yes says, each with `id`, `stepOrder`, `variant`, `name`, `subject`, `body`, `bodyFormat`, `waitDays`, `isActive`, `handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro` and `studioTemplateVersionId` as read. `references/versions.md` shows a full call.
+2. **Replace the live sequence:** `email_sequences(operation="segment-email-sequences-replace", segment_id=7, steps=[...], expected_modified_at="<modifiedAt of the Step 2 read>")`. It is a full replace: a step you leave out leaves the live sequence, and a field you leave off a step falls back to its default. Send every step from the Step 2 read, changed only where the yes says, each with `id`, `stepOrder`, `variant`, `name`, `subject`, `body`, `bodyFormat`, `waitDays`, `isActive`, `handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro` and `studioTemplateVersionId` as read. `references/versions.md` shows a full call.
+   - `expected_modified_at` names the copy you changed. Send it on every replace, from the same read as the steps.
+   - 409 `stale_write`: someone changed the emails after that read, and nothing was saved. Read them again (Step 2), make the approved change on the new copy, and start Step 5 over with the new `modifiedAt`. When the text you are changing is no longer what the user saw, show the new before and after and wait for a new yes. Never send the old steps again, and never leave `expected_modified_at` out to get the save through.
 3. **Checkpoint the new copy:** `email_sequences(operation="save-version", segment_id=7, name="Step 3 rewrite, shorter ask")`.
 4. **Read it back:** `email_sequences(operation="segment-email-sequences-get", segment_id=7)`. Check that every step is there. Tell the user about each `contentWarnings` entry the replace returned.
 
@@ -94,7 +96,7 @@ When the user asks to undo:
 
 - The sequence: `email_sequences(operation="list-versions", segment_id=7)`, then `email_sequences(operation="restore-version", segment_id=7, version_id=55)` with the id of the "Before" version. A restore puts that version live and keeps the history.
 - A prompt: `prompts(operation="prompt-versions-list", segment_id=7)`, then `prompts(operation="restore", segment_id=7, version_id=12, dry_run=True)` to preview it, and `confirm` set to true after the yes.
-- In the in-app support chat `restore-version` is not available, and `save-version` alone puts nothing live. Read the "Before" version with `email_sequences(operation="get-version", segment_id=7, version_id=55)`, send its copy on the live step ids with `segment-email-sequences-replace` (Step 5's fields), and checkpoint the result with `save-version`. A prompt or a whole segment cannot be rolled back there: send the user to the segment's version history at https://app.ken.so/<workspace id>/campaigns/<campaign id>.
+- In the in-app support chat `restore-version` is not available, and `save-version` alone puts nothing live. Read the "Before" version with `email_sequences(operation="get-version", segment_id=7, version_id=55)`, read the live sequence, send the version's copy on the live step ids with `segment-email-sequences-replace` (Step 5's fields, `expected_modified_at` included), and checkpoint the result with `save-version`. A prompt or a whole segment cannot be rolled back there: send the user to the segment's version history at https://app.ken.so/<workspace id>/campaigns/<campaign id>.
 
 ## Step 7 - Report
 

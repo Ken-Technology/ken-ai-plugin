@@ -35,7 +35,7 @@ Use this layout for every verify-campaign run, with one row per executed check. 
 ### Issues Found
 
 **CRITICAL (must fix before launch):**
-1. Segment "early-stage" reuses tracking link 116 from segment "growth-stage" - create its own link with `tracking_links(operation="tracking-links-create", campaign_id={id}, name="early-stage url_1", domain_name="{destination url}", text_value="{display text}")`, then replace every early-stage body that links to that URL with `<a href="{{tracking_link:NEW_ID}}">{display text}</a>` through `email_sequences(operation="segment-email-sequences-replace", segment_id={early-stage id}, steps=[...])` (every step, flags carried unchanged) and `email_sequences(operation="save-version", segment_id={early-stage id}, name="Own tracking links")`.
+1. Segment "early-stage" reuses tracking link 116 from segment "growth-stage" - create its own link with `tracking_links(operation="tracking-links-create", campaign_id={id}, name="early-stage url_1", domain_name="{destination url}", text_value="{display text}")`, then replace every early-stage body that links to that URL with `<a href="{{tracking_link:NEW_ID}}">{display text}</a>` through `email_sequences(operation="segment-email-sequences-replace", segment_id={early-stage id}, steps=[...], expected_modified_at={modifiedAt of the read})` (every step, flags carried unchanged) and `email_sequences(operation="save-version", segment_id={early-stage id}, name="Own tracking links")`.
 
 **WARNINGS (recommended fixes):**
 1. Status is Draft (0) - launch from the campaign page when ready; this check does not launch.
