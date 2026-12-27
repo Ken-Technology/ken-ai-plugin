@@ -168,7 +168,7 @@ Publish refuses with 409 `invalid_state` on validation errors (each detail names
 
 **Campaign pins.** A campaign's sequence can carry the merge tag `asset_link`, written in double curly braces, and Kenso builds each page one step ahead from the pinned template:
 
-- Read the pin: `studio_pages(operation="asset-template-get", campaign_id=55)`.
+- Read the pin: `studio_pages(operation="asset-template-get", campaign_id=55)`. A campaign with none answers `data` null and a `message`, not an error.
 - Set it: `studio_pages(operation="asset-template-put", campaign_id=55, template_id=41)`. A step can use a template only when every required slot has a fallback or the bundle ships `fallback.liquid`.
 - Remove it: `studio_pages(operation="asset-template-delete", campaign_id=55)`.
 - How a campaign's pages perform: `studio_pages(operation="asset-engagement-get", campaign_id=55)`.
