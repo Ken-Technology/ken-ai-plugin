@@ -14,12 +14,14 @@ Pick it when the event exists and the details are fixed. Only the "why you" line
 
 | `data-section` | What it holds | Reads |
 |---|---|---|
-| `invite` | A "5 seats left" stamp, the logo, "An invitation for {first name} at {account}", the event name, dinner or webinar, date and time, a short letter with the why-you line, a "Save my seat" link down to the form | `data.event_name`, `data.format`, `data.city`, `data.platform`, `data.date_text`, `data.time_text`, `data.why_you`, `data.seats_left` |
+| `invite` | A "5 seats left" stamp when the host gave a number, the logo, "An invitation for {first name} at {account}", the event name, dinner or webinar, date and time, a short letter with the why-you line, a "Save my seat" link down to the form | `data.event_name`, `data.format`, `data.city`, `data.platform`, `data.date_text`, `data.time_text`, `data.why_you`, `data.seats_left` |
 | `details` | When, where (venue and city, or "Online, the link comes by email"), the host, who is coming by role | `data.venue`, `data.host`, `data.guests` |
 | `agenda` | Time, title and a short note per item | `data.agenda` |
-| `rsvp` | Seats left, the form (a waitlist when full), "Can't make this one? Reply and I'll send you the notes" | `ken/form` |
+| `rsvp` | Seats left when the host gave a number, the form (a waitlist when full), a line for who cannot come | `ken/form` |
 
-Keep the decline line: a person who cannot come still has an easy reply.
+Keep the line for who cannot come, word for word and with nothing after it: "Can't make this one? Reply and tell us." The sign-up promises the joining link and nothing more. Notes, a recap, a recording, the material, a next session or word of one go on the page only when the host said there is one.
+
+The seats, the notes and every other detail in the starter are its own example. Seats are limited only when the host says so: without a number, take `seats_left`, its stamp and any "limited" wording out.
 
 ## Required slots
 
@@ -32,7 +34,7 @@ The event details live in slot fallbacks. Edit the `fallback` values in `studio.
 | `date_text` | string, 3 to 60 | fallback only | "Thursday, November 13" |
 | `time_text` | string, 3 to 60 | fallback only | "6:30 pm to 9:30 pm" |
 | `host` | string, 2 to 80 | fallback only | Liquid: the sender's name, "Our team" as the default |
-| `seats_left` | integer | fallback only | 5 |
+| `seats_left` | integer, only when the host gave a number | fallback only | 5 |
 | `agenda` | array, 1 to 8 items: `time` (max 20), `title` (2 to 80), `note` (max 160) | fallback only | four items, drinks to last drinks |
 | `why_you` | string, 20 to 320 | `why_you` (prompt) | Liquid: a general line with the account name |
 

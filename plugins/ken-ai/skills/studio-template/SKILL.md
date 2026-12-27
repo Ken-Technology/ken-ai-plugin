@@ -179,7 +179,7 @@ Pinning, unpinning or pinning an email template to a sequence step changes what 
 
 - Nothing you do here sends. A page reaches a person only through a link someone puts in a touch or a sequence, which keeps its own approval rules.
 - Publish, `update_live`, `update-version`, `force=True` and dataset deletes change live pages: ask first and say the cost.
-- Never invent prices, customers, numbers or quotes in fallbacks, samples or prompts. Fallbacks read only Kenso variables.
+- Never invent customers, numbers, quotes or the company's own offer (a price, a plan and what it includes, a discount, a guarantee, a deadline, a limit on seats, a promise to send something) in the copy, fallbacks, samples or prompts. When nobody gave one, leave it out or let the page ask the reader to get a quote, and ask the user. Fallbacks read only Kenso variables.
 - Vendor names (the scraper, the search provider, the model) never appear on a page a prospect reads.
 - Prospects never read "reverse demo" or "demo". The `rd-doc` starter bans both in its grade step's `checks`: keep that, and add it to a recipe that writes outreach.
 - A structural change to a live template (new sections, new slots, a new recipe) is a new version and a publish, never a hand edit on single pages.
