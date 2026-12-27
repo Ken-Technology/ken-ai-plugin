@@ -49,8 +49,8 @@ Read the live catalog and default with `models(operation="ai-supported-models", 
 
 Qualification, segmentation and lead scoring share one evaluation call per contact: the first qualification or segmentation pass to reach a contact answers for every one the campaign has on. A manual scoring run asks only the score, and the segment when segmentation is on: a contact with no verdict still waits for the qualification pass.
 
-- **Qualification** (workflow 1 on): one yes/no question built from the audience, qualification, and disqualification fields. A probability above 0.40 stores qualified.
-- **Segmentation** (workflow 4 on, at least two buildable segments): one choice over the segment descriptions, with Default listed last. Confidence at or above 0.6 stores the chosen segment; below that the contact goes to Default. An answer that names none of the segments is not stored, and the contact is tried again later.
+- **Qualification** (workflow 1 on): one yes/no question built from the audience, qualification, and disqualification fields. The answer is yes or no with a short reason; yes stores qualified.
+- **Segmentation** (workflow 4 on, at least two buildable segments): one choice over the segment descriptions, with Default listed last. A contact gets a named segment only when it clearly fits that description, else Default. An answer that names none of the segments is not stored, and the contact is tried again later.
 - **Lead score**: included whenever either of the two runs, and always in manual scoring runs. Scores are 1-10 (10 = perfect fit) and do not change qualification.
 
 **Scoring is opt-in per campaign:**
