@@ -349,6 +349,7 @@ Args: `title` (the iframe title, default "Book a time"), `height` (pixels, 320 t
 - At most 12 fields. A field name is lowercase, starts with a letter, at most 40 characters. The type follows the name: `email`; `phone`, `tel` or `mobile` give tel; `website`, `url` or `site` give url; `message`, `note`, `notes`, `comment` or `question` give a textarea; anything else is text. A list item may set `type` to `text`, `email`, `tel`, `url`, `number`, `date`, `textarea`, `select` (needs `options`) or `checkbox`.
 - Password, sign-in code, card and ID-number names never render.
 - Markup: `<form class="ken-form">`, one `<label class="ken-form-field">` per field (a `<span>` with the label, then the `input`, `textarea` or `select`), `<label class="ken-form-field ken-form-check">` for checkboxes, and `<button class="ken-form-submit">` with inline styles.
+- The kit styles only the button. Give the fields a look in your own CSS, or they show as the browser's bare boxes (`form-unstyled`): `.ken-form-field` and its `span`, then `.ken-form input, .ken-form textarea, .ken-form select` with a width, padding, a border and `font: inherit`. A rule for the page's other inputs (`.field input`) does not reach them.
 - A preview shows the fields with the button disabled and "Preview: not saved". After a submit on a live page, the form is replaced by "Thanks, your response was sent."
 
 **`ken/video`**: the lead's own video, from `person.video`.
@@ -574,6 +575,7 @@ Follow the issue's own `fix`; this table adds what you need beyond it. Every rul
 | `csp-inline-script`, `csp-inline-handler-url` | Remove the inline `<script>`, the `on*` handler or the `javascript:` URL (also encoded or split); use a real link, the kit, CSS, or an Alpine directive |
 | `csp-form-action` | Use `ken/form`; never post to another host |
 | `csp-input-type` | Remove password inputs, `cc-*`, password or `one-time-code` autocomplete, and fields named like a password, a one-time or sign-in code or token (`otp`, `mfa`, `2fa`, `verification_code`, `login_code`, `sms_code`, `access_code`, `recovery_code`, `secret`), a card, a bank account or an ID number; plain `code` and `token` pass. Do not bind an input's `type`, `name` or `autocomplete` |
+| `form-unstyled` (warning) | The page's CSS gives the fields of `ken/form` no border, background or padding. Style `.ken-form input, .ken-form textarea, .ken-form select` and `.ken-form-field` |
 | `form-sign-in-copy` | A page with a form shows no sign-in or verification wording ("sign in", "log in", "verify your account", "verification code", "enter the code", "code we sent", "reset your password"), in any attribute or Liquid branch. Reword: "sign up", "register", "subscribe" and "contact us" pass. It also refuses, on such a page, markup or CSS it cannot read (letters written by CSS `content`, `popover`, `dialog`, MathML, `x-html`, unknown elements or properties): remove what the message names |
 | **Links** | |
 | `link-scheme` | Use `https:`, `mailto:`, `tel:`, a relative path or `#`; `data:` only for images; no `http:`. A schemeless link with `&`, `:` or a control character before its first `/`, `?` or `#` also fails |
