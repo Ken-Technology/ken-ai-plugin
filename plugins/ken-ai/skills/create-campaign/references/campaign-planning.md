@@ -56,7 +56,7 @@ Every campaign is created with a Default segment. Plan it like any other segment
 Assignment is one choice question per lead over the segment descriptions. Make it easy:
 - 1-5 audience segments plus Default, with mutually exclusive, self-contained descriptions. Each names its own observable signals (titles, company type, industry cues, size, geo) and never refers to another segment.
 - Default is a genuine catch-all: a lead the AI is not confident about (below 0.6) lands there too.
-- Keep the broad-ICP wording consistent across qualification, segments, and scoring: one evaluation reads all three (a lead is qualified above 0.40).
+- Keep the broad-ICP wording consistent across qualification, segments, and scoring: one evaluation reads all three.
 
 ### 6. Multi-list Targeting and Manual Segments
 A campaign can hold several search imports (campaign lists). When the broad ICP spans groups that should stay separable (e.g. SaaS founders + agency founders):

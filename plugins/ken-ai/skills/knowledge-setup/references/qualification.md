@@ -44,7 +44,7 @@ At least the audience description and the disqualification criteria must be non-
 
 ## How the Platform Runs It
 
-- The three fields plus the workspace company context make one yes/no question per lead. The answer is a probability: strictly above 0.40 stores qualified, and low confidence still records a verdict.
+- The three fields plus the workspace company context make one yes/no question per lead. The answer is yes or no with a short reason, and every answer records a verdict.
 - Segmentation and lead scoring reuse these fields, so clean copy improves them too.
 - Saving the prompt clears earlier verdicts; leads re-evaluate with the new copy.
 
