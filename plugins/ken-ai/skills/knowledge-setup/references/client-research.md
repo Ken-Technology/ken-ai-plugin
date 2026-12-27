@@ -93,7 +93,7 @@ A section with nothing in the sources says "Not found in resources".
 Show the company context (and the research document, if written) and get the user's OK before saving. Then:
 
 1. Research document: `files(operation="list")`, match the exact name `research.md`, then `files(operation="update", file_id=..., content=...)`, else `files(operation="create", name="research.md", content=...)`. Never create duplicates.
-2. Company context: `workspace(operation="update", workspace_id=<workspace id>, company_context=<text>)`. Where the workspace's Knowledge has a `Company overview` file linked to it, this replaces the file's text: read the file first and keep what still holds. Confirm: "Saved the company context to the workspace."
+2. Company context: `workspace(operation="update", workspace_id=<workspace id>, company_context=<text>)`. This also replaces the text of the linked `Company overview` in the workspace's Knowledge, the file whose `systemKey` is `company_overview`, and makes that file when there is none. So when Knowledge is on, read the linked file first, show its text beside the draft and keep what still holds. A `Company overview` without that `systemKey` is a plain file, which this save leaves as it is. Confirm: "Saved the company context to the workspace."
 
 ## Errors
 
