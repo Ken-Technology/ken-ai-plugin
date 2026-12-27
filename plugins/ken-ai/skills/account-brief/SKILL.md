@@ -41,7 +41,7 @@ In the pack, `stable` is the workspace's own context: its instructions, company 
 
 One free call returns the sections `account`, `research`, `why`, `committee`, `signals`, `touches`, `opportunities`, `meetings` and `notes`, each with `status`, `asOf`, `hasMore` and `data`. `asOf` is the research date for `research` and the read time for the rest; each row keeps its own dates to cite. Reading it never starts a research run.
 
-- `account` and `research`: take the stage, owner, `tier`, `fitScore`, `whyNow`, `angle`, `pains`, `stack`, `facts` and their `sources`. A research `status` other than `succeeded` means there is no fresh dossier: say so, and run `committee(operation="research", account_id=101)` only if the user wants it (it costs credits and runs in the background).
+- `account` and `research`: take the stage, owner, `tier`, `fitScore`, `whyNow`, `angle`, `pains`, `stack`, `facts` and their `sources`. A research `status` other than `succeeded` means there is no fresh dossier: say so, and run `accounts(operation="research", account_id=101)` only if the user wants it (it costs credits and runs in the background).
 - `committee`: take each stakeholder's role, coverage, notes and `warmPath` (a teammate who can get an intro), and the open seats. An open seat for the economic buyer is worth a line under Open questions.
 - `signals`: the 10 newest.
 - `touches`: the 10 most recently created, any status. A touch plan can push the last sent touch or an older one awaiting approval out of them: then use the Step 4 reads.
@@ -60,7 +60,7 @@ When the user named a time, use the meeting that starts then; when there are sev
 
 - `status: ready`: use `openWith`, `attending` (with each person's committee role and whether they are new), `gotTheYes`, `relationship`, `whyNow`, `angle`, `openItems` and `touchHistory`. Every line there carries its sources.
 - `isStale: true`: the account had activity after the brief was written. Say so, and prefer the newer facts from Steps 1 and 2.
-- `not_written` or `not_eligible`: there is no meeting brief. Build the brief from Steps 1 and 2. On the user's yes, save the brief you wrote with `account_research(operation="meetings-replace-brief")` (free; it replaces the whole brief), or have Kenso write one with `committee(operation="meetings-write-brief")` (paid). Neither overwrites a brief a person wrote (409 `invalid_state` with `human_written`).
+- `not_written` or `not_eligible`: there is no meeting brief. Build the brief from Steps 1 and 2. On the user's yes, save the brief you wrote with `account_research(operation="meetings-replace-brief")` (free; it replaces the whole brief), or have Kenso write one with `meetings(operation="meetings-write-brief")` (paid). Neither overwrites a brief a person wrote (409 `invalid_state` with `human_written`).
 - No meeting at all: write the brief for the call the user described.
 
 ## Step 4 - Fill only the gaps

@@ -34,7 +34,7 @@ Each row is one step. Put the counts next to every rate. Where `clicksTracked` i
 - The user named a step: read its numbers anyway, and say whether they agree.
 - Per variant (optional): `analytics(operation="get-variant-performance", campaign_id=42)` or, for a chosen window, `analytics_campaign(operation="query", metrics=["sent", "replies", "interested"], group_by=["step", "variant"], filters={"campaignId": [42]}, window={"preset": "last_30_days"})`. Use the one that is listed for you; with neither, judge the step as a whole.
 - What was tried before: `analytics(operation="get-weekly-report", campaign_id=42)` lists recent changes under `changed`. Never propose an angle the record shows already failed.
-- With experiments on, `analytics(operation="experiments-list", campaign_id=42)` also lists what did not work.
+- With experiments on, `experiments(operation="experiments-list", campaign_id=42)` also lists what did not work.
 
 Done when you can name the step and variant to change, with its counts.
 

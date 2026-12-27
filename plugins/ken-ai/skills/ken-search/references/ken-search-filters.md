@@ -35,8 +35,8 @@ Keys with no note take an array of strings. A range is `{ "min": N, "max": N }`.
 - `foundedYear` - Range
 - `companyFundingAmount` - Range on the total funding raised by the current company, in whole USD (each bound optional)
 - `companyFundedWithinDays` - Integer 1-3650: the current company last raised within this many days
-- `companyWebTechAny` / `companyWebTechAll` / `companyWebTechExclude` - The current company runs any, all or none of these technology keys, from `saved_searches(operation="list-web-technologies")` (a 400 means the technology filters are not launched yet). Exclude only matches companies with at least one detected technology
-- `companyWebTechCategories` - Category keys from `saved_searches(operation="list-web-technologies", kind="category")`: the company runs any technology in one of them
+- `companyWebTechAny` / `companyWebTechAll` / `companyWebTechExclude` - The current company runs any, all or none of these technology keys, from `lookups(operation="list-web-technologies")` (a 400 means the technology filters are not launched yet). Exclude only matches companies with at least one detected technology
+- `companyWebTechCategories` - Category keys from `lookups(operation="list-web-technologies", kind="category")`: the company runs any technology in one of them
 - `companyTypes` - `"Public Company"`, `"Privately Held"`, `"Non Profit"`, `"Government Agency"`, `"Sole Proprietorship"`, `"Partnership"`, `"Educational Institution"`, `"Self Employed"`
 - `companyHeadquarters`, `excludeCompanyHeadquarters` - HQ locations, in the supported countries below
 

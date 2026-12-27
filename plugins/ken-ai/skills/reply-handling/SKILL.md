@@ -76,7 +76,7 @@ Interest values: `interested`, `not_interested`, `negative`, `automated`, `uncla
 For each thread that needs an answer:
 
 1. Read the whole thread, as in Step 2. Answer every question the contact asked, in the order they asked.
-2. Check for a draft first: `thread_messages(operation="get-draft", thread_id="thr_...")`. A 404 means there is none. If a person wrote the draft, leave the thread and tell the user.
+2. Check for a draft first: `threads(operation="get-draft", thread_id="thr_...")`. A 404 means there is none. If a person wrote the draft, leave the thread and tell the user.
 3. Find a template that fits: `replies(operation="reply-templates-list", channel="email")`, then `replies(operation="reply-templates-get", reply_template_id=12)`. Fill its tokens, such as `{firstName}`, from the thread and contact yourself, and never save or send one unfilled.
 4. When Knowledge is on, read the writing style and what the workspace says about its offer and prices once per session: `knowledge(operation="context", purpose="answer cold email replies about pricing and meetings")`. When the thread has an `accountId`, add `account_id` for that account's files and history. Use only what the pack says.
 5. Write the draft: short, in the sender's voice, one clear next step. Kenso can write a first version, which it does not save: `threads(operation="suggest", thread_id="thr_...", action="custom", tone_or_instruction="Answer the pricing question from the Starter template and offer two times")`. Check it against the rules before you use it.

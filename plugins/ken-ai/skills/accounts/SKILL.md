@@ -58,7 +58,7 @@ Never raise a mode: that is the person's step in Settings > Ken agent, and from 
 - `approved`: it goes out at `sendAt`; `holdReason` says why it waits. `approvedByMemberId` is the member it goes out for, not proof they clicked. `sent`: it went out at `sentAt`.
 - `approverMemberId` is the member who approves it when it waits (null when anyone may).
 
-Approve or retry a send only when the person asks for that exact touch, after they saw this version of it: `client_approvals(operation="touches-approve", client_id=..., touch_id=9001, updated_at="<the touch's updatedAt>")` approves it as them, and `touches-retry` sends a failed one again. Never approve a touch because it looks ready, and never one you planned or wrote unless the person asked for exactly that.
+Approve or retry a send only when the person asks for that exact touch, after they saw this version of it: `account_touches(operation="touches-approve", client_id=..., touch_id=9001, updated_at="<the touch's updatedAt>")` approves it as them, and `touches-retry` sends a failed one again. Never approve a touch because it looks ready, and never one you planned or wrote unless the person asked for exactly that.
 
 - Never say a touch was approved or sent because you created it. Say what its status shows, and when it is due.
 - Never invent a price, a meeting time or an offer in a touch. Use what Knowledge, the research or the user gave you, with its source.
@@ -108,13 +108,13 @@ Done when every company the user named maps to one account id, created or found.
 
 Read it with `accounts(operation="get", account_id=101, expand="research")`, which never starts a run. `researchStatus` ends at `succeeded` or `failed`. Every claim in the research block carries the URLs it came from.
 
-To start or refresh it: `committee(operation="research", account_id=101)`. For more than a few accounts, first tell the user what it costs and what the workspace has (Credits and errors, below).
+To start or refresh it: `accounts(operation="research", account_id=101)`. For more than a few accounts, first tell the user what it costs and what the workspace has (Credits and errors, below).
 
 `refresh` says what happened. `started`, `in_progress`: you get the previous dossier, so read it again later. `waiting_credits`: held until the workspace has credits. `fresh`: research is under 14 days old, so nothing ran. `daily_limit`, `recent_failure`, `member_credit_limit_reached`: tell the user why it did not run.
 
 `force=True` refreshes fresh research too. It costs credits, so ask the user before forcing.
 
-Research you already gathered goes on the account for free: `account_views(operation="accounts-write-research", account_id=101, research={...})`, with the fields of the research block (leave out its `id`, `status`, `trigger`, `errorCode`, `researchedAt`, `isStale` and `appliedPrompt`: an unknown field is refused). It shows in the Research tab like a run and changes no account field. A person's is `account_views(operation="people-write-research", person_id=..., research={...})`.
+Research you already gathered goes on the account for free: `account_research(operation="accounts-write-research", account_id=101, research={...})`, with the fields of the research block (leave out its `id`, `status`, `trigger`, `errorCode`, `researchedAt`, `isStale` and `appliedPrompt`: an unknown field is refused). It shows in the Research tab like a run and changes no account field. A person's is `account_research(operation="people-write-research", person_id=..., research={...})`.
 
 Done when each account's research succeeded, or you told the user why it did not.
 
@@ -136,11 +136,11 @@ Each candidate needs `full_name` and at least one of `ken_person_id`, `linkedin_
 
 To add one person yourself:
 
-`accounts(operation="stakeholders-create", account_id=101, person={"full_name": "Maya Chen", "email": "maya@acme.com", "title": "VP Revenue Operations"}, fields={"role": "economic_buyer", "priority": 1, "coverage": "planned"})`
+`committee(operation="stakeholders-create", account_id=101, person={"full_name": "Maya Chen", "email": "maya@acme.com", "title": "VP Revenue Operations"}, fields={"role": "economic_buyer", "priority": 1, "coverage": "planned"})`
 
 - Roles: `champion`, `economic_buyer`, `approver`, `evaluator`, `user`, `executive_sponsor`, `blocker`, `unknown`. Coverage: `engaged`, `planned`, `gap`, `not_targeted`. Priority 1 to 3.
 - A person who matches by email, LinkedIn URL or `ken_person_id` is reused, never duplicated.
-- Someone who asked not to be contacted gets the field, not only a note: `accounts(operation="stakeholders-update", stakeholder_id=501, changes={"do_not_contact": True, "note": "Opted out by email. Do not contact."})`. It stops them across the workspace, and only a person can lift it, in Kenso. For a condition ("do not contact before Q3"), write the note with `"do_not_contact": False`.
+- Someone who asked not to be contacted gets the field, not only a note: `committee(operation="stakeholders-update", stakeholder_id=501, changes={"do_not_contact": True, "note": "Opted out by email. Do not contact."})`. It stops them across the workspace, and only a person can lift it, in Kenso. For a condition ("do not contact before Q3"), write the note with `"do_not_contact": False`.
 - `previously_removed` means a person took them off this account. Ask the user, and resend with `force=True` only if they say so.
 - A stakeholder with no email cannot get an email touch. `people(operation="find-emails", person_ids=[401], account_id=101)` queues a find, charged per email found at the rate card's price (`billing(operation="credit-rate-card-get")`).
 
@@ -172,8 +172,8 @@ What a signal means:
 
 **First, why not now.** An account in `accounts(operation="get")`, `list` or `search` carries `whyNotNow` when there is a reason not to reach out now. Read it before any touch.
 
-- While its `outcome` is `stop`, or `wait` with an `until` ahead, plan, write and create no touch there. Tell the user its `text` and, for a wait, its `until`. Only a person undoes one: clear it with `account_views(operation="accounts-clear-why-not-now", account_id=101)` only when the user asks.
-- When you find a sourced reason not to reach out now, set it: `account_views(operation="accounts-set-why-not-now", account_id=101, reason="being_acquired", source_url="https://news.example.com/acme-globex", source_date="2026-11-03", note="Acme agreed to be bought by Globex")`. `source_date` is the date on the page, never today's. For a reply that says it, send `reply_id` (its `msg_` id) instead. Never set one without a source.
+- While its `outcome` is `stop`, or `wait` with an `until` ahead, plan, write and create no touch there. Tell the user its `text` and, for a wait, its `until`. Only a person undoes one: clear it with `accounts(operation="accounts-clear-why-not-now", account_id=101)` only when the user asks.
+- When you find a sourced reason not to reach out now, set it: `accounts(operation="accounts-set-why-not-now", account_id=101, reason="being_acquired", source_url="https://news.example.com/acme-globex", source_date="2026-11-03", note="Acme agreed to be bought by Globex")`. `source_date` is the date on the page, never today's. For a reply that says it, send `reply_id` (its `msg_` id) instead. Never set one without a source.
 - Reasons: `outside_limits`, `company_gone` and `competitor` stop the account (its stage moves to `not_a_fit` or `competitor`). `open_deal`, `asked_later` (send `until`, the date they gave), `recent_no`, `crisis`, `being_acquired` and `just_bought` wait until a date (the default unless you send `until`, 180 days at most). `person_left` and `wrong_person` stop reaching one stakeholder (send `stakeholder_id`) and leave the account as it is.
 
 There are two ways to put touches on an account.

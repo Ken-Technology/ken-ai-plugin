@@ -89,7 +89,7 @@ Many clicks with few replies points at the call to action or the page behind the
 ## Step 6 - What already changed
 
 - The weekly report's `changed` lists the week's newest changes, with their dates: launches and pauses, sequence, prompt and segment edits, sending volume and schedule, inboxes added or removed, and leads imported or removed.
-- When the workspace has experiments on, `analytics(operation="experiments-list", campaign_id=42)` lists findings, including the ones in the `not_working` bucket.
+- When the workspace has experiments on, `experiments(operation="experiments-list", campaign_id=42)` lists findings, including the ones in the `not_working` bucket.
 
 Never suggest an angle the record shows already failed. If the drop lines up with a change, name the change and its date, and keep it a read, not a proof: the leads and the weeks changed too.
 
@@ -107,7 +107,7 @@ A pause, volume or schedule change on a client campaign needs a yes that names t
 
 ## Compare two campaigns
 
-- Exactly two, with experiments on: `analytics(operation="experiments-compare", campaign_ids=[12, 9])`. It returns a readout in proof words. Quote it.
+- Exactly two, with experiments on: `experiments(operation="experiments-compare", campaign_ids=[12, 9])`. It returns a readout in proof words. Quote it.
 - Otherwise, or for three, read each one with `get-campaign-performance` over the same window and set them side by side.
 - Their leads differ, so any gap is a hunch: say which campaign got more interested replies per person contacted, with the counts, and never say one won.
 

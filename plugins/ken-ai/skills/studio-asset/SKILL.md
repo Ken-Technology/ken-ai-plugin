@@ -61,7 +61,7 @@ Find the accounts with `accounts(operation="list", q="Northwind")`, `accounts(op
 
 Then check what the fill guide says the fields read, before you spend anything:
 
-- **Research.** Most starters read the account's dossier (`account.dossier.summary`, `why_now`): `accounts(operation="get", account_id=3101, expand="research")`. A refresh is `committee(operation="research", account_id=3101)`: charged, so ask first.
+- **Research.** Most starters read the account's dossier (`account.dossier.summary`, `why_now`): `accounts(operation="get", account_id=3101, expand="research")`. A refresh is `accounts(operation="research", account_id=3101)`: charged, so ask first.
 - **The homepage** for starters that scrape it: the account needs a primary domain that loads without a login.
 - **Datasets** for `benchmark-report` and `case-study`: `studio_templates(operation="datasets-list", template_id=41)`.
 - **Template settings** such as the event details or a webhook endpoint: a template still holding a starter's example values is not ready to run.
@@ -86,7 +86,7 @@ With `"ken"`, estimate first and show the user the number: `studio_pages(operati
 
 Create the run with `executor="agent"`; its pages wait in `draft`. Then open `load_skill("studio-asset", reference="references/studio-fill.md")` and fill one page at a time: `studio_pages(operation="prepare", asset_id=901)` runs the data steps and returns your instructions, you write the prompt slots from the inputs only, grade them yourself in a separate call, and `studio_pages(operation="submit", asset_id=901, data={...}, grade_results=[...], version_id=57)`. Report every grade verdict truthfully: a failed one sends the page to review.
 
-**Brand kit.** A page takes its colors, fonts, logo and name (the template's `brand.*` values) from the workspace brand kit. Never hard-code a brand color or font in `data` or `customize` when the kit has one. Read it with `workspace_brand(operation="brand-kit-get")` (flag `brand_kit`). When it is empty, offer `studio_docs(operation="brand-kit-suggest")` (reads the website, saves nothing) and save only what the user agrees to with `workspace_brand(operation="brand-kit-update", fill_empty_only=True, ...)`. A page follows the live kit until its first link goes out, then keeps that brand: a later kit change, refill or version update never restyles a page that was sent.
+**Brand kit.** A page takes its colors, fonts, logo and name (the template's `brand.*` values) from the workspace brand kit. Never hard-code a brand color or font in `data` or `customize` when the kit has one. Read it with `workspace_brand(operation="brand-kit-get")` (flag `brand_kit`). When it is empty, offer `workspace_brand(operation="brand-kit-suggest")` (reads the website, saves nothing) and save only what the user agrees to with `workspace_brand(operation="brand-kit-update", fill_empty_only=True, ...)`. A page follows the live kit until its first link goes out, then keeps that brand: a later kit change, refill or version update never restyles a page that was sent.
 
 ## Step 5 - Follow the run and gate each page
 

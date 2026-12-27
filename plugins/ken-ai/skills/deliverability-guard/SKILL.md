@@ -58,7 +58,7 @@ Done when you have every domain and inbox over a threshold, with its counts.
 
 ## Step 3 - Apply the thresholds
 
-`analytics_events(operation="get-deliverability-gates")` checks every domain and inbox against the live bounce gates over the last 24 hours. `inboxGate` and `domainGate` give each gate's `threshold`, `minSends` and `minBounces`; `domainGate` is the campaign gate, and there are no campaign rows. Each row carries its counts and a `verdict`: `over`, `watch` (at or above 80% of the threshold) or `ok`. An `isSmallSample` row is never `over`: give its counts, not its rate. While `isEnforced` is true, Kenso blocks an inbox that stays `over` on its own (Step 1 shows the ones it already blocked).
+`analytics(operation="get-deliverability-gates")` checks every domain and inbox against the live bounce gates over the last 24 hours. `inboxGate` and `domainGate` give each gate's `threshold`, `minSends` and `minBounces`; `domainGate` is the campaign gate, and there are no campaign rows. Each row carries its counts and a `verdict`: `over`, `watch` (at or above 80% of the threshold) or `ok`. An `isSmallSample` row is never `over`: give its counts, not its rate. While `isEnforced` is true, Kenso blocks an inbox that stays `over` on its own (Step 1 shows the ones it already blocked).
 
 Mark each campaign against the table above, and each domain and inbox by its verdict. Hard bounces on `invalidRecipient` are bad addresses. `policyBlocked` and other refusals are the receiving side rejecting the sender.
 

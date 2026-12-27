@@ -59,7 +59,7 @@ Kenso's own current text of a Kenso skill is the `skill://ken-ai/<name>/SKILL.md
 
 - History: `knowledge(operation="versions-list", file_id=...)` lists every version, newest first, with its author, `reason` and `bodyMd`.
 - Restore one on a yes: `knowledge(operation="versions-restore", file_id=..., version=<the one to bring back>, base_version=<the current version>)`. It becomes a new version, so nothing is lost.
-- Back to Kenso's current text of a Kenso skill, on a yes: `knowledge_prompts(operation="knowledge-files-reset", file_id=..., base_version=<the current version>)`. It writes a new version, so the edits stay in History.
+- Back to Kenso's current text of a Kenso skill, on a yes: `knowledge(operation="knowledge-files-reset", file_id=..., base_version=<the current version>)`. It writes a new version, so the edits stay in History.
 
 In the in-app support chat `versions-restore` and `knowledge-files-reset` are not available: send the user to History (restore) or the reset icon next to it in the file's toolbar, at https://app.ken.so/<workspace id>/knowledge.
 
@@ -67,8 +67,8 @@ In the in-app support chat `versions-restore` and `knowledge-files-reset` are no
 
 Kenso updates an untouched copy in place, as a new version named "Ken updated <name>". An edited copy keeps the workspace's text; the app shows a banner with See changes, Keep mine and Reset to new.
 
-- **Merge:** read Kenso's current text (Step 2), show the person what Kenso changed next to what the workspace changed, and on a yes save the merged text as the whole `body`. Then mark the update as taken, or the file still shows it as waiting: `knowledge_prompts(operation="knowledge-files-keep-edits", file_id=..., base_version=<the version the save returned>)`.
-- **Keep mine**, on a yes: `knowledge_prompts(operation="knowledge-files-keep-edits", file_id=..., base_version=<the current version>)`. The text stays as it is, and `kenSkillUpdateAvailable` turns false until Kenso ships a newer version.
+- **Merge:** read Kenso's current text (Step 2), show the person what Kenso changed next to what the workspace changed, and on a yes save the merged text as the whole `body`. Then mark the update as taken, or the file still shows it as waiting: `knowledge(operation="knowledge-files-keep-edits", file_id=..., base_version=<the version the save returned>)`.
+- **Keep mine**, on a yes: `knowledge(operation="knowledge-files-keep-edits", file_id=..., base_version=<the current version>)`. The text stays as it is, and `kenSkillUpdateAvailable` turns false until Kenso ships a newer version.
 - **Reset to new**: the reset in Step 5.
 
 ## Step 7: Draft a new skill

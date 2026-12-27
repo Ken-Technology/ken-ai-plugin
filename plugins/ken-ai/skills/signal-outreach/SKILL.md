@@ -86,7 +86,7 @@ The campaign finds and verifies emails after import.
 
 1. Get the decision maker's name: the round's executives, the company's team or about page where `web` is in your tools (`web(operation="scrape", body={"url": "https://acme.fr/equipe", "formats": ["markdown"]})`), or the user.
 2. Tell the user the count and the price before you start: each email found is charged at the rate card's price (`billing(operation="credit-rate-card-get")`), a miss costs nothing. Get a yes.
-3. Find and verify the email, one call at a time: `saved_searches(operation="email-finds-create", full_name="Claire Martin", company_domain="acme.fr")`. Pass the company's website domain: with only `linkedin_url`, the find needs the company in the people search. The call waits up to 45 seconds; a find still running comes back with its id, read it with `saved_searches(operation="email-finds-get", email_find_id=...)`. The limit is 30 finds a minute per workspace, with no daily cap: credits are the limit.
+3. Find and verify the email, one call at a time: `lookups(operation="email-finds-create", full_name="Claire Martin", company_domain="acme.fr")`. Pass the company's website domain: with only `linkedin_url`, the find needs the company in the people search. The call waits up to 45 seconds; a find still running comes back with its id, read it with `lookups(operation="email-finds-get", email_find_id=...)`. The limit is 30 finds a minute per workspace, with no daily cap: credits are the limit.
 4. Keep the `found` rows with their email and `verification.status`, and import them as a CSV (Step 5), one row per person with the email in its own column. List the `not_found` companies for the user.
 
 If `email-finds-create` is not in your tools, the email finder is off for this workspace: list those companies for the user instead of importing them.
@@ -107,7 +107,7 @@ Bring those facts in as custom variables when you import (Step 5), or let the ca
 
 **Mode B, one-off list.** Build or reuse a Draft campaign with the `create-campaign` skill, with the copy from Step 4. Import the people you picked:
 
-`saved_searches(operation="import-to-campaign", campaign_id=8123, selected_person_ids=[90011, 90012], await_ready=True)`
+`contact_imports(operation="import-to-campaign", campaign_id=8123, selected_person_ids=[90011, 90012], await_ready=True)`
 
 To carry each company's signal facts as custom variables, import a CSV instead: `contact_imports(operation="contact-imports-create", source="csv", campaign_id=8123, csv_content="...", column_mappings=[...])`, one row per person with the job title or round use in its own column.
 
