@@ -1,24 +1,26 @@
 ---
 name: infra-planning
-description: Use when sizing sending domains and inboxes against daily send and credits on a paid plan, or when the user asks how much infrastructure they need.
+description: Use when sizing and pricing sending domains and inboxes on a paid plan, in dollars or credits, or when the user asks how much infrastructure they need.
 ---
 
 # Infra planning
 
-Size sending infrastructure with the sending plan, the same calculation the Kenso app shows. Never invent domains or inboxes that are not already in Kenso. New domains and Kenso inboxes are paid, in credits on credit plans and through Stripe checkout on exempt workspaces: never say either is free. To connect domains the user already owns, load `connect-domains`: by nameservers only, with no transfer.
+Size sending infrastructure with the sending plan, the same calculation the Kenso app shows. Never invent domains or inboxes that are not already in Kenso. New domains and Kenso inboxes are paid, by card in dollars or in credits (section 1): never say either is free. To connect domains the user already owns, load `connect-domains`: by nameservers only, with no transfer.
 
 Offer the mailbox types of deliverability rule 6, in the `deliverability-guard` skill's `rules.md` reference: Google, Outlook and SMTP. Plan and order Google and Outlook here. SMTP sending is bought as Sending volume, one number of emails a month, where the workspace has it: Kenso sets up the sending domains and mailboxes for that number (rule 5), so never size SMTP domains or inboxes by hand. Never propose new Azure domains; plan around the Azure inboxes a workspace already has.
 For SMTP sending, load the `sending-volume` skill when the `sending_volume` tool is listed for you. When it is not, the workspace does not have Sending volume: plan Google and Outlook only.
 
 ## 1. Preflight
 
-`billing(operation="billing-subscription", client_id=...)` for `planType`. If `managedByWorkspace` is set, this is a white-label child: record `caps.mailboxes` and `caps.domains`. Its plan and credits are run by the parent workspace, so send purchase and credit questions there.
+`billing(operation="billing-subscription", client_id=...)` for `planType`. If `managedByWorkspace` is set, this is a white-label child: record `caps.mailboxes` and `caps.domains`. Its plan and billing are run by the parent workspace, so send purchase and billing questions there.
 
-Plans that buy Kenso infrastructure, with billing Active or Trialing:
+Every plan but Free buys Kenso infrastructure, with billing Active or Trialing.
 
-- **New plans**, the ones a new workspace picks: Basic, Growth and Pro. Inboxes and Azure domains are monthly add-ons billed in dollars on the plan's subscription, not in credits; a domain registration is paid in credits.
-- **Credit plans** pay in credits: Platform (closed to new sign-ups), Dfy (`LegacyDfy`; the Kenso team adds its credits), and grandfathered Starter / Growth / Core (`LegacyStarter` / `LegacyGrowth` / `LegacyCore`). `planType` Growth is the new plan, LegacyGrowth the retired one.
-- **VIP** (`LegacyPremium`) is exempt and staff-sold: it pays new domains through Stripe checkout, and mailboxes are on the plan.
+Who pays is not in the plan's name. Read it:
+
+- **Domains:** `infraPaidBy` on `billing(operation="billing-entitlements-get", client_id=...)`. `card` (a card payer): in dollars on a Stripe page, never with credits. `credits` (a credit payer): in credits. `kenso`: Kenso pays, so quote no price.
+- **New inboxes and Azure domains:** `addOns` on `billing(operation="billing-plans-list", client_id=...)`. When it lists `inbox`, a card pays them every month, whoever pays the domains. Without it, a credit payer's cost credits every month and a card payer's are on its plan. A white-label child never has it: its parent workspace pays.
+- What a workspace already pays in credits every month stays on credits.
 
 Free (or `PLAN_FEATURE_NOT_AVAILABLE`): **STOP** any request to add Kenso capacity. Free cannot buy Kenso domains or inboxes. It connects its own inboxes in the app, or picks a paid plan (Basic, Growth or Pro) at https://app.ken.so/<workspace id>/settings/billing (surface `error.recovery.summary` when present). You may still list what they have.
 
@@ -49,25 +51,27 @@ Google and Outlook domains take 3 inboxes by default (Google 1-5 allowed, Outloo
 Daily send, in emails a day, is the only plan limit on Kenso mailboxes. Never clamp to `kenMailboxSlots`, a display figure, and do not compute `emailLimit / 30`.
 
 - `limits.planDailyEnforced` true, or missing: daily send is a hard cap, which the plan does not check. Read `remaining`, the daily send left, from `triggers(operation="sending-capacity-get", client_id=...)`. With `remaining` 0 add nothing, say so, and offer to work with the existing infrastructure. When `emailsPerDay.toAdd` is above `remaining`, plan again with `emails_per_day` at `emailsPerDay.existing` plus `remaining`: checkout refuses a cart over it.
-- False (credit plans): daily send is a planning figure, and only credits and a white-label cap block.
+- False: daily send is a planning figure, not a cap.
 
 ## 4. Quote the plan
 
-Read these fields from the response and quote them as the plan gives them:
+Read these fields from the response. `cost` is in credits: quote from it only what credits pay, and the rest from the rows a card pays.
 
 | Say | Field |
 |---|---|
 | Emails a day, now and after | `emailsPerDay` (`target`, `existing`, `toAdd`) |
 | The lines | `lines`: domains, inboxes and emails a day per provider |
-| Cost a month | `cost.monthly` |
-| Due today | `cost.dueToday`: the Kenso domains' first year (`cost.registration`) and their inboxes' first month. When `dueTodayIsEstimate` is true the registrar quotes are estimated: say so, and give exact figures after the domain search |
-| Due on connect | `cost.dueOnConnect`: the first month of the inboxes on domains the user owns. Nothing is charged at import, but the import is refused unless the balance covers it, and it is charged when each domain is set up |
-| Credits short | `balance.shortfallCredits` (due today plus due on connect, less the paid credits); `balance.packsToBuy` packs at `balance.packsUsd` dollars |
+| Cost a month, by card | each `addOns` price (`usdCents` / 100 in dollars) times its number of inboxes or Azure domains, before any the plan includes |
+| Cost a month, in credits | `cost.monthly` |
+| Due today, by card | `checkoutTotal`, when the plan has it: all that the order's Stripe page charges (`amount` / 100 in dollars). Quote it as the total instead of `cost.dueToday` |
+| Due today, in credits | `cost.dueToday`: the Kenso domains' first year (`cost.registration`) and their inboxes' first month (`cost.registration` alone when `addOns` prices the inboxes). When `dueTodayIsEstimate` is true the registrar quotes are estimated: say so, and give exact figures after the domain search |
+| Due on connect, in credits | `cost.dueOnConnect`: the first month of the inboxes on domains the user owns. Nothing is charged at import, but the import is refused unless the balance covers it, and it is charged when each domain is set up |
+| Credits short, only when `limits.refusal` is `INSUFFICIENT_CREDITS` or `FREE_CREDITS_NOT_ELIGIBLE` | `balance.shortfallCredits` (due today plus due on connect, less the paid credits); `balance.packsToBuy` packs at `balance.packsUsd` dollars |
 | When | `timeline.startsSendingAt` and `timeline.fullVolumeAt`, never a fixed number of weeks |
 | Cut by the limits | `capped`: when true the new-payer limits trimmed the plan; show `warnings` |
 | Would checkout refuse it now | `limits.refusal` (`code`, `message`), and `limits.canBuy` |
 
-Show each amount's `credits` and dollars (`usd`, `"44.00"` is $44) together. `usdCents` and `packsUsdCents` are US cents (`4400` is $44): never quote them as dollars.
+Show a credit amount's `credits` and dollars (`usd`, `"44.00"` is $44) together. `usdCents` and `packsUsdCents` are US cents (`4400` is $44): never quote them as dollars.
 
 Once domains are chosen, quote the order at `cartCost`, not `cost`: the same fields, but only for the domains in `cart` and `importCart`, where `cost` prices every domain the plan needs. With `unfilled_slots` in `warnings`, say the order covers fewer domains than the goal needs (`unfilledSlots` of `totals.domains`) and so sends less, and offer more names (plan again with them) before the order.
 
@@ -77,15 +81,14 @@ Full volume is mailboxes ramping at 5 a day, plus 2 per sending day, up to 30: a
 
 What each item is charged, in words (quote the plan, never a number from memory):
 
-| Item | Credit plans | Basic / Growth / Pro |
-|------|--------------|----------------------|
-| Google / Outlook inbox | a monthly price per inbox | a monthly add-on per inbox, billed on the plan (no credits) |
-| Azure domain already in the workspace (up to 50 inboxes) | a monthly price per domain | a monthly add-on per domain, billed on the plan (no credits) |
-| Domain registration | each name's first-year price in credits, as the domain search shows it, upfront | the registrar's price in credits, upfront |
-| Credit pack | the pack the app's Billing page sells; at most 10 packs per checkout (fewer while the new-payer checkout cap applies, see section 5) | the same |
+| Item | Price |
+|------|-------|
+| Google / Outlook inbox | monthly, per inbox |
+| Azure domain already in the workspace (up to 50 inboxes) | monthly, per domain |
+| Domain registration | each name's first-year price, as the domain search shows it, upfront. By card, the order starts after the payment |
+| Credit pack, only for what credits pay | the pack the app's Billing page sells; at most 10 packs per checkout (fewer while the new-payer checkout cap applies, see section 5) |
 
-Exempt workspaces skip credits: they pay each domain's price as the domain search shows it (the full price) for one year at Stripe checkout, and mailboxes are on the plan.
-The plan marks them with `balance.creditsExempt` true. For them quote only what the order charges today, the registrations (`cost.registration`, or `cartCost.registration` once domains are chosen). Never quote the inboxes' monthly credits (`cost.monthly`, `cost.dueOnConnect`) and never ask them to buy credit packs: `balance.shortfallCredits` is always 0 for them.
+`balance.creditsExempt` true: the inboxes are on the plan. Quote only what the order charges today: `checkoutTotal`, or without it the registrations (`cost.registration`, or `cartCost.registration` once domains are chosen).
 
 ## 5. Limits for new payers
 
@@ -114,8 +117,9 @@ Show the refusal's message and the figures it carries.
 | Code | What to tell the user |
 |------|------------------------|
 | `PLAN_FEATURE_NOT_AVAILABLE` / `UPGRADE_REQUIRED` / `PAID_PLAN_REQUIRED` | Free cannot buy Kenso infrastructure. Connect your own inboxes in the app, or pick Basic, Growth or Pro at https://app.ken.so/<workspace id>/settings/billing. Show `error.recovery.summary` when present. |
-| `INSUFFICIENT_CREDITS` | Not enough credits for the order. Show the message (it carries the credits needed and available). Shrink the cart, or buy credits at https://app.ken.so/<workspace id>/settings/billing and retry. Dfy: the Kenso team adds credits. White-label child: ask the parent workspace. |
+| `INSUFFICIENT_CREDITS` | Not enough credits for the part of the order that credits pay. Show the message (it carries the credits needed and available). Shrink the cart, or buy credits at https://app.ken.so/<workspace id>/settings/billing and retry. Dfy: the Kenso team adds credits. White-label child: ask the parent workspace. |
 | `FREE_CREDITS_NOT_ELIGIBLE` | Free and bonus credits can't pay for domains or inboxes, and the bought credits fall short. Show the message (it carries the credits needed, the credits that can pay, and the free part). Buy credits at https://app.ken.so/<workspace id>/settings/billing and retry. Dfy: the Kenso team adds credits. White-label child: ask the parent workspace. |
+| `CARD_REQUIRED` | This needs a card, and credits don't replace it. With a `checkoutUrl`, give the person that link; without one, follow the message. White-label child: ask the parent workspace. |
 | `NEW_PAYER_DOMAIN_LIMIT` / `NEW_PAYER_MAILBOX_LIMIT` | The new-payer limit (3 domains and 10 inboxes until 14 days of paid history). Show the message, order what fits and leave the rest for later. |
 | `DISPUTE_HOLD` | The workspace has a payment dispute on hold. Do not order: the Kenso team resolves it. |
 | `FIRST_PAYMENT_PENDING` | The first payment has not cleared yet. Wait for it to clear, then plan again. |
