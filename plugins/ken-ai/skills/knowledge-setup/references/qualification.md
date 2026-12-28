@@ -1,6 +1,6 @@
 # Qualification Skill
 
-Turn a campaign plan's qualify/disqualify rules into the variables the platform's lead qualifier runs on every lead: an audience description, disqualification criteria, and (rarely) qualification criteria. They are saved as the campaign's Qualification prompt (flow `qualification`).
+Turn a campaign plan's qualify/disqualify rules into the variables the platform's lead qualifier runs on every lead: an audience description, disqualification criteria, and (rarely) qualification criteria. They are saved as the campaign's qualification brief.
 
 ## Inputs
 
@@ -46,49 +46,30 @@ At least the audience description and the disqualification criteria must be non-
 
 - The three fields plus the workspace company context make one yes/no question per lead. The answer is yes or no with a short reason, and every answer records a verdict.
 - Segmentation and lead scoring reuse these fields, so clean copy improves them too.
-- Saving the prompt clears earlier verdicts; leads re-evaluate with the new copy.
+- Saving the brief clears earlier verdicts; leads re-evaluate with the new copy.
 
 ## Save (MCP)
 
-Show the three sections to the user and get approval. Then find the campaign's Qualification prompt:
-
-`prompts(operation="list", campaign_id=<campaign_id>, flow="qualification")`
-
-Use the item whose `type` is `system`, the lowest `order` first. If there is one, update its three fields and leave the rest as it is:
+Show the three sections to the user and get approval. Then save them as the campaign's qualification brief. A campaign has one, and the same call writes the first or changes it:
 
 ```
-prompts(
-  operation="update",
-  prompt_id=<its id>,
+campaigns(
+  operation="update-qualification-brief",
+  campaign_id=<campaign_id>,
   changes={
-    "audience_description": <audience description>,
-    "qualification_criteria": <qualification criteria or "">,
-    "disqualification_criteria": <disqualification criteria>
+    "audience": <audience description>,
+    "qualify_when": <qualification criteria, or null when there are none>,
+    "disqualify_when": <disqualification criteria>
   },
   confirm=false
 )
 ```
 
-If the campaign has none, create it. `prompt` is required but unused once the three fields are set; send `"structured"`, as the app does:
+A field you leave out keeps its text and `null` clears it; at least two of the three must be set after the save. To read what is saved: `campaigns(operation="get-qualification-brief", campaign_id=<campaign_id>)`. An older campaign can hold one free text there instead (`legacyText`): saving the three fields replaces it.
 
-```
-prompts(
-  operation="create",
-  campaign_id=<campaign_id>,
-  flow="qualification",
-  prompt_type="system",
-  prompt="structured",
-  audience_description=<audience description>,
-  qualification_criteria=<qualification criteria or "">,
-  disqualification_criteria=<disqualification criteria>,
-  order=1,
-  confirm=false
-)
-```
+A save that would clear existing AI results is refused with a 409 that says what it would clear. Show that to the user and ask which they want: `confirm` set to true clears it and processes every lead again; `keep_existing_output=true` instead keeps what leads have and applies the change from now on (it does not cover a campaign's first brief). Never set either up front.
 
-Keep one Qualification prompt per campaign: never add a second. A save that would clear existing AI results is refused with a 409 that says what it would clear. Show that to the user and ask which they want: `confirm` set to true clears it and processes every lead again; on an update, `keep_existing_output=true` instead keeps what leads have and applies the change from now on. Never set either up front.
-
-Confirm: "Qualification prompt saved to campaign {campaign_id}."
+Confirm: "Qualification brief saved to campaign {campaign_id}."
 
 ## Recruiting campaigns
 

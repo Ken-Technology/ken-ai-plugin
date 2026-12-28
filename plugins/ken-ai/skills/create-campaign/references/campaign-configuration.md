@@ -79,6 +79,7 @@ Call `health_check`. On missing tools or a 401, ask the user to reconnect the MC
 | AI workflows | `campaign_processing(operation="list-ai-workflows", campaign_id=...)` |
 | Segments (Default = `isDefault=true`) | `segments(operation="list", campaign_id=...)` |
 | Sequences | `email_sequences(operation="segment-email-sequences-get", segment_id=...)` per segment |
+| Qualification brief | `campaigns(operation="get-qualification-brief", campaign_id=...)` |
 | Prompts / AI variables | `prompts(operation="list", campaign_id=...)`, then per segment `prompts(operation="list", campaign_id=..., segment_id=..., flow="personalization")` |
 | Tracking links | `tracking_links(operation="tracking-links-list", campaign_id=...)` |
 
@@ -150,7 +151,7 @@ Classify gaps:
 |-----|-------|
 | No campaign / wrong workspace | campaign-planning |
 | Missing segments or Default description | segmentation |
-| Missing qualification (flow 1) | knowledge-setup `qualification` |
+| Missing qualification brief | knowledge-setup `qualification` |
 | Empty or missing sequence steps, tracking links | campaign-strategy / email-copywriting |
 | Missing personalization variables or Subject Line | knowledge-setup `prompt-writer` |
 | Settings, schedule, AI workflows, rewriting readiness | this stage (Steps 2-3) |
@@ -158,7 +159,7 @@ Classify gaps:
 
 When the user supplies final, approved content and asks you to push it, use this order (exact calls in `references/update-recipes.md`):
 
-1. Qualification: find it with `prompts(operation="list", campaign_id=..., flow="qualification")`, then `prompts(operation="update", ...)` on the existing one, or `prompts(operation="create", ..., flow="qualification", ...)` only when there is none.
+1. Qualification: `campaigns(operation="update-qualification-brief", campaign_id=..., changes={...}, confirm=False)`, for a first brief and for a change.
 2. Segments: bind the existing Default (`isDefault=true`, never create or rename it), then `segments(operation="create", campaign_id=..., name=..., segmentation_type="ai")` for the rest.
 3. Segment descriptions: `segments(operation="update", segment_id=..., description=...)`, Default included (description only).
 4. Per segment, in order: tracking links, then the sequence (get, then `segment-email-sequences-replace`), then AI variables (one call per variable), then `to_rewrite`, then the rewriting prompt when rewriting is used. Segments can run in parallel; steps inside a segment cannot.
@@ -246,7 +247,7 @@ Never pass `status` to `campaigns(operation="update")` (rejected). Run a lifecyc
 |------|------|
 | Check launch readiness (read-only) | `campaigns(operation="get-launch-readiness", campaign_id=...)` |
 | Start enrichment / AI processing (Draft -> Building; spends credits) | `campaigns(operation="resume", campaign_id=...)` on the Draft campaign |
-| Qualify a Draft's leads before its start, keeping it Draft (spends credits) | `models(operation="ai-runs-create", campaign_id=..., flow="qualification", process_all=True)`: needs workflow 1, a qualification system prompt and no pause; run again while `models(operation="get-eligibility", campaign_id=...)` still counts qualification leads |
+| Qualify a Draft's leads before its start, keeping it Draft (spends credits) | `models(operation="ai-runs-create", campaign_id=..., flow="qualification", process_all=True)`: needs workflow 1, a qualification brief and no pause; run again while `models(operation="get-eligibility", campaign_id=...)` still counts qualification leads |
 | Start sending when Ready | `campaigns(operation="launch", campaign_id=...)`. On a Draft whose leads were never prepared it starts preparing them, which uses AI credits, and then launches on its own: say so before the yes |
 | Pause / resume (sending, processing and AI workflows together) | `campaigns(operation="pause", campaign_id=...)` / `campaigns(operation="resume", campaign_id=...)` |
 | Archive (pause sending first) | `campaigns(operation="archive", campaign_id=...)` |

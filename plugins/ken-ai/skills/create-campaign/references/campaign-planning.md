@@ -123,7 +123,7 @@ The same file holds the later stages' notes, each under its own `##` heading: `#
 The stages of `create-campaign` build the campaign in this order, each on the same `campaign_id`. ken-search is a skill of its own; qualification and prompt-writer are playbooks of `knowledge-setup` (`load_skill(name="knowledge-setup", reference="references/<playbook>.md")`, which loads in every workspace); every other stage is `load_skill(name="create-campaign", reference="references/<stage>.md")`:
 
 1. **ken-search** - build and save filters; adds `## Search Filters` to the plan
-2. **qualification** - save the qualification prompt
+2. **qualification** - save the qualification brief
 3. **segmentation** - update Default and create segments (AI, manual, or percentage arms)
 4. **Per segment, Default included**: campaign-strategy (writes `## Strategy - <segment name>`) -> email-copywriting -> email-review -> prompt-writer (the AI variable prompts)
 5. **campaign-configuration**, then **verify-campaign**

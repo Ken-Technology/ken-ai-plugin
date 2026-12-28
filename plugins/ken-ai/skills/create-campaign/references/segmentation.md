@@ -4,7 +4,7 @@ Split a campaign's qualified leads into the plan's segments so each group gets t
 
 ## Inputs
 
-The plan's segments (name, sub-ICP, angle), the qualification audience description, and the applied search filters and qualification criteria (so you repeat neither). Read only what the conversation lacks: the campaign's plan file in Knowledge (`knowledge(operation="list", tag="campaign-<campaign id>")`, then `knowledge(operation="get", file_id=...)`), and the saved qualification prompt (`prompts(operation="list", campaign_id=..., flow="qualification")`). Without Knowledge, the plan is in the conversation.
+The plan's segments (name, sub-ICP, angle), the qualification audience description, and the applied search filters and qualification criteria (so you repeat neither). Read only what the conversation lacks: the campaign's plan file in Knowledge (`knowledge(operation="list", tag="campaign-<campaign id>")`, then `knowledge(operation="get", file_id=...)`), and the saved qualification brief (`campaigns(operation="get-qualification-brief", campaign_id=...)`). Without Knowledge, the plan is in the conversation.
 
 ## Pick the Mode
 

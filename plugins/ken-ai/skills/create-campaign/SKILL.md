@@ -56,7 +56,7 @@ A stage is done when its output exists and its gate has passed.
 |---|---|---|---|---|
 | 1 | Plan | `campaign-planning` | One ICP, one offer and CTA, the segment mode and segments; a Draft campaign | The user approves the plan before `campaigns(operation="create")` |
 | 1a | Offer (optional) | `lead-magnet` | Lead magnet ideas when the offer is weak or missing | The user picks one, or keeps the offer |
-| 2 | Audience | `ken-search` skill, then knowledge-setup's `qualification` | A saved search with its count, and the saved qualification prompt | The user approves the filters and the count |
+| 2 | Audience | `ken-search` skill, then knowledge-setup's `qualification` | A saved search with its count, and the saved qualification brief | The user approves the filters and the count |
 | 3 | Segments | `segmentation` | The Default description and every planned segment (AI, manual or A/B arms) | The user approves the descriptions before any write |
 | 4 | Strategy, per segment | `campaign-strategy` | The sequence blueprint and the AI variable list | The user approves the strategy |
 | 5 | Copy, per segment | `email-copywriting` | The segment's live sequence, as approved, with tracking links | The user approves the copy before the push |

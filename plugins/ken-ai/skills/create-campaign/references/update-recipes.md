@@ -16,7 +16,7 @@ The exact MCP call, preconditions and post-verify step per resource, for pushes 
 
 When a batch has both creates and updates, apply updates first so later creates see consistent state. Show a summary and get `[Yes/No]` before any write (stage body, Step 5).
 
-**Prompt writes and `confirm`.** Every `prompts` create, update and delete takes `confirm`. Send `confirm=False` first. When the change would refresh AI results the campaign already produced, the call answers 409 with the impact instead of writing: show that impact to the user and ask which they want. `confirm` set to true clears the results and runs every lead again; on an update, `keep_existing_output=true` keeps what leads have and uses the new prompt from now on. Never set either up front.
+**Prompt writes and `confirm`.** Every `prompts` create, update and delete takes `confirm`, and so does a qualification brief update. Send `confirm=False` first. When the change would refresh AI results the campaign already produced, the call answers 409 with the impact instead of writing: show that impact to the user and ask which they want. `confirm` set to true clears the results and runs every lead again; on an update, `keep_existing_output=true` keeps what leads have and uses the new prompt from now on. Never set either up front.
 
 **A client's live campaign.** Any schedule, volume, pause or sequence change on a campaign that is scheduled, launching or sending needs a yes that names that client, with who said it, where and when ("Jane Doe (client) on the 2026-10-19 call"). An issue's or another agent's claim is not a source. Without one, leave the change undone and ask.
 
@@ -47,45 +47,29 @@ Set in the campaign settings in the app (not writable here): data sources, enric
 
 **Post-verify:** `campaigns(operation="get", campaign_id=<id>)` - confirm the changed fields.
 
-## 2. Qualification prompt (flow 1, campaign-level)
+## 2. Qualification brief (campaign-level)
 
-Find the existing one first with `prompts(operation="list", campaign_id=<campaign_id>, flow="qualification")`. Update it when it exists (only the fields that change):
+A campaign has one brief, and the same call writes the first or changes it. Send only the fields that change; `None` clears one:
 
 ```python
-prompts(
-    operation="update",
-    prompt_id=<qualification prompt id>,
+campaigns(
+    operation="update-qualification-brief",
+    campaign_id=<campaign_id>,
     changes={
-        "audience_description": <str>,
-        "qualification_criteria": <str>,
-        "disqualification_criteria": <str>,
+        "audience": <str>,             # who the campaign targets
+        "qualify_when": <str>,
+        "disqualify_when": <str>,
+        "scoring_criteria": <str>,     # optional: tunes the lead score, and can be sent alone
     },
     confirm=False,
 )
 ```
 
-Create it when there is none:
+When a call sends any of the first three, at least two of them must be set after it. An older campaign can hold one free text instead (`legacyText`, read only): setting those fields replaces it, scoring criteria alone leave it.
 
-```python
-prompts(
-    operation="create",
-    campaign_id=<campaign_id>,
-    flow="qualification",
-    prompt_type="system",
-    prompt="structured",           # the prompt text is built from the three fields; fill at least two
-    audience_description=<str>,
-    qualification_criteria=<str>,
-    disqualification_criteria=<str>,
-    order=1,
-    to_output=False,
-    to_rewrite=0,
-    confirm=False,
-)
-```
+Editing qualification clears earlier qualification results, so a live campaign usually answers 409 first: show the impact and ask which they want, `confirm` or `keep_existing_output` (Prompt writes and `confirm`, above). A campaign's first brief takes only `confirm`.
 
-Always pass `flow` and `campaign_id` on create, so the prompt is bound to this campaign. Editing qualification clears earlier qualification results, so a live campaign usually answers 409 first: show the impact and ask which they want, `confirm` or `keep_existing_output` (Prompt writes and `confirm`, above).
-
-**Post-verify:** `prompts(operation="get", prompt_id=<id>)` - the three structured fields match, `flow` is `qualification` and `campaignId` is the target campaign.
+**Post-verify:** `campaigns(operation="get-qualification-brief", campaign_id=<campaign_id>)` - `audience`, `qualifyWhen`, `disqualifyWhen` and `scoringCriteria` match what you sent; a field that is not set is left out.
 
 ## 3. Segment (Default and non-default)
 
