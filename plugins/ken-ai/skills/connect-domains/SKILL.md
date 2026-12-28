@@ -11,9 +11,7 @@ Preview and import need Delivery edit access (owners, admins and editors by defa
 
 Imported domains get Kenso inboxes, so import is paid like any Kenso inbox. There is no registration charge.
 
-- Credit plans pay in credits: a monthly price per Google / Outlook inbox and per Azure domain (up to 50 inboxes), at the workspace's rate card.
-- Basic, Growth and Pro pay a monthly add-on per inbox and per Azure domain on the plan's subscription, not credits.
-- Exempt workspaces (VIP) have mailboxes on the plan.
+Read who pays the inboxes, never infer it from the plan's name: `addOns` on `billing(operation="billing-plans-list", client_id=...)`. When it lists `inbox`, a card pays each inbox every month at that price (`usdCents` / 100 in dollars), never credits. Without it, they are on the plan when the sending plan has `balance.creditsExempt` true, and cost credits every month otherwise. A white-label child never has it: its parent workspace pays.
 
 An import takes Google or Outlook mailboxes (deliverability rule 6, in the `deliverability-guard` skill's `rules.md` reference). Azure is not offered for new inboxes. SMTP sending is bought as Sending volume, which connects the person's own domain itself, where the workspace has it (rule 5).
 For that, load the `sending-volume` skill when the `sending_volume` tool is listed for you.
@@ -24,13 +22,13 @@ The plan, not you, turns the goal into inboxes and domains per provider. Do not 
 
 1. Read `inboxes(operation="delivery-defaults-get")` for the senders, forwarding URL and website answer.
 2. Size the import as `infra-planning` says: `domain_orders(operation="sending-plans-create", emails_per_day=500, mix={"google": 0.67, "microsoft": 0.33}, domains=[{"name": "acme.io", "provider": "google", "kind": "import"}], senders=[...])`. Quote its numbers, and use its `importCart` as the import body in step 5.
-   - `cost.dueOnConnect` is the first month of the imported inboxes. Nothing is charged at import, but the import is refused unless the credits cover it, and it is charged as each domain is set up.
-   - `balance.shortfallCredits` is the credits to buy before the import. With `balance.creditsExempt` true the inboxes are on the plan: quote no credits and ask for no packs.
-3. Read `limits.planDailyEnforced` from the plan. `false`: credits are the limit, daily send is a planning figure, and you make no other capacity read. `true`, or the field is missing: daily send is a hard cap, and the plan does not check what is left of it. Read `remaining` from `triggers(operation="sending-capacity-get", client_id=...)`, then:
+   - Credits pay the inboxes: `cost.dueOnConnect` is their first month. Nothing is charged at import, but the import is refused unless the credits cover it, and it is charged as each domain is set up. `balance.shortfallCredits` is the credits to buy before the import.
+   - A card or the plan pays them: quote no credits and ask for no packs.
+3. Read `limits.planDailyEnforced` from the plan. `false`: daily send is a planning figure, and you make no other capacity read. `true`, or the field is missing: daily send is a hard cap, and the plan does not check what is left of it. Read `remaining` from `triggers(operation="sending-capacity-get", client_id=...)`, then:
    - With `remaining` 0, import nothing.
    - If `emailsPerDay.toAdd` (what the goal still needs) is above `remaining`, plan again with `emails_per_day` at `emailsPerDay.existing` (what the workspace's inboxes send now) plus `remaining`: the call of step 2, `domains` and `senders` included. Import only from the new `importCart`. The first cart is over capacity, even when the user already said yes to it.
-4. `billing(operation="credits-get", client_id=...)`: record `exempt` and `display.available`.
-5. `billing(operation="billing-subscription", client_id=...)`: `managedByWorkspace` set is a white-label child, whose parent workspace runs its credits. Its `caps.mailboxes` and `caps.domains` count every inbox and domain in the workspace, connected ones included. Count them with `inboxes(operation="list", client_id=...)` and `domains(operation="list", client_id=...)` (follow `cursor` while `pagination.hasMore` is true). When `current + cart` would exceed a cap, shrink the goal and plan again before preview.
+4. When credits pay the inboxes: `billing(operation="credits-get", client_id=...)` for `display.available`.
+5. `billing(operation="billing-subscription", client_id=...)`: `managedByWorkspace` set is a white-label child, whose parent workspace runs its billing. Its `caps.mailboxes` and `caps.domains` count every inbox and domain in the workspace, connected ones included. Count them with `inboxes(operation="list", client_id=...)` and `domains(operation="list", client_id=...)` (follow `cursor` while `pagination.hasMore` is true). When `current + cart` would exceed a cap, shrink the goal and plan again before preview.
 
 Daily send is emails a day: do not compute `emailLimit / 30`, and never clamp to `kenMailboxSlots`, which does not cap mailbox count.
 
@@ -56,7 +54,7 @@ Each row also names the `registrar` (its `guide` is the key of that registrar's 
 - A name that cannot take its platform (`platformAllowed` false or `PlatformUnavailable`: Google needs Google Workspace availability, Outlook needs Microsoft 365): drop it or move it to the other of Google and Outlook.
 - A name on Spamhaus DBL or SURBL still imports: Kenso tracks the listing and never refuses or pauses for it. A fresh name stays cleaner, so say it is listed and let the user choose. `DomainBlocklisted` comes back only while Kenso refuses listed names: drop the name and pick another, since neither a retry nor confirming (`risk_confirmed`) lifts it.
 - If a pool falls below packing minimum after drops, go back to step 1 or 2.
-- Paid-plan errors and over-capacity are hard stops (see Errors). Import needs billing Active or Trialing on Basic, Growth or Pro (the new plans), Platform, Dfy, VIP (`planType` LegacyPremium), or a grandfathered Starter / Growth / Core plan.
+- Paid-plan errors and over-capacity are hard stops (see Errors). Import needs billing Active or Trialing on any plan but Free.
 
 Done when every warning is confirmed or dropped, packing holds, and `canSubmit` is true (or the only failures are names you dropped).
 
@@ -66,11 +64,11 @@ Forwarding URL is required (`http://` or `https://`). Prefill from the workspace
 
 Per mailbox: `first_name`, `last_name`, `username` (local-part only), optional `profile_picture_url` for Google/Outlook (omit for Azure). Usernames: lowercase, unique per domain, from the sender's real name, `first.last` first, no role names. More in `references/usernames.md`.
 
-On a credit plan, price the cart: `billing(operation="credit-estimates-create", client_id=..., kind="infra", items=[{"action": "ken_inbox_monthly", "quantity": <Google + Outlook mailboxes>}, {"action": "azure_domain_monthly", "quantity": <Azure domains>}])` (drop a zero item). Import needs the first month in available credits. If `sufficient` is false, show `display.availability` and shrink the cart or buy credits first.
+When credits pay the inboxes, price the cart: `billing(operation="credit-estimates-create", client_id=..., kind="infra", items=[{"action": "ken_inbox_monthly", "quantity": <Google + Outlook mailboxes>}, {"action": "azure_domain_monthly", "quantity": <Azure domains>}])` (drop a zero item). Import needs the first month in available credits. If `sufficient` is false, show `display.availability` and shrink the cart or buy credits first.
 
 **Website question (workspaces with domain pages).** Before you import domains, ask the person: "What should people see when they open these domains? A rebuild of your website (recommended) or a redirect to your website?" A rebuild shows a copy of their home page on every one of these domains; a redirect sends visitors to their website. Never choose for them. Pass the answer as `website_mode`: `page` for the rebuild, `redirect` for the redirect. Where domain pages are on (a workspace member then has the operation `outbound-site-get`), the import is refused without it; in any other workspace, do not ask and leave `website_mode` out. When `delivery-defaults-get` returns a `websiteMode` with `source` `stored`, do not ask again: state it ("your saved choice is a rebuild of your website") and use it unless the person changes it. Without a stored answer you ask.
 
-Show the cart (names, platform, mailbox count, monthly credits from `display.summary` on a credit plan, forwarding URL, website mode; nameservers come back after import). Get a yes.
+Show the cart (names, platform, mailbox count, monthly price: `display.summary` in credits, or the `addOns` price times the inboxes in dollars, forwarding URL, website mode; nameservers come back after import). Get a yes.
 
 ## 5. Import
 
@@ -113,13 +111,19 @@ After they confirm, call `domains(operation="check-nameservers", domain_id=..., 
 
 Kenso checks the nameservers every 15 minutes on its own. After 24 hours without an active zone the status becomes action required (still waiting: nameservers do not expire, so fix them at the registrar and it clears). After 14 more days the import is given up (`failed`).
 
-`waitingForCredits` true: the nameservers already point at Kenso, but setup waits until the balance pays the first month of the domain's inboxes. Show `requiredMillicredits` and `availableMillicredits` as credits (divide by 1,000) and send them to buy credits at https://app.ken.so/<workspace id>/settings/billing; setup continues on the next check.
+`waitingForCredits` true: the nameservers already point at Kenso, but setup waits until the first month of the domain's inboxes can be paid. `waitingReason` says how, and setup continues on the next check:
+
+- `credits`, or no `waitingReason`: show `requiredMillicredits` and `availableMillicredits` as credits (divide by 1,000) and send them to buy credits at https://app.ken.so/<workspace id>/settings/billing.
+- `card_billing_not_started`: a card pays for their inboxes, and that monthly billing has not started. Give them the `checkoutUrl` from `domains(operation="check-nameservers", domain_id=...)`: it saves the card, and setup then continues by itself. No `checkoutUrl`: someone who manages the workspace's billing has to ask for it. Never offer credits.
+- `invoice_unpaid`: an invoice of that billing is unpaid. Send them to update the card at https://app.ken.so/<workspace id>/settings/billing, never to buy credits.
+- `billing_managed_by_parent`: the workspace that manages their billing pays for the inboxes by card, and has to start that billing or pay its invoice. Tell them to ask that workspace; they cannot pay here.
 
 ## Errors
 
 | Signal | What to tell the user |
 |--------|------------------------|
 | Paid-plan / Forbidden / `PLAN_FEATURE_NOT_AVAILABLE` | Free cannot import onto Kenso inboxes. Connect your own inboxes in the app, or pick Basic, Growth or Pro at https://app.ken.so/<workspace id>/settings/billing. Show the message, and `error.recovery.summary` when present |
+| `CARD_REQUIRED` | This needs a card, and credits don't replace it. With a `checkoutUrl`, give the person that link; without one, follow the message. White-label child: ask the parent workspace |
 | `INSUFFICIENT_CREDITS` | Not enough credits for the first month of the imported inboxes. Show the message (it carries the credits needed and available). Shrink the cart, or buy credits at https://app.ken.so/<workspace id>/settings/billing and retry. Dfy: the Kenso team adds credits. White-label child: ask the parent workspace |
 | `FREE_CREDITS_NOT_ELIGIBLE` | Free and bonus credits can't pay for domains or inboxes, and the bought credits fall short. Show the message (it carries the credits needed, the credits that can pay, and the free part). Buy credits at https://app.ken.so/<workspace id>/settings/billing and retry. Dfy: the Kenso team adds credits. White-label child: ask the parent workspace |
 | OverCapacity / remaining too small | Hard cap only; not a mailbox-slot limit. Show `remaining` from `triggers(operation="sending-capacity-get", client_id=...)`, plan again with `emails_per_day` at `emailsPerDay.existing` plus `remaining`, and import from the new `importCart` |

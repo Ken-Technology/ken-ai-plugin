@@ -55,7 +55,7 @@ The server URL has not changed. Configs that already name the server `ken` keep 
 | `handoff-to-ae` | Write the handoff to the AE for the call in focus: who, company, pain, what was promised, open questions, next meeting. |
 | `inbox-configuration` | Tune sending inboxes: daily limits, display names, signatures, and reply forwarding. |
 | `individual-email` | One email to one person, no campaign: Kenso picks the inbox and signs it, and a retry never sends it twice. |
-| `infra-planning` | Size sending domains and inboxes against daily send and credits on a paid plan. |
+| `infra-planning` | Size and price sending domains and inboxes on a paid plan, in dollars or credits. |
 | `ken-search` | Build and save people-search filters against the contact database for a campaign. |
 | `kenso` | Start here for any outbound job: it picks the right skill and sets the rules for workspace, credits, sends and the final reply. |
 | `kenso-cli` | Bulk lead, CRM and Studio work from files with the Kenso CLI (`npx kenso`): imports, updates and cleanups with dry runs, resumable runs and a results file. Prefer it over the MCP past about 50 records. |
