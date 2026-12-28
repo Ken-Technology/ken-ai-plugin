@@ -80,7 +80,7 @@ For each person a teammate names, with the user's yes:
 
 - It needs an email or a LinkedIn link. Someone new needs the email too when the role's campaign sends email. Ask for what is missing. Never guess which Jane Doe it is.
 - A contact that exists already: send `contact_id` instead of the name and the link.
-- A person already on the role answers `already_candidate`: tell the user, that is good news. The referral is not saved on them, so say who named them.
+- A person already on the role answers `already_candidate` with their candidate id: tell the user, that is good news. Save who named them on that candidate: `roles(operation="candidates-update", role_id=<role id>, candidate_id=<candidate id>, referred_by_member_id=<member id>)`. It replaces the referrer the candidate has (`candidates-list` shows `referredByMemberId` or `referredByContactId`): when one is there, name both people and let the user pick.
 - Someone new also joins the role's recruiting campaign as a lead, and a running campaign writes to its leads. Say so before you ask for the yes, so nobody a teammate named gets a cold message by surprise. A role without a campaign answers `campaign_required`: it takes only people who are contacts already.
 
 Say who was added and who referred them. Adding someone by `contact_id` sends nothing.

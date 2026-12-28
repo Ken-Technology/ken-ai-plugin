@@ -247,7 +247,7 @@ Name sources, enrichments and verifications by number and role ("email finder 8"
 
 0=Draft (`draft`), 1=Building (`building`), 2=Ready (`ready`), 3=Sending (`active`), 4=Paused (`paused`), 5=Completed (`completed`), 6=Error (`error`), 7=Archived (`archived`). Display as `{Name} ({n})`, e.g. "Draft (0)".
 
-> The lifecycle is `campaignStatuses` on the DTO or `status` on `campaigns` get. Do NOT use the DTO's own `status` field or `sourceStatus` (0=ToScrape...5=Draft), or the pseudo-state "To Do".
+> The lifecycle is `campaignStatuses` on the DTO or `status` on `campaigns` get. Do NOT use the DTO's own `status` field or `sourceStatus` (1=InProgress, 2=Scraped, 3=Error, 5=Draft), or the pseudo-state "To Do".
 
 ### Workflow Label Map
 
