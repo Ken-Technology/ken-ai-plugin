@@ -11,7 +11,7 @@ Never send, test-send, launch, delete, restore, or revert anything, and never st
 - **campaign_id** and **segment_id**. When the user only named the segment: `segments(operation="list", campaign_id=...)`. With several workspaces, resolve `client_id` once with `workspace(operation="list")`.
 - **Strategy AI variables** (name, placement, short description): from the caller, or campaign file `strategy/<segment-slug>.md` (`files(operation="list", campaign_id=...)`, then `files(operation="content", file_id=...)`).
 - **Live sequence:** `email_sequences(operation="segment-email-sequences-get", segment_id=...)`. Every `{{Title Case}}` token in a subject or body needs a prompt.
-- **Saved prompts:** `prompts(operation="list", campaign_id=..., segment_id=...)`. The segment's AI variables are its `personalization` items with `toOutput` true; note each one's `id`, `name`, `toRewrite` and `order`.
+- **Saved prompts:** `prompts(operation="list", campaign_id=..., segment_id=...)`. The segment's AI variables are the items whose `aiVariableKey` is not null; note each one's `id`, `name`, `toRewrite` and `order`.
 - **Data enrichments:** `analytics_campaign(operation="status", campaign_id=...)`, field `data.campaign.campaignDataEnrichments` (see Data Source Constraints).
 - **Company context:** `companyContext` from `workspace(operation="get", workspace_id=...)` (the workspace id is `data.campaign.clientId` in the status answer), plus research and client notes from the caller or workspace files `research.md` / `notes.md` (`files(operation="list")` without `campaign_id`).
 

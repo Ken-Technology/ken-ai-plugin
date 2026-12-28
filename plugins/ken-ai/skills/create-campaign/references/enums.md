@@ -160,7 +160,7 @@ Who a campaign qualifies and how it scores them is no prompt write: both are its
 
 Update: `prompts(operation="update", prompt_id=..., changes={...}, confirm=False)` with snake_case or camelCase keys. Read: `prompts(operation="list", ...)` or `prompts(operation="get", prompt_id=...)`. Delete: `prompts(operation="delete", prompt_id=..., confirm=False)`, for every flow.
 
-Reads are camelCase. `name` = the variable name on personalization prompts. `toOutput` true = included in exports, false = context only. `toRewrite` 1 = rewritten, 0 = not. `order` = execution order. `segmentId` links a prompt to a segment.
+Reads are camelCase. `aiVariableKey` is set when the prompt is an AI variable, and null when it is not: `{{First Line}}` in a step matches the prompt whose key is `first_line`. `name` is then the variable's name. `toOutput` false = context only. `toRewrite` 1 = rewritten, 0 = not. `order` = execution order. `segmentId` links a prompt to a segment.
 
 ## Reply counts
 Count replies as distinct contacts: people, not messages. An out-of-office (`interest` `out_of_office` on a thread) is not a reply. `interested` and `question` both count as positive. Opens are never a goal or a reported number.
