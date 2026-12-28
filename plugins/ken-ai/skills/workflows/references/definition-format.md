@@ -506,7 +506,7 @@ In the three campaign steps a carried key new to the campaign joins its catalog 
 
 **`http.request@1`** reads Kenso's own API with no key and no secret: write the `url` as a `/v1/` path (`/v1/campaigns/{{trigger.campaignId}}`) or as `https://api.ken.so/v1/...`, and set no `Authorization` header (one you set is sent as written instead). Never ask the user for a Kenso API key or a secret for this.
 
-- The step calls it as the run's workspace (it sets `X-Ken-Workspace-Id` and, unless you set one, `Ken-Version: 1.1`), with the Viewer access of the person who last saved the workflow.
+- The step calls it as the run's workspace (it sets `X-Ken-Workspace-Id` and, unless you set one, `Ken-Version: 1.1`), with the Viewer access of the person who last saved the workflow. In a test run it calls as the person who tests it instead.
 - Read-only: `GET`, `HEAD`, or `POST` to a search (`/v1/search/people`, `/v1/search/companies`, `/v1/search/companies/people`, the two `facets` routes, `/v1/job-postings/search`) or to the job posting filter lookup (`/v1/job-postings/filters/resolve`). The API answers 403 to any other write; a `PUT`, `PATCH`, `DELETE` or `OPTIONS`, or an `X-Ken-Workspace-Id` that names another workspace, fails before it is sent. So never use it to add a lead (`campaign.add_lead@1`) or find an email (`POST /v1/email-finds`: use `data.find_email@1`).
 - Write Kenso's server in the url yourself: a url whose server or `/v1/` prefix comes from a reference gets no key.
 
