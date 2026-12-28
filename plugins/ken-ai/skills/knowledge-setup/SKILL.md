@@ -69,7 +69,7 @@ The company folder holds the company-wide files. It starts without files, except
    - **Plain:** a `Company overview` without that `systemKey` is a file somebody created. Saving it does not change the company context. Show the person its text and ask what of it belongs in the company context.
    - **No linked file:** `workspace(operation="update", workspace_id=..., company_context=...)` makes it, next to a plain one if there is one. Never create a `Company overview` yourself: a file you create is always a plain one.
 
-What you or the person saves goes live at once and can be undone from the change log. What Ken learns later from the website, calls and mail goes through the review mode, which by default holds pricing and most company-wide changes for a person.
+What you or the person saves goes live at once and can be undone from the change log. What Ken learns later from the website, calls and mail goes live or waits in Review, as Step 6 says.
 
 ## Step 3: Website pages
 
@@ -78,7 +78,7 @@ Kenso watches up to 15 pages of the workspace's website and turns new and change
 - No website: `website` is null and a refresh answers `no_website`. On a yes, set it: `workspace(operation="update", workspace_id=..., website="https://...")`.
 - Pick the pages: home, product or service pages, pricing, customers or case studies, about. Skip blog posts, careers and legal pages.
 - Save the whole list (workspace admins): `knowledge(operation="website-pages-replace", urls=["/", "/pricing", "/customers"])`. A page left out stops being read, and its pending suggestions leave Review.
-- Read them now (workspace admins): `knowledge(operation="website-pages-refresh")`. It queues and can take about 25 minutes; new facts go live or wait in Review, as the review mode says. `refresh_in_progress` and `refresh_recent` (one finished within the hour) mean wait: do not retry.
+- Read them now (workspace admins): `knowledge(operation="website-pages-refresh")`. It queues and can take about 25 minutes; new facts go live or wait in Review, as Step 6 says. `refresh_in_progress` and `refresh_recent` (one finished within the hour) mean wait: do not retry.
 
 A one-off read of a site for research is the website-scraping playbook, not this list.
 
@@ -90,14 +90,20 @@ A one-off read of a site for research is the website-scraping playbook, not this
 
 ## Step 5: Calls and connected sources
 
-- **One call:** `knowledge(operation="transcripts-create", text="...", title="Kickoff with Acme", occurred_at="2026-10-14T15:00:00Z", account_id=...)`. Up to 5 MB; `Name: words` lines keep the speaker. New facts follow the review mode. Without an account the transcript stays the person's own.
+- **One call:** `knowledge(operation="transcripts-create", text="...", title="Kickoff with Acme", occurred_at="2026-10-14T15:00:00Z", account_id=...)`. Up to 5 MB; `Name: words` lines keep the speaker. Its facts go on the call's account, deal or person, never into the company's own facts, and go live or wait in Review as Step 6 says. Without an account the transcript stays the person's own.
 - **Every call:** `knowledge(operation="transcripts-create-webhook")` returns a URL a recorder, Zapier or Make posts to; `knowledge(operation="transcripts-create-email-address")` returns an address to forward recaps to. Each is shown once, replaces the person's previous one, and is a password (Rules).
 - **Mailbox and CRM:** `knowledge_review(operation="sources-list")` shows them. Turn reading on or off, or share a source with the workspace, on the owner's yes: `knowledge_review(operation="sources-update", source_id=..., ingest_enabled=true, share_with_workspace=false)`. HubSpot: `knowledge(operation="hubspot-create-connect-session")` returns an authorize link for a workspace admin, who finishes the connection signed in to the app.
-- **Documents:** upload a PDF, Word file, deck or spreadsheet the person gives you, on their yes: `knowledge(operation="upload-create", file_content_base64=..., file_name="Pricing deck.pdf", folder_id=<company folder id>)`. Up to 50 MB, into the company folder (workspace admins) or a folder in it. The new file reads `reading` until Kenso has parsed it; when its status is `ok`, read its text as `body` with `knowledge(operation="get", file_id=...)`.
+- **Documents:** upload a PDF, Word file, deck or spreadsheet the person gives you, on their yes: `knowledge(operation="upload-create", file_content_base64=..., file_name="Pricing deck.pdf", folder_id=<company folder id>)`. Up to 50 MB, into the company folder (workspace admins) or a folder in it. The new file reads `reading` until Kenso has parsed it; when its status is `ok`, read its text as `body` with `knowledge(operation="get", file_id=...)`. Where facts settle by themselves (Step 6), company-wide facts from a file you upload still wait in Review, because an agent's file may hold anyone's words; from a file the person uploads in the app they go live.
 
 ## Step 6: Review mode
 
-Ask a workspace admin which mode they want and save it on their yes: `knowledge_review(operation="settings-update", review_mode="exceptions")`. `exceptions` (the default) holds pricing, people's own preferences and most company-wide changes for a person; `review_all` holds everything; `auto` holds pricing only and spot-checks company-wide changes. Then walk the person through what already waits, as the Review playbook says: accept or dismiss a suggestion only on their explicit yes for it.
+The review mode decides what Ken learns goes live by itself and what waits in Review for a person. Kenso is switching every workspace to facts that settle by themselves. The Review playbook has the whole rule and the signs of a workspace still on the old one.
+
+- **Facts settle by themselves**, under `exceptions` (the default) and `auto`: what the workspace's own website, social posts, picked Notion pages and files a person uploaded say goes live as a company fact, prices included. What someone said in a reply or a call goes live only on that account, marked with where it was said, and never becomes a company fact or part of the price list. Changes to files wait as under the old rule, and so do people's own preferences under `exceptions`.
+- **The old rule:** `exceptions` holds pricing, people's own preferences and most company-wide changes for a person; `auto` holds pricing only and spot-checks company-wide changes.
+- `review_all` holds everything under both.
+
+Ask a workspace admin which mode they want and save it on their yes: `knowledge_review(operation="settings-update", review_mode="exceptions")`. Where facts settle by themselves, a change away from `review_all` lets that night's pass settle the facts that wait, and those the rule lets through go live, prices included: say so before the save. Then walk the person through what waits, as the Review playbook says: accept or dismiss a suggestion only on their explicit yes for it.
 
 ## Step 7: Account tiers and scoring
 
