@@ -53,7 +53,12 @@ For each step you would change, show:
 - what changes and why, one line per change;
 - whether it is a wording edit or a structural change.
 
-Grade both texts: `email_copy(operation="grade", subject_key="acme-42-seg7-step3", copy="<the email as plain text>")`. Keep `subject_key` stable per step, and pass `refresh=True` to grade changed copy under the same key. A follow-up's copy starts with `This is a follow-up.` and a newline. The grade has a label (`keep`, `rewrite` or `start_over`) and a score per criterion. A `weird_word` yes is never `keep`.
+Grade both texts, the proposal under a key of its own: the grade saved for `step_id` is the one the app shows for the live step.
+
+- Current text: `email_copy(operation="grade", step_id=12345, campaign_id=42, copy="<the live email as plain text>")`. `step_id` is the step's id and `campaign_id` its campaign's. Leave `refresh` out. When `fromSavedGrade` is true, the grade may be for an older text of the step, so show its `gradedAt` date with it.
+- Proposed text: `email_copy(operation="grade", subject_key="acme-42-seg7-step3-proposed", campaign_id=42, copy="<the new email as plain text>", refresh=True)`. `refresh=True` keeps an earlier proposal's grade from coming back.
+
+Pass `is_follow_up=True` on both for a follow-up. The grade has a label (`keep`, `rewrite` or `start_over`) and a score per criterion. A `weird_word` yes is never `keep`.
 The full copy rulebook is `load_skill(name="create-campaign", reference="references/email-review.md")`.
 
 Take one reading of each live step's body you looked at: `email_copy(operation="detect", subject="<subject>", body="<body>")`.
