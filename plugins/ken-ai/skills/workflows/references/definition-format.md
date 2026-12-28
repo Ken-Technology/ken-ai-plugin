@@ -228,7 +228,7 @@ On a place run:
 
 - `data.find_people@1` needs no titles (owners and managers first) and returns each person's `personId`.
 - `ai.website_people@1` reads the place's website and returns `people` (with `personId` and the email the site printed), `businessEmails` and `phones`.
-- `data.find_email@1` and `data.find_phone@1` take `personId` to run on one of those people inside `logic.for_each@1` (`"personId": "{{item.personId}}"`).
+- `data.find_email@1`, `data.find_phone@1` and `data.find_address@1` take `personId` to run on one of those people inside `logic.for_each@1` (`"personId": "{{item.personId}}"`).
 - `place.deliver@1` adds the place to Accounts (`destination: "accounts"`), its people to a campaign (`"campaign"` with `campaignId`) or both, with an optional business mailbox contact (`businessContactFallback`).
 
 A place run, `ai.website_people@1` and `place.deliver@1` need the Places search feature.
@@ -501,6 +501,32 @@ In the three campaign steps a carried key new to the campaign joins its catalog 
 - Setting any of them, even to a reference that comes out empty, makes the step read only them: it never touches the run's own person or lead and saves the email nowhere, so pass `{{<id>.email}}` on, usually to `campaign.add_lead@1`'s `email`.
 - The waterfall, `providers`, `acceptCatchAll` and `acceptUnverified` work as for a record, and so does the cost: a found email at the rate card's price, charged only when it returns an email it found.
 - It returns `email` (null when none was found), `status` (`verified`, `catch_all`, `unverified` or `not_found`), `source`, `tried` and `customerKey`. In a loop give it `"onFailure": "continue"`, and the next step `"when": "{{<id>.email}} != null"`.
+
+### Finding a mailing address
+
+**`data.find_address@1`** ("Find mailing address") finds the office address to mail the run's person at. It works out the company the person works at, collects that company's offices (Kenso's company data, the company website, then a web search when those have none), picks the office in the person's city, else the nearest, else the headquarters, and checks the pick on a map. It never returns a home address.
+
+- `with`: `personId` (optional). Without it the step works on the run's own person, or on the person linked to the run's lead.
+- It returns `status`, `ready` or `held`. When held, `reason` says why (`no_person`, `no_company`, `no_office_found` or `not_confirmed`) and `reasonText` says it in plain words.
+- The address is `addressLine1`, `addressLine2`, `city`, `region`, `postalCode`, `country` (a two-letter code) and `formatted` (all of it on one line), with `personId` (the person it is for) and `companyName` (the company the step worked out). A result held with `not_confirmed` still carries the address it found, so a person can judge it.
+- The evidence is `kind` (`office`, `headquarters` or `place`), `match` (how the office was picked: `same_city`, `nearest`, `headquarters` or `first_listed`), `confidence` (`high`, `medium` or `low`), `source` (`place`, the person's Google Maps place; `ken_search`, Kenso's company data; `website`, the company website; `research`, a web search) and `sourceUrl` (the page the address was read on; null for `place` and `ken_search`).
+- `held` is a finished step, not a failure: the step succeeds and the run goes on, so `onFailure` never sees it. Branch on `status` instead: give the step that needs the address `"when": "{{address.status}} == 'ready'"`, or route both outcomes with a `logic.branch@1` arm on the same formula.
+- A `ready` address is saved on the person as the custom fields `mailing_address`, `mailing_street`, `mailing_city`, `mailing_region`, `mailing_postal_code`, `mailing_country` and `mailing_address_source`. A held result and a test run save nothing.
+- It needs the features `workflows_power` and `workflows_find_address` on the workspace: publish refuses the workflow without them (`feature_disabled`).
+- It is charged per page read on Kenso's key, per web search and per model call, also when the result is `held`. Pages read on the workspace's own key are free, and so is a step that fails.
+- The step fails, so `onFailure` runs, when the address check stays unavailable through its retries. When the feature is turned off for the workspace after publish, the run waits in Needs attention instead and goes on once it is on.
+
+Inside `logic.for_each@1`, over the people an earlier step found:
+
+```json
+{ "id": "each_person", "type": "logic.for_each@1", "with": { "items": "{{people.people}}", "steps": [{ "id": "address", "type": "data.find_address@1", "with": { "personId": "{{item.personId}}" } }] } }
+```
+
+As one step on a person run:
+
+```json
+{ "id": "address", "type": "data.find_address@1", "with": {} }
+```
 
 ### Kenso's own API
 
