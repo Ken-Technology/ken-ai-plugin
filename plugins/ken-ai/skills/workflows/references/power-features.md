@@ -581,6 +581,7 @@ At publish, a member id written in either step that is not an active member is `
 - `record` is `lead`, `person`, `account` or `deal` (with `dealId`); left out, the run's own record. On a lead run, `person` is the lead's person and `account` the lead's account; on a person run, `account` is the person's account. A record the run does not have is `unknown_owner_record` at publish and `owner_record_missing` when it runs.
 - `ifSet` is `replace` (the default: set it whoever owns it now, a person included) or `keep` (leave a record that has an owner as it is).
 - `cascade` on a lead also makes the member the owner of the lead's person and account, each only when it has no owner yet. A lead that `keep` leaves with another owner cascades nothing.
+- `campaign.promote@1` gives a company with no owner its owner itself: the owner of the lead or person when they are an active Admin or Editor, else the next Admin or Editor in turn. A `cascade` after the promote finds the company owned and leaves it, so to keep a lead and its company with one person, give the lead its owner before the promote. To move the company afterwards, use `"record": "account"` with `"ifSet": "replace"`. A separate workflow that routes leads on the same reply can finish after the promote: the lead then gets its pick and the company keeps the promote's.
 - The output is `ownerMemberId`, `previousOwnerMemberId` and `changed`.
 - The step is free, and a test run simulates it.
 
