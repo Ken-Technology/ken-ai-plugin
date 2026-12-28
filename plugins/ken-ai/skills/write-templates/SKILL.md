@@ -37,7 +37,7 @@ A fact about the company (a price, a customer, a number, a feature, a link) come
 - Email and iMessage bodies are plain paragraphs with a blank line between them. Write no HTML tags, even when a template you read has them.
 - The name says when to use it ("Pricing question"), at most 60 characters, not "Template 3". For a reply template the description says the same in one sentence.
 
-**From a reply that is already written.** Keep the person's words. Change only what ties the text to one reader: their first name becomes `{{first_name}}`, their company `{{company}}`, the sender's name `{{sender_name}}` (in an iMessage template, the sender's first name `{{sender_first_name}}`; in a WhatsApp template, `{{person.first_name}}`, `{{account.name}}` and `{{sender.first_name}}`). A date, a time slot or a detail true for one deal becomes a gap in square brackets. Never drop a sentence without saying which one. When you tell the person, list each thing you replaced.
+**From a reply that is already written.** Keep the person's words. Change only what ties the text to one reader: their first name becomes `{{first_name}}`, their company `{{company}}`, the sender's name `{{sender_name}}` (in an iMessage template, the sender's first name `{{sender_first_name}}`; in a WhatsApp template, `{{person.first_name}}`, `{{account.name}}` and `{{sender.first_name}}`). A figure, a date or a name that belongs to one deal becomes a gap the sender fills, in square brackets: the price, discount or number of seats quoted to this buyer (`[price]`), a day or a time slot (`[day and time]`), a person, a customer or a product named only for them (`[name]`). A price in a reply is that deal's price: it becomes a gap even when it reads like a list price, unless the person says it holds for every buyer. Never drop a sentence without saying which one. When you tell the person, list each thing you replaced.
 
 ## 4. Save it
 
@@ -49,7 +49,7 @@ Create with the name, the body and, for a reply template, the description. To ch
 - **The person's role cannot save templates** when the create is not listed for you, or the save is refused with `permission_denied` for `workspace_settings`: give them the text and say an Admin or Editor can save it.
 - **The channel is off for this workspace** when the `whatsapp` tool is not there, or an iMessage save is refused with `not_enabled`: give them the text and say so.
 
-Then say in two or three lines what it is called, what it is for, and each gap left to fill.
+Then say in two or three lines what it is called, what it is for, and each gap left to fill. For a new template, add one sentence: the whole team can see and use it from now on.
 
 ## No Kenso account yet
 

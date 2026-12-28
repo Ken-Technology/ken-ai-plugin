@@ -17,8 +17,8 @@ For each lead the most specific prompt of a type wins: segment, then tier, then 
 | `qualification` | Added after the campaign's own Qualification prompt. It adds rules; it never replaces the campaign's. |
 | `scoring` | Added the same way to the lead-score question. |
 | `personalization` | Added to the campaign's personalization prompt for every line written for that audience. An AI variable can also link one, which copies the body into the variable. |
-| `replies` | The reply agent always gets the Everyone prompt. |
-| `tiers` | Places accounts in the custom account tiers (see below). Everyone or tiers only, never a segment. |
+| `replies` | Added to the reply agent's instructions, by the tier of the lead's account when a replies prompt applies to that tier, else Everyone. A segment replies prompt never runs. |
+| `tiers` | Places accounts in the custom account tiers (see below). An account is placed by the tiers prompt applied to the tier it is in now, else by the Everyone one. Everyone or tiers only: a segment is refused. |
 | `research` | Added to account research and to a workflow research step, by the account's tier, else Everyone. A segment research prompt never runs. |
 | `stop_rules` | The hard limits and named competitors the why-not-now check reads. Everyone or tiers only. |
 
