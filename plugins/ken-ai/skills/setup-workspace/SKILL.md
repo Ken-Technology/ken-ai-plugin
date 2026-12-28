@@ -165,7 +165,7 @@ Branch on the Step 1 preflight:
 
 Plan-limit codes are information, not failure. Errors arrive as `{success: false, error: {code, category, message, recovery, ...}}`:
 
-- `plan_limit` / `billing` (`PLAN_FEATURE_NOT_AVAILABLE`, `DOMAIN_LIMIT_REACHED`, `INBOX_LIMIT_REACHED`, `USER_LIMIT_REACHED`, `AI_CREDITS_LIMIT_REACHED`): relay `error.message` and `error.recovery.summary` as friendly next steps, continue
+- `plan_limit` / `billing` (`PLAN_FEATURE_NOT_AVAILABLE`, `DOMAIN_LIMIT_REACHED`, `INBOX_LIMIT_REACHED`, `USER_LIMIT_REACHED`): relay `error.message` and `error.recovery.summary` as friendly next steps, continue
 - `permission`: not available to this account; continue without it
 - `validation` / `not_found`: relay the message, fix the input or skip the step
 - `transient`: retry once, then mark the step skipped
