@@ -1,6 +1,6 @@
 # Fill guide: `role-pitch`, Role pitch for one candidate
 
-Type `recruiting`, format `page`. Needs the workspace's `recruiting` flag. Page slug `role`: one page per candidate, `https://{host}/maya-chen/role-for-maya`. Sections: `intro`, `why`, `role`, `process`, `book`. The ask is a booking button, "Book a 15-minute intro".
+Type `recruiting`, format `page`. Needs the workspace's `recruiting` flag. Page slug `role`: one page per candidate, `https://{host}/maya-chen/role-k7m2x9qd4t-for-maya`. The part after `role-` is random, so the candidate's name is not enough to open the page: take the link from the page's own answer, never build it. Sections: `intro`, `why`, `role`, `process`, `book`. The ask is a booking button, "Book a 15-minute intro".
 
 One page per lead of a recruiting campaign: why their background fits the role, the role and the team, the pay range and the hiring process, with an optional video from the hiring manager. It reads the candidate (`person.*`) and the campaign's role (`role.*`); `account` is empty.
 
