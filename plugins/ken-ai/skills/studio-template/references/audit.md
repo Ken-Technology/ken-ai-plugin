@@ -44,7 +44,7 @@ The cost names a buyer and what they do next, not a style opinion. The rewrite u
 
 Optional: `summary` (max 600), `next_steps` (up to 3 strings of 10 to 160). Working slots: `site` and `pricing` (objects from `scrape.page`).
 
-Findings and rewrites have no honest generic value. So the bundle ships `fallback.liquid`: the hero, what you look for on a site and why it costs calls, and the booking button. It stays for good when nothing was found, so it promises no notes. The starter's says "Still marking it up" and "check back later today": change those lines when some of your accounts have no domain.
+Findings and rewrites have no honest generic value. So the bundle ships `fallback.liquid`: the hero, what you look for on a site and why it costs calls, and the booking button. A page can stay on it for days, and for good when nothing was found, so it promises no notes and no time. The starter's says "Still marking it up" and "check back later today": replace both before you send a link, with a line that holds however long the page stays, such as "This link stays the same. If you'd rather talk it through, book a time below."
 
 ## The recipe that fills them
 
