@@ -2,15 +2,15 @@
 
 ## Purpose
 
-Write the three fields the platform's lead qualifier uses to judge each lead. They make up the Qualification prompt (flow `qualification`).
+Write the three fields the platform's lead qualifier uses to judge each lead. They make up the campaign's qualification brief.
 
 ## Structured Fields
 
-| Field | `prompts` field | Required | Purpose |
-|-------|-----------------|----------|---------|
-| Audience description | `audience_description` | Yes | Who the target audience is, in one short sentence |
-| Disqualification criteria | `disqualification_criteria` | Yes (preferred) | Conditions that DISQUALIFY a lead |
-| Qualification criteria | `qualification_criteria` | Optional | Conditions that QUALIFY a lead |
+| Field | Brief field | Required | Purpose |
+|-------|-------------|----------|---------|
+| Audience description | `audience` | Yes | Who the target audience is, in one short sentence |
+| Disqualification criteria | `disqualify_when` | Yes (preferred) | Conditions that DISQUALIFY a lead |
+| Qualification criteria | `qualify_when` | Optional | Conditions that QUALIFY a lead |
 
 At least 2 of 3 fields must be filled. Strong preference for audience description + disqualification criteria only.
 

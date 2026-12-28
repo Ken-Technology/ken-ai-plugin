@@ -26,7 +26,7 @@ prompts(operation="list", campaign_id=..., segment_id=..., flow="personalization
 prompts(operation="list", campaign_id=..., segment_id=..., flow="rewriting")
 ```
 
-The Default segment is the row with `isDefault=true`. The `qualification` prompt sits at campaign level and goes only in a full-campaign cascade.
+The Default segment is the row with `isDefault=true`. The qualification brief sits at campaign level and goes only in a full-campaign cascade.
 
 ## Before you delete
 
@@ -60,7 +60,7 @@ Requires the typed-campaign-name gate (the exact current name from `campaigns(op
 
 1. Run the single segment cascade (steps 1-5) for every non-default segment.
 2. Run the Default cascade (steps 1-4, no segment delete).
-3. **Qualification prompt**: `prompts(operation="delete", prompt_id=<qualification_prompt_id>, confirm=False)`
+3. **Qualification brief**, scoring criteria included: `campaigns(operation="delete-qualification-brief", campaign_id=<campaign_id>, confirm=False)`
 4. **Campaign**: `campaigns(operation="delete", campaign_id=<campaign_id>)`
 5. **Confirm** with list/get, and list the deleted ids in chat.
 

@@ -26,11 +26,12 @@ A **campaign_id**, or a **campaign name**. All context is platform state: do not
 4. **`campaign_processing(operation="list-ai-workflows", campaign_id=X)`** - the attached AI workflows.
 5. **`lists(operation="list", campaign_id=X)`** - campaign lists and their contact counts.
 6. **`segments(operation="get", segment_id=...)`** - only when you need a segment's `filterCriteria`.
-7. **`prompts(operation="list", campaign_id=X)`** - every prompt row; follow `cursor`. Filter by `flow`: `qualification`, `personalization` (AI variables), `rewriting`, `scoring`.
-8. **`models(operation="list", campaign_id=X)`** - model overrides. If not visible to this account, SKIP the model checks.
-9. **`tracking_links(operation="tracking-links-list", campaign_id=X)`** - all tracking links for the campaign; follow `cursor`.
-10. **`campaign_processing(operation="get-scoring", campaign_id=X)`** - the scoring flag `isEnabled` (no score rows).
-11. **`segments(operation="get-provider-tracks", segment_id=...)`** for one segment - `enabled` says whether the campaign is on provider tracks. A `feature_disabled` refusal means it is not.
+7. **`campaigns(operation="get-qualification-brief", campaign_id=X)`** - `audience`, `qualifyWhen`, `disqualifyWhen`, `scoringCriteria`, or an older campaign's free text in `legacyText`. A field that is not set is left out.
+8. **`prompts(operation="list", campaign_id=X)`** - the other prompts; follow `cursor`. Filter by `flow`: `personalization` (AI variables), `rewriting`.
+9. **`models(operation="list", campaign_id=X)`** - model overrides. If not visible to this account, SKIP the model checks.
+10. **`tracking_links(operation="tracking-links-list", campaign_id=X)`** - all tracking links for the campaign; follow `cursor`.
+11. **`campaign_processing(operation="get-scoring", campaign_id=X)`** - the scoring flag `isEnabled` (no score rows).
+12. **`segments(operation="get-provider-tracks", segment_id=...)`** for one segment - `enabled` says whether the campaign is on provider tracks. A `feature_disabled` refusal means it is not.
 
 **Phase B - AI variables (personalization):**
 
@@ -123,8 +124,8 @@ The Qualification pipeline breakdown (Qualified / Unqualified / Unprocessed) is 
 
 | # | Check | Pass Condition | Fail/Warn | Details |
 |---|-------|---------------|-----------|---------|
-| 26 | Qualification prompt exists | At least 1 `qualification` row from `prompts` list | FAIL | "No Qualification prompt found." |
-| 27 | Qualification fields populated | At least 2 of {audienceDescription, qualificationCriteria, disqualificationCriteria} populated | FAIL | "Qualification requires at least 2 of 3 structured fields to be populated." |
+| 26 | Qualification brief exists | `get-qualification-brief` returns `audience`, `qualifyWhen`, `disqualifyWhen` or `legacyText` | FAIL | "No qualification brief found." |
+| 27 | Qualification fields populated | At least 2 of {audience, qualifyWhen, disqualifyWhen} populated | FAIL | "Qualification requires at least 2 of 3 structured fields to be populated." |
 
 ### AI Personalization Checks (per segment)
 
@@ -151,7 +152,7 @@ Run these per segment, including Default.
 
 ### Lead Scoring Checks (if workflow 6 attached or the user asked for scoring)
 
-Scoring is opt-in per campaign: SKIP both when nobody asked for it. Scores run 1-10 (1 = no fit, 10 = perfect fit), land on the contact as `qualityScore` and leave qualification untouched. The scoring prompt is built from the qualification fields; a `scoring` prompt only adds tuning, so a missing one is not a FAIL.
+Scoring is opt-in per campaign: SKIP both when nobody asked for it. Scores run 1-10 (1 = no fit, 10 = perfect fit), land on the contact as `qualityScore` and leave qualification untouched. The scoring prompt is built from the qualification fields; the brief's `scoringCriteria` only adds tuning, so a missing one is not a FAIL.
 
 | # | Check | Pass Condition | Fail/Warn | Details |
 |---|-------|---------------|-----------|---------|
@@ -256,10 +257,10 @@ Name sources, enrichments and verifications by number and role ("email finder 8"
 
 **Apply nothing without the user's yes:** always present the fix list and wait for confirmation. After it, the owning stage applies each fix, one at a time, then this stage runs again. Launching, starting workflows, scoring runs, test sends and exports are not fixes: hand them back to the user.
 
-1. Qualification: find the row with `prompts(operation="list", campaign_id=X, flow="qualification")`. Change it with `prompts(operation="update", prompt_id=..., changes={"audience_description": ..., "qualification_criteria": ..., "disqualification_criteria": ...}, confirm=False)`; when none exists, `prompts(operation="create", campaign_id=X, flow="qualification", prompt_type="system", prompt="structured", audience_description=..., qualification_criteria=..., disqualification_criteria=..., order=1, to_output=False, to_rewrite=0, confirm=False)`.
+1. Qualification: `campaigns(operation="update-qualification-brief", campaign_id=X, changes={"audience": ..., "qualify_when": ..., "disqualify_when": ...}, confirm=False)`, for a missing brief and for a change. Send only the fields that change; at least two of the three must be set after it.
 2. AI variables: one call per variable. New: `prompts(operation="create", campaign_id=X, segment_id=Y, flow="personalization", prompt_type="system", name="First Line", prompt=..., order=<n>, to_output=True, to_rewrite=0, confirm=False)`. Existing (same name): `prompts(operation="update", prompt_id=..., changes={"prompt": ...}, confirm=False)`. A variable you do not touch stays; remove one with `prompts(operation="delete", prompt_id=..., confirm=False)` only when the user asked. Saving variables does not attach workflow 2: see fix 5.
 3. Rewriting: `prompts(operation="create", campaign_id=X, segment_id=<optional>, flow="rewriting", prompt_type="system", name="Rewriting", prompt=<instructions>, order=1, to_output=False, to_rewrite=0, confirm=False)`; change it with `prompts(operation="update", prompt_id=..., changes={"prompt": ...}, confirm=False)`; clear it with `prompts(operation="delete", prompt_id=..., confirm=False)`, which stops rewriting when no other rewriting prompt is left.
-4. A prompt write that would refresh AI results the campaign already produced answers 409 with the impact instead of writing. Show the impact to the user and ask which they want. `confirm` set to true clears the results and runs every lead again; on an update, `keep_existing_output=true` keeps what leads have and uses the new prompt from now on. Never set either up front.
+4. A brief or prompt write that would refresh AI results the campaign already produced answers 409 with the impact instead of writing. Show the impact to the user and ask which they want. `confirm` set to true clears the results and runs every lead again; on an update, `keep_existing_output=true` keeps what leads have and uses the new text from now on (a campaign's first brief takes only `confirm`). Never set either up front.
 5. AI workflows: read with `campaign_processing(operation="list-ai-workflows", campaign_id=X)`, then `campaign_processing(operation="replace-ai-workflows", campaign_id=X, ai_workflow_ids=[...])` with every id the campaign should run (a full replace: an id left out is detached). While the campaign is scheduled, launching or sending, only adding 3 and changing 6 or 8 are allowed.
 6. Segment descriptions / weights: `segments(operation="update", segment_id=X, description=..., ab_test_percentage=...)`.
 7. Schedule and limits: `campaigns(operation="update", campaign_id=X, sending_days=[...], sending_start_time="10:00", sending_end_time="18:00", sending_timezone="America/New_York", max_emails_per_day=..., contact_limit=...)`. Absent fields stay unchanged; a schedule or daily-cap change takes effect in about 10 minutes. `status` is not a patch field. On a client's campaign that is sending, launching or scheduled, a schedule or volume change needs a yes that names that client, with its source ("Jane Doe (client) on the 2026-10-19 call"); a failed check is not a request, so ask the campaign owner first.

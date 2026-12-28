@@ -32,7 +32,7 @@
 
 The **platform** is the recovery journal.
 
-1. Re-read live state: `campaigns(operation="get", ...)`, `segments(operation="list", ...)`, `email_sequences(operation="segment-email-sequences-get", ...)` per segment, `prompts(operation="list", campaign_id=...)`, `tracking_links(operation="tracking-links-list", campaign_id=...)`, `campaign_processing(operation="list-ai-workflows", campaign_id=...)`.
+1. Re-read live state: `campaigns(operation="get", ...)`, `segments(operation="list", ...)`, `email_sequences(operation="segment-email-sequences-get", ...)` per segment, `campaigns(operation="get-qualification-brief", campaign_id=...)`, `prompts(operation="list", campaign_id=...)`, `tracking_links(operation="tracking-links-list", campaign_id=...)`, `campaign_processing(operation="list-ai-workflows", campaign_id=...)`.
 2. Classify what already matches the desired end state and what is still missing.
 3. Retry only the remaining work (list before create, get before replace).
 4. To clean up partially created resources first, follow `delete-cascades.md` (sequence, AI variables, rewriting prompt, tracking links, segment). Never improvise the delete order.

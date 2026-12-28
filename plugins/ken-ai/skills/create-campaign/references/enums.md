@@ -148,15 +148,15 @@ Write one variable per call: create for a new name, update for an existing one (
 
 `prompt_type` values: `system` (1: the prompts you write), `user` (2), `assistant` (3).
 
-Every create takes `prompt_type="system"` and `confirm=False` (a 409 shows the impact; repeat with `confirm` set to true only after the user agrees), and needs `campaign_id` or `segment_id`. Full calls for `qualification`, `personalization` and `rewriting`: `update-recipes.md` sections 2, 6 and 7.
+Every create takes `prompt_type="system"` and `confirm=False` (a 409 shows the impact; repeat with `confirm` set to true only after the user agrees), and needs `campaign_id` or `segment_id`. Full calls for `personalization` and `rewriting`: `update-recipes.md` sections 6 and 7.
+
+Who a campaign qualifies and how it scores them is no prompt write: both are its qualification brief, `campaigns(operation="update-qualification-brief", ...)` (`update-recipes.md` section 2).
 
 | Flow | Create fields | Scope | Notes |
 |------|------|-------|-------|
-| `qualification` | `prompt="structured"`, `audience_description`, `qualification_criteria`, `disqualification_criteria`, `order=1`, `to_output=False`, `to_rewrite=0` | Campaign | The prompt text is built from the three fields. One per campaign: find it with `prompts(operation="list", campaign_id=..., flow="qualification")` and update it |
 | `personalization` | `name=<variable name>`, `prompt`, `order=<n>`, `to_output=True`, `to_rewrite=0` or 1, optional `fallback_if_empty`, `is_required_for_sending` | Segment | One per variable; attach workflow 2 |
 | `rewriting` | `name="Rewriting"`, `prompt=<instructions>`, `order=1`, `to_output=False`, `to_rewrite=0` | Segment, or campaign | Runs only while workflow 3 is attached and a variable has `to_rewrite=1`. With no rewriting prompt left on the campaign, nothing is rewritten |
 | `segmentation` | `name="Audience Description"`, `order=0` at campaign level; `name="Auto Segment"`, `order=1` with `segment_id` | Campaign or segment | Not used in the standard flow (segment descriptions drive AI segmentation) |
-| `scoring` | `scoring_criteria` (required), with `prompt` | Campaign | Optional tuning for lead scoring; check `describe_tools(['prompts'])` first |
 
 Update: `prompts(operation="update", prompt_id=..., changes={...}, confirm=False)` with snake_case or camelCase keys. Read: `prompts(operation="list", ...)` or `prompts(operation="get", prompt_id=...)`. Delete: `prompts(operation="delete", prompt_id=..., confirm=False)`, for every flow.
 

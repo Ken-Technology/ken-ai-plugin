@@ -57,9 +57,9 @@ Qualification, segmentation and lead scoring share one evaluation call per conta
 - Enable: `campaign_processing(operation="replace-scoring", campaign_id=..., is_enabled=True)`.
 - Run (manual only, no automatic pass): `campaign_processing(operation="run-scoring", campaign_id=..., contact_ids=..., limit=...)`. Only qualified contacts; default limit 100, max 1000; ineligible ids count as skipped.
 - Read: `campaign_processing(operation="get-scoring", campaign_id=...)` returns whether scoring is on. Scores are on each contact as `qualityScore`.
-- The score uses the qualification fields plus company context. An optional `scoring` prompt with `scoring_criteria` adds tuning ("what makes a lead good or bad").
+- The score uses the qualification fields plus company context. Optional `scoring_criteria` in the campaign's qualification brief add tuning ("what makes a lead good or bad"): `update-recipes.md` section 2.
 
-Editing the qualification prompt clears prior qualification results, so contacts are evaluated again. On a campaign that already has results, that write answers 409 with the impact first: show it and ask which they want. `confirm` set to true clears the results and runs every lead again; on an update, `keep_existing_output=true` keeps what leads have and uses the new prompt from now on. Never set either up front.
+Editing who qualifies in the qualification brief clears prior qualification results, so contacts are evaluated again. On a campaign that already has results, that write answers 409 with the impact first: show it and ask which they want. `confirm` set to true clears the results and runs every lead again; `keep_existing_output=true` keeps what leads have and uses the new brief from now on (it does not cover a campaign's first brief). Never set either up front.
 
 ## Search import
 
