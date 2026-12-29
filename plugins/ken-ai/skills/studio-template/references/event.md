@@ -62,7 +62,7 @@ The prompt step from the starter, shortened:
 
 Rewrite the line that starts with "The event" whenever you change the event, or every page explains why they belong at a different event.
 
-Credits, in plain words: the `bind` is free. The prompt costs credits for its AI work when Studio runs it (`executor="ken"`) and nothing when your agent fills the page. The page is charged at the rate card's price when its first link is published.
+Credits, in plain words: the `bind` is free. The prompt counts toward the plan's AI limit, or costs credits on a plan without one, when Studio runs it (`executor="ken"`), and costs nothing when your agent fills the page. The page's first link is free on a plan with an AI limit; on a plan without one it is charged at the rate card's price.
 
 ## The CTA: the form
 

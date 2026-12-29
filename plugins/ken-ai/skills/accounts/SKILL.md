@@ -95,7 +95,7 @@ To add one account with its fields set:
 
 `accounts(operation="create", domains=["acme.com"], fields={"stage": "researching", "why_now": "Hiring three AEs for EMEA"})`
 
-Where research is on, each new account starts a charged research run: tell the user before you add more than a few. `skip_research=True` on `create` adds one without it.
+Where research is on, each new account starts a research run, which is paid work: tell the user before you add more than a few. `skip_research=True` on `create` adds one without it.
 
 - Stages, in six groups (`stage_group`): to sort (`new`, an import added it), pipeline (`researching`, `warming`, `engaged`, `meeting_booked`, `in_deal`), customers (`onboarding`, `client`, `churned`), later (`nurture`, `paused`, `lost`), network (`network`, with `network_label` `partner`, `investor` or `personal`) and archive (`not_a_fit`, `competitor`, `do_not_contact`). Ken plans and drafts touches only in the pipeline and for `nurture`. Kenso moves an account to `lost` when its deals are all lost, and back to `engaged` when it gets an open opportunity again.
 - `onboarding` and `client` make the account a customer: its domains are blocked, and only a workspace admin may move an account into or out of them.
@@ -110,9 +110,9 @@ Read it with `accounts(operation="get", account_id=101, expand="research")`, whi
 
 To start or refresh it: `accounts(operation="research", account_id=101)`. For more than a few accounts, first tell the user what it costs and what the workspace has (Credits and errors, below).
 
-`refresh` says what happened. `started`, `in_progress`: you get the previous dossier, so read it again later. `waiting_credits`: held until the workspace has credits. `fresh`: research is under 14 days old, so nothing ran. `daily_limit`, `recent_failure`, `member_credit_limit_reached`: tell the user why it did not run.
+`refresh` says what happened. `started`, `in_progress`: you get the previous dossier, so read it again later. `waiting_credits`: waits until the workspace is under its AI limit, or has credits on a plan without one. `fresh`: research is under 14 days old, so nothing ran. `daily_limit`, `recent_failure`, `member_credit_limit_reached`: tell the user why it did not run.
 
-`force=True` refreshes fresh research too. It costs credits, so ask the user before forcing.
+`force=True` refreshes fresh research too. Its AI work counts toward the plan's AI limit, or costs credits on a plan without one, and the web pages it reads cost credits, so ask the user before forcing.
 
 Research you already gathered goes on the account for free: `account_research(operation="accounts-write-research", account_id=101, research={...})`, with the fields of the research block (leave out its `id`, `status`, `trigger`, `errorCode`, `researchedAt`, `isStale` and `appliedPrompt`: an unknown field is refused). It shows in the Research tab like a run and changes no account field. A person's is `account_research(operation="people-write-research", person_id=..., research={...})`.
 
@@ -124,7 +124,7 @@ Read it with `committee(operation="get", account_id=101)`: the stakeholders, the
 
 Ask Kenso to map it: `committee(operation="map", account_id=101, instruction="whoever owns security")`
 
-Follow the run with `committee(operation="run-get", run_id=7001)` until `status` is `succeeded` or `failed`. A `paused` run with `pausedReason` `credits` or `member_limit` resumes by itself once credits arrive or an admin raises the limit: tell the user. `committee_run_active` names the run already open on the account: follow it instead of starting another.
+Follow the run with `committee(operation="run-get", run_id=7001)` until `status` is `succeeded` or `failed`. A `paused` run with `pausedReason` `credits` or `member_limit` resumes by itself, `credits` once there is room on the AI limit (or credits on a plan without one) and `member_limit` once an admin raises the person's limit: tell the user. `committee_run_active` names the run already open on the account: follow it instead of starting another.
 
 To find the people yourself, start the run in finding and hand over what you found within 10 minutes:
 
@@ -237,7 +237,7 @@ Where the workspace has the CRM mirror on, a record linked to a CRM carries `crm
 
 ## Credits and errors
 
-Research runs (also the one a new account starts), mapping runs, touch plans, drafts, rewrites and each email found are charged. Adding an account, grading a touch and a hand-off brief are free, and so is a signals scan apart from its news search.
+The AI work of research runs (also the one a new account starts), mapping runs, touch plans, drafts and rewrites counts toward the plan's AI limit, or costs credits on a plan without one. The web pages a research run reads and each email found cost credits. Adding an account, grading a touch and a hand-off brief are free, and so is a signals scan apart from its news search.
 
 Before research or mapping runs on more than a few accounts, tell the user what it costs for that many accounts and what the workspace has. Read both first: `billing(operation="credits-get")` for the balance and `billing(operation="credit-rate-card-get")` for the prices. Never quote a price from memory, and never say you cannot see the price before you have read them. A run metered by its AI work has no fixed price there: give the typical figure the card or your instructions give and call it an estimate.
 

@@ -115,7 +115,7 @@ Gate: the segment has contacts to sample. If not, skip, say so, and stop after t
 prompts(operation="test", campaign_id=..., flow="personalization", sample_size=5, segment_id=...)
 ```
 
-- 5 contacts per round, **max 3 rounds**. Each call samples contacts at random and uses model credits. The test needs the Ask permission; a refusal means the user lacks it, so say that and stop testing.
+- 5 contacts per round, **max 3 rounds**. Each call samples contacts at random, and counts toward the plan's AI limit; without one it is free, except on Free past 20 samples a day. The test needs the Ask permission; a refusal means the user lacks it, so say that and stop testing.
 - With the Rewriting workflow on, the same call rewrites the lines, even with no rewriting prompt saved. Real leads need one, so save it (4c) before you test. Judge each sample's **`finalOutputs`** (what reaches the contact).
 - Score each round: Pass 5/5, Minor 3-4/5, Major under 3/5 or systemic. On Minor or Major, fix the pattern, re-save (4a), and re-test. After round 3 still failing, leave the best version saved, warn the user and recommend a manual review.
 - Summarize each round in chat; write no results file.

@@ -113,7 +113,7 @@ Submitting again is safe: each submit merges your slots over the page and checks
 ## Costs
 
 - No token charge for the `prompt` and `grade` steps.
-- Data steps are charged at the rate card's prices (`billing(operation="credit-rate-card-get")`). `bind`, Kenso Search, `chart.data`, `webhook` and `dataset` steps are free. `scrape.page` is charged for each page it reads, once per workspace (a saved copy the workspace already paid for is free). A `ken.copy` step is a model call the platform runs, so it costs credits for its AI work here too.
+- Data steps are charged at the rate card's prices (`billing(operation="credit-rate-card-get")`). `bind`, Kenso Search, `chart.data`, `webhook` and `dataset` steps are free. `scrape.page` is charged for each page it reads, once per workspace (a saved copy the workspace already paid for is free). A `ken.copy` step is a model call the platform runs, so it counts toward the plan's AI limit, or costs credits on a plan without one, here too.
 - Prepare needs the Ask permission. Before a paid step it checks the balance (402), your monthly credit limit (402 `member_credit_limit_reached`) and the daily page quota (429). On any of these, stop and tell the user; calling prepare again does not help.
 
 ## Worked example: the `rd-ken-native` starter

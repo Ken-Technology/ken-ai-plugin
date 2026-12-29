@@ -415,8 +415,8 @@ The recipe fills `data.*` for one account, in order. Every step is `{"id", "kind
 
 Credits:
 
-- When the platform runs the recipe (executor `ken`), `prompt`, `grade` and `ken.copy` cost credits for their AI work. Each retry costs AI work again: an answer that breaks its slot schema, or a failed grade.
-- When your own agent fills the page (executor `agent`, the `studio-asset` skill's `references/studio-fill.md`), `prompt` and `grade` have no token charge; the platform still runs `ken.copy` and charges it.
+- When the platform runs the recipe (executor `ken`), `prompt`, `grade` and `ken.copy` count toward the plan's AI limit, or cost credits on a plan without one. Each retry is AI work again: an answer that breaks its slot schema, or a failed grade.
+- When your own agent fills the page (executor `agent`, the `studio-asset` skill's `references/studio-fill.md`), `prompt` and `grade` have no token charge; the platform still runs `ken.copy`, on the AI limit or for credits.
 - `bind`, Kenso Search, `chart.data`, `webhook` and `dataset` are free.
 - `scrape.page` is charged for each page it reads, once per workspace, at the rate card's price: a saved copy the workspace already paid for is free.
 - `enrich.email` has its own rules below.

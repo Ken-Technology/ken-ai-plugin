@@ -74,7 +74,7 @@ The grade needs the pages it judges against in its own `inputs`: a judge that ne
 
 The grader scores the weakest rewrite, so one weak card cannot hide behind two good ones. Add `"requires": ["data.site"]` to the `findings` prompt: without the page it then skips instead of quoting lines nobody wrote.
 
-Credits, in plain words: `scrape.page` is charged for each page it reads, once per workspace, at the rate card's price: a saved copy the workspace already paid for is free. The two prompts and the grade cost credits for their AI work when Studio runs them (`executor="ken"`), and a failed grade reruns the `rewrites` prompt up to twice, which costs again. Your own agent filling over prepare and submit pays nothing for them. The page is charged at the rate card's price when its first link is published.
+Credits, in plain words: `scrape.page` is charged for each page it reads, once per workspace, at the rate card's price: a saved copy the workspace already paid for is free. The two prompts and the grade count toward the plan's AI limit, or cost credits on a plan without one, when Studio runs them (`executor="ken"`), and a failed grade reruns the `rewrites` prompt up to twice, which counts or costs again. Your own agent filling over prepare and submit pays nothing for them. The page's first link is free on a plan with an AI limit; on a plan without one it is charged at the rate card's price.
 
 ## The CTA
 

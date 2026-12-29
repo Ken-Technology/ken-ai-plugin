@@ -41,7 +41,7 @@ In the pack, `stable` is the workspace's own context: its instructions, company 
 
 One free call returns the sections `account`, `research`, `why`, `committee`, `signals`, `touches`, `opportunities`, `meetings` and `notes`, each with `status`, `asOf`, `hasMore` and `data`. `asOf` is the research date for `research` and the read time for the rest; each row keeps its own dates to cite. Reading it never starts a research run.
 
-- `account` and `research`: take the stage, owner, `tier`, `fitScore`, `whyNow`, `angle`, `pains`, `stack`, `facts` and their `sources`. A research `status` other than `succeeded` means there is no fresh dossier: say so, and run `accounts(operation="research", account_id=101)` only if the user wants it (it costs credits and runs in the background).
+- `account` and `research`: take the stage, owner, `tier`, `fitScore`, `whyNow`, `angle`, `pains`, `stack`, `facts` and their `sources`. A research `status` other than `succeeded` means there is no fresh dossier: say so, and run `accounts(operation="research", account_id=101)` only if the user wants it (its AI work counts toward the plan's AI limit, or costs credits on a plan without one, the web pages it reads cost credits, and it runs in the background).
 - `committee`: take each stakeholder's role, coverage, notes and `warmPath` (a teammate who can get an intro), and the open seats. An open seat for the economic buyer is worth a line under Open questions.
 - `signals`: the 10 newest.
 - `touches`: the 10 most recently created, any status. A touch plan can push the last sent touch or an older one awaiting approval out of them: then use the Step 4 reads.

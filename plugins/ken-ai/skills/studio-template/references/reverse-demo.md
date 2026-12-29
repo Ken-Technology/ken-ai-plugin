@@ -105,11 +105,11 @@ The key steps, prompts shortened:
 
 Credits, in plain words:
 
-- Each page is charged when its first link is published. More person links on that page are free.
+- A page's first link is free on a plan with an AI limit; on a plan without one it is charged. More person links on that page are free.
 - `bind`, `ken_search.people`, `webhook` and `dataset` cost nothing today.
 - `scrape.page` is charged for each page it reads, once per workspace, at the rate card's price: a saved copy the workspace already paid for is free.
-- `prompt`, `grade` and the `ken.copy` tool are model calls. When Studio runs them (`executor="ken"`), they cost credits for their AI work, and each retry costs again.
-- When your own agent fills the page (`executor="agent"`, then prepare and submit), its `prompt` and `grade` steps cost nothing. `ken.copy` is a tool step, so Studio runs and charges it on both paths: a page from `rd-ken-native` is not free even when your agent fills it.
+- `prompt`, `grade` and the `ken.copy` tool are model calls. When Studio runs them (`executor="ken"`), they count toward the plan's AI limit, or cost credits on a plan without one, and each retry counts or costs again.
+- When your own agent fills the page (`executor="agent"`, then prepare and submit), its `prompt` and `grade` steps cost nothing. `ken.copy` is a tool step, so Studio runs it on both paths, on the AI limit or for credits: a page from `rd-ken-native` is not free even when your agent fills it.
 
 Filling pages from the published template is the `studio-asset` skill: `studio_pages(operation="run-estimate", template_id=41, account_count=25, executor="ken")` first, show the user the number, and only on their yes `studio_pages(operation="run-create", template_id=41, account_ids=[...], executor="ken")`.
 

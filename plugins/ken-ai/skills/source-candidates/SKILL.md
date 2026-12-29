@@ -89,7 +89,7 @@ It reads 100 people and puts the best first. Everyone they already said yes or n
 A run ends in one of four ways. Without a card, read its `status` before you show anyone. With a card, the card has told them how it ended, so read it only when the person writes again:
 
 - `completed`: show the people.
-- `stopped`: it read only some of them. `stopReason` `insufficient_credits` or `credit_limit`: the credits ran out. `feature_off`: runs were switched off for the workspace. `fair_use`: the workspace reached its plan's fair use of Kenso's own data. Show who it did read (`processed` of `rows`), and say that it stopped early and why.
+- `stopped`: it read only some of them. `stopReason` `insufficient_credits`: the workspace reached its AI limit, or ran out of credits on a plan without one. `credit_limit`: the person reached their monthly credit limit. The run's `message` says which. `feature_off`: runs were switched off for the workspace. `fair_use`: the workspace reached its plan's fair use of Kenso's own data. Show who it did read (`processed` of `rows`), and say that it stopped early and why.
 - `failed`: say its `message`. `stopReason` `nothing_to_judge`: every must-have asks about who someone is, and Kenso judges nobody on that, so go back to step 2. `search_rejected`: a filter was refused, so fix it and start again. `service_unavailable`: offer to try again later.
 - `cancelled`: someone stopped it. Say so, and start no other without being asked.
 

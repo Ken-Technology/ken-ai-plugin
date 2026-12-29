@@ -78,7 +78,7 @@ CSV rules:
 - At most 12 metrics per peer group (the step's `limit`); 6 to 8 read best.
 - 5 MB and 50,000 rows at most.
 
-Credits, in plain words: `dataset`, the PDF and hosting are free. `scrape.page` is charged for each page it reads, once per workspace, at the rate card's price: a saved copy the workspace already paid for is free. The one prompt costs credits for its AI work when Studio runs it (`executor="ken"`) and nothing when your agent fills the page. The page is charged at the rate card's price when its first link is published.
+Credits, in plain words: `dataset`, the PDF and hosting are free. `scrape.page` is charged for each page it reads, once per workspace, at the rate card's price: a saved copy the workspace already paid for is free. The one prompt counts toward the plan's AI limit, or costs credits on a plan without one, when Studio runs it (`executor="ken"`), and costs nothing when your agent fills the page. The page's first link is free on a plan with an AI limit; on a plan without one it is charged at the rate card's price.
 
 ## The CTA
 
