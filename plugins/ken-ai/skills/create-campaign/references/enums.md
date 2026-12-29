@@ -2,11 +2,11 @@
 
 The values behind campaign settings, prompts, segments and sequences, where each is read and how it is written. "App setting" means these tools cannot write it: the user changes it in the campaign settings in the app.
 
-**Wire formats.** The campaign DTO from `analytics_campaign(operation="status", campaign_id=...)` (`data.campaign`) carries numbers. The canonical calls (`campaigns`, `segments`, `prompts`, `email_sequences`, `campaign_processing`) use lowercase strings (`status`, `segmentationType`, `flow`, `type`, `variant`, `bodyFormat`), except AI workflow ids, which stay numbers. Lifecycle status: [`campaign-status-enums.md`](campaign-status-enums.md).
+**Wire formats.** Reads use lowercase strings (`status`, `segmentationType`, `segmentationMode`, `duplicationScope`, `emailVerifiers`, `flow`, `type`, `variant`, `bodyFormat`), except the ids of AI workflows, data sources, data enrichments and email enrichments, which are numbers. Lifecycle status: [`campaign-status-enums.md`](campaign-status-enums.md).
 
 ## Campaign settings
 
-"get" is `campaigns(operation="get")`, "status" is `analytics_campaign(operation="status")`, "update" is `campaigns(operation="update")`. A schedule field that is unset is omitted.
+"get" is `campaigns(operation="get")`, "status" is `analytics_campaign(operation="status")`: its `data.campaign` holds the get fields, its `data.configuration` the ones marked "status, configuration". "update" is `campaigns(operation="update")`. A schedule field that is unset is omitted.
 
 | Read field | Read from | Values | Write |
 |-------|------|-------|-------|
@@ -16,28 +16,28 @@ The values behind campaign settings, prompts, segments and sequences, where each
 | `sendingStartTime` / `sendingEndTime` | get | Local `HH:MM` | update `sending_start_time` / `sending_end_time` |
 | `sendingTimezone` | get | IANA zone or `"prospect"` | update `sending_timezone` |
 | `maxEmailsPerDay` | get | Greater than 0 | update `max_emails_per_day` |
-| `status` | get | Lifecycle string | Lifecycle calls only, never update |
-| `campaignStatuses` | status | CampaignStatus numbers | Lifecycle calls only, never update |
+| `status` | get, status | Lifecycle string | Lifecycle calls only, never update |
 | `autoSchedule` / `autoScheduleWindow` | get | `true` with `auto` is the create default: every day 08:00-17:00 in each lead's time zone. Sending any sending field makes the window `custom` | update `auto_schedule` / `auto_schedule_window`; on a live campaign also `sending_days_requested_by` |
-| `campaignAiWorkflows` | status (also `campaign_processing(operation="list-ai-workflows")`) | Flow ids. `[1, 4]` at create; you attach 2 and 3, scoring attaches 6, 8 (AI Line Check) goes with 2: keep 8 when you attach 2 with a replace | `campaign_processing(operation="replace-ai-workflows", ai_workflow_ids=[...])`, a full replace |
+| AI workflows | `campaign_processing(operation="list-ai-workflows")` | Flow ids. `[1, 4]` at create; you attach 2 and 3, scoring attaches 6, 8 (AI Line Check) goes with 2: keep 8 when you attach 2 with a replace | `campaign_processing(operation="replace-ai-workflows", ai_workflow_ids=[...])`, a full replace |
 | `duplicationScope` | get (with `effectiveDuplicationScope`), status | DuplicationScope | create or update `duplication_scope` |
-| `recentlyEmailedDedupDays` | status | 1-3650 or null (off). Skips contacts emailed within the window when they are imported. For reactivation / winback | App setting |
-| `segmentationMode` | status | SegmentationMode | App setting (at create or later) |
-| `blockPersonalEmails` (`allowPersonalEmails` on status is the same setting the other way round) | get | bool, default true: never emails gmail / yahoo / etc. | create or update `block_personal_emails` |
-| `campaignDataSources` | status | DataSource. `[17]` for search-sourced campaigns | App setting |
-| `campaignDataEnrichments` | status | DataEnrichment. `[3, 4]` for website scraping (off at create) | App setting |
-| `campaignEmailEnrichments` | status | EmailEnrichment. Default `[3, 8]`, applied at create when omitted | App setting |
-| `campaignEmailVerifications` | status | EmailVerification. Default `[1, 5, 7]`, applied at create when omitted | update `email_verifiers`, a full replace of at least one |
-| `campaignWebsitePageSelections` | status | WebsitePageType per page, when enrichments 3/4 are on | App setting |
-| `aiFlowModelConfigurations` | status | Model overrides per flow; empty unless someone set one | The `models` configuration operations (Campaigns edit), or the campaign's AI settings in the app |
+| `recentlyEmailedDedupDays` | status, configuration | 1-3650, absent when off. Skips contacts emailed within the window when they are imported. For reactivation / winback | App setting |
+| `segmentationMode` | status, configuration | SegmentationMode | App setting (at create or later) |
+| `blockPersonalEmails` (`allowPersonalEmails` in the status configuration is the same setting the other way round) | get | bool, default true: never emails gmail / yahoo / etc. | create or update `block_personal_emails` |
+| `dataSourceIds` | status, configuration | DataSource. `[17]` for search-sourced campaigns | App setting |
+| `dataEnrichmentIds` | status, configuration | DataEnrichment. `[3, 4]` for website scraping (off at create) | App setting |
+| `emailEnrichmentIds` | status, configuration | EmailEnrichment. Default `[3, 8]`, applied at create when omitted | App setting |
+| `emailVerifiers` | get, status | Words, see Email Verification. Default: numbers 1, 5 and 7, applied at create when omitted | update `email_verifiers`, a full replace of at least one |
+| `websitePages` | status, configuration | WebsitePageType words, one per page read, when enrichments 3/4 are on | App setting |
+| Model overrides | `models(operation="list")` | Per flow; empty unless someone set one | The `models` configuration operations (Campaigns edit), or the campaign's AI settings in the app |
 
-## Email Enrichment (`campaignEmailEnrichments`)
+## Email Enrichment (`emailEnrichmentIds`)
 - 3, 8 = the two email finders
 - 5 = no longer a campaign finder: dropped when saved, and a stored 5 runs nothing
 - 2, 4, 6, 7 = retired, not selectable for new campaigns
 
-## Email Verification (`campaignEmailVerifications`)
-- 1 = the platform's own mailbox check (`kenso` in `email_verifiers`)
+## Email Verification (`emailVerifiers`)
+Reads and writes use words. The numbers below are the names to use with a client.
+- 1 = the platform's own mailbox check (`kenso`)
 - 5, 7 = catch-all checks
 - 8, 9 = checks that run only when selected, on the workspace's own provider key and its credits
 - 3, 4, 6 = retired, not selectable for new campaigns
@@ -59,7 +59,7 @@ Never name a finding or verification provider to a client: say "email finding" a
 - 11 = LinkedIn URL discovery, 12 = company domain discovery
 - 13 = profile enrichment, 14 = company enrichment
 
-## WebsitePageType (for `campaignWebsitePageSelections`)
+## WebsitePageType (for `websitePages`, which reads as snake_case words: `home`, `blog_articles`)
 1 = Home, 2 = About, 3 = Pricing, 4 = Contact, 5 = Blog, 6 = BlogArticles, 7 = Services, 8 = Products, 9 = Testimonials, 10 = CaseStudies, 11 = Results, 12 = Portfolio, 13 = Gallery, 14 = Reviews, 15 = PrivacyPolicy, 16 = TermsOfService, 17 = Careers, 18 = Team
 
 ## CampaignListType
@@ -78,7 +78,7 @@ Prompt calls take the lowercase name: `qualification`, `personalization`, `rewri
 The Default segment (`isDefault=true`) has no type in AI mode. In A/B mode it is an AbTest arm with a percentage: the baseline.
 
 ## SegmentationMode (campaign-level)
-- Same values. AbTest puts the whole campaign in sequence A/B mode, which only the user can turn on, in the app. Created in A/B mode, the campaign starts with the un-deletable Default as `AbTest@100`.
+- Same values, read as `manual`, `ai` or `ab_test` (absent when none is set). AbTest puts the whole campaign in sequence A/B mode, which only the user can turn on, in the app. Created in A/B mode, the campaign starts with the un-deletable Default as `AbTest@100`.
 - `segments` create rejects `ab_test` until the mode is on, but `segments` update can convert an existing segment (Default included) before the switch.
 - For a later switch, and again at launch, every active segment, Default included, must be AbTest with a 1-100 `ab_test_percentage`, summing to exactly 100. The switch also needs no manual filter criteria on any segment (steps: `error-recovery.md`, Partial failure recovery).
 

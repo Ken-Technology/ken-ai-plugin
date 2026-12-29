@@ -12,8 +12,8 @@ Never send, test-send, launch, delete, restore, or revert anything, and never st
 - **Strategy AI variables** (name, placement, short description): from the caller, or campaign file `strategy/<segment-slug>.md` (`files(operation="list", campaign_id=...)`, then `files(operation="content", file_id=...)`).
 - **Live sequence:** `email_sequences(operation="segment-email-sequences-get", segment_id=...)`. Every `{{Title Case}}` token in a subject or body needs a prompt.
 - **Saved prompts:** `prompts(operation="list", campaign_id=..., segment_id=...)`. The segment's AI variables are the items whose `aiVariableKey` is not null; note each one's `id`, `name`, `toRewrite` and `order`.
-- **Data enrichments:** `analytics_campaign(operation="status", campaign_id=...)`, field `data.campaign.campaignDataEnrichments` (see Data Source Constraints).
-- **Company context:** `companyContext` from `workspace(operation="get", workspace_id=...)` (the workspace id is `data.campaign.clientId` in the status answer), plus research and client notes from the caller or workspace files `research.md` / `notes.md` (`files(operation="list")` without `campaign_id`).
+- **Data enrichments:** `analytics_campaign(operation="status", campaign_id=...)`, field `data.configuration.dataEnrichmentIds` (see Data Source Constraints).
+- **Company context:** `companyContext` from `workspace(operation="get", workspace_id=...)` (the workspace id is `data.workspaceId` in the status answer), plus research and client notes from the caller or workspace files `research.md` / `notes.md` (`files(operation="list")` without `campaign_id`).
 
 When the workspace has Knowledge on, an AI variable can be linked to a personalization prompt in Knowledge > Prompts. It follows that prompt while its text is unchanged; editing its text here stops that. Tell the user before you edit a linked variable; `load_skill(name="knowledge-setup", reference="references/knowledge-prompts.md")` shows how to read the links.
 
@@ -91,7 +91,7 @@ prompts(operation="update", prompt_id=..., changes={"prompt": "<text>"}, confirm
 - `order` is the run order within the flow (1, 2, 3, ...). A field you omit on an update keeps its stored value.
 - Update only rows whose `segmentId` is this segment.
 - The save takes no model. To compare a model, test it with `model_overrides` in Task 5, with a name from `models(operation="ai-supported-models", flow="Personalization")` (or `"Rewriting"`). Never hard-code a model id.
-- Optional cost check, not needed for a normal save: `models(operation="ai-token-analysis", campaign_id=..., flow="Personalization", segment_id=...)` shows prompt length and cache friendliness.
+- Optional cost check, not needed for a normal save: `models(operation="ai-token-analysis", campaign_id=..., flow="Personalization", segment_id=..., client_id=...)` shows prompt length and cache friendliness.
 - A save that would clear generated AI results is refused with a 409 that says what it would clear. Show that to the user and ask which they want: `confirm` set to true clears it and processes every lead again; on an update, `keep_existing_output=true` instead keeps what leads have and applies the change from now on. Never set either up front.
 
 **4b. Remove a variable** only when the user asked for it, or its token left the sequence and the user agreed: `prompts(operation="delete", prompt_id=..., confirm=false)`. On a 409, show what it would clear and set `confirm` to true only after they agree. A rename is `changes={"name": "<New Name>"}` and must match a token the live sequence already has.
@@ -124,7 +124,7 @@ Response fields, criteria, issue patterns, fixes, other flows and test errors: `
 
 ## Data Source Constraints
 
-**CRITICAL:** derive the available sources from the live campaign's `campaignDataEnrichments` (int ids), not from assumptions.
+**CRITICAL:** derive the available sources from the live campaign's `dataEnrichmentIds` (int ids), not from assumptions.
 
 | Id | Enrichment | Data available |
 |----|------------|----------------|

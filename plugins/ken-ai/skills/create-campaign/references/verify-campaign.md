@@ -20,7 +20,7 @@ A **campaign_id**, or a **campaign name**. All context is platform state: do not
 
 **Phase A - campaign-level (prefer parallel):**
 
-1. **`analytics_campaign(operation="status", campaign_id=X)`** - `data.campaign` (sources, enrichments, verifications, workflows, page selections, model overrides, limits, dedup, `campaignStatuses`), `data.segments`, `data.statistics`, and `data.pipeline` (Import through Sending; Verification and Qualification carry a `breakdown`).
+1. **`analytics_campaign(operation="status", campaign_id=X)`** - `data.campaign` (the `campaigns` get fields: `status`, `emailVerifiers`, limits, dedup), `data.configuration` (`dataSourceIds`, `dataEnrichmentIds`, `emailEnrichmentIds`, `websitePages`, `recentlyEmailedDedupDays`, `allowPersonalEmails`, `segmentationMode`), `data.workspaceId`, `data.segments`, `data.statistics`, and `data.pipeline` (`import` through `sending`; `verification` and `qualification` carry a `breakdown`).
 2. **`campaigns(operation="get", campaign_id=X)`** - lifecycle `status` string (see Status Label Map), the send schedule (a field that is unset is omitted), `sendingError`, `replyTo`, `kind`, `roleId`, `excludedCountries` (`[]` blocks none), `trackOpens`, `sendAsPlainText`, `effectiveDuplicationScope`.
 3. **`campaigns(operation="get-launch-readiness", campaign_id=X)`** - `data.canLaunch`, `data.reasons`, `data.warnings`, the sending estimate and `data.forecast`. `canLaunch=true` is not a promise that launch succeeds.
 4. **`campaign_processing(operation="list-ai-workflows", campaign_id=X)`** - the attached AI workflows.
@@ -54,7 +54,7 @@ For each segment: `email_sequences(operation="segment-email-sequences-get", segm
 
 For checks 24 / 53, with Knowledge on: `knowledge(operation="list", tag="campaign-<campaign id>")`, then `knowledge(operation="get", file_id=...)` for the campaign's `Campaign plan - <campaign name>` file. Without Knowledge, compare against a plan the user shared in this conversation. No plan => SKIP those checks (not FAIL) with "No campaign plan found - skipped plan drift comparison."
 
-**Export readiness:** read the Export and Sending stages from `data.pipeline`. Never run an export from this skill; if the user wants a CSV sample, tell them it is a separate request.
+**Export readiness:** read the `export` and `sending` stages from `data.pipeline`. Never run an export from this skill; if the user wants a CSV sample, tell them it is a separate request.
 
 ### Step 3: Run Check Matrix
 
@@ -68,7 +68,7 @@ Execute ALL applicable checks below, each with one result:
 
 ## Check Matrix
 
-Fields: campaign DTO from `analytics_campaign` status unless noted.
+Fields: `data.campaign` and `data.configuration` from `analytics_campaign` status unless noted. "Attached workflows" are the ids from `campaign_processing` `list-ai-workflows`.
 
 ### Campaign Level Checks
 
@@ -76,16 +76,16 @@ Fields: campaign DTO from `analytics_campaign` status unless noted.
 |---|-------|---------------|-----------|---------|
 | 1 | Has campaign segments | `data.segments` not empty | FAIL | "No campaign segments configured." |
 | 2 | Campaign status | lifecycle is building / ready / active (sending); WARN if draft / paused / completed / error / archived | WARN | "Status is {name} ({n})." |
-| 3 | Data sources | `campaignDataSources` includes 17 (the built-in people search) | FAIL | "No built-in people search data source. Expected [17]." |
-| 4 | Data enrichments | `campaignDataEnrichments` includes [3, 4] (website content + website metadata) | WARN | "Missing website enrichments. Expected [3, 4]. Found: {list}." |
-| 5 | Email enrichments | `campaignEmailEnrichments` includes 8 and 3 | FAIL | "Missing email finders. Expected at minimum 8 and 3." |
-| 6 | Email verification | `campaignEmailVerifications` includes 1 | FAIL | "Missing email verification. Expected verifier 1." |
-| 7 | AI workflows (core) | `campaignAiWorkflows` includes 1 (Qualification), and 4 (Segmentation) when any non-Default segment is an AI segment (`segmentationType` 2 / `ai`). Manual segments and percentage arms need no 4 | FAIL | "Missing AI workflows. Expected Qualification (1){ and Segmentation (4) for AI segments}." |
-| 8 | Personalization attached | If any segment has personalization variables, `campaignAiWorkflows` includes 2 | FAIL | "AI variables exist but Personalization (2) is not attached. Saving a variable does not attach it." |
+| 3 | Data sources | `dataSourceIds` includes 17 (the built-in people search) | FAIL | "No built-in people search data source. Expected [17]." |
+| 4 | Data enrichments | `dataEnrichmentIds` includes [3, 4] (website content + website metadata) | WARN | "Missing website enrichments. Expected [3, 4]. Found: {list}." |
+| 5 | Email enrichments | `emailEnrichmentIds` includes 8 and 3 | FAIL | "Missing email finders. Expected at minimum 8 and 3." |
+| 6 | Email verification | `emailVerifiers` includes `kenso` (verifier 1) | FAIL | "Missing email verification. Expected verifier 1." |
+| 7 | AI workflows (core) | Attached workflows include 1 (Qualification), and 4 (Segmentation) when any non-Default segment is an AI segment (`segmentationType` 2 / `ai`). Manual segments and percentage arms need no 4 | FAIL | "Missing AI workflows. Expected Qualification (1){ and Segmentation (4) for AI segments}." |
+| 8 | Personalization attached | If any segment has personalization variables, the attached workflows include 2 | FAIL | "AI variables exist but Personalization (2) is not attached. Saving a variable does not attach it." |
 | 9 | Contact limit | `contactLimit` > 0 | FAIL | "Contact limit is 0 or not set." |
-| 10 | Duplication scope | `duplicationScope` is not null | WARN | "Duplication scope not set." Its meaning is check 70. |
+| 10 | Duplication scope | `duplicationScope` is set | WARN | "Duplication scope not set." Its meaning is check 70. |
 | 11 | Allow personal emails | `allowPersonalEmails` is false | WARN | "allowPersonalEmails=true - campaign will send to gmail/yahoo etc. Intended?" Counts are check 72. |
-| 11b | Recently-emailed dedup | INFO only - report `recentlyEmailedDedupDays` (off if null) | INFO | "Recently-emailed dedup: {n} days / off. For reactivation/winback this should usually be ON; for fresh cold lists, off is fine." |
+| 11b | Recently-emailed dedup | INFO only - report `recentlyEmailedDedupDays` (off when absent) | INFO | "Recently-emailed dedup: {n} days / off. For reactivation/winback this should usually be ON; for fresh cold lists, off is fine." |
 
 ### Campaign Settings Checks (from `campaigns` get)
 
@@ -97,7 +97,7 @@ Fields: campaign DTO from `analytics_campaign` status unless noted.
 | 14 | Sending end time | `sendingEndTime` is set (HH:MM) | FAIL | "sendingEndTime not set. Default: '18:00'." |
 | 15 | Sending timezone | `sendingTimezone` is set (IANA name, or `prospect` for each lead's own zone) | FAIL | "sendingTimezone not set. Default: 'America/New_York'." |
 | 16 | Max emails/day | `maxEmailsPerDay` > 0 | FAIL | "maxEmailsPerDay not set. Set it: 50 unless the user gave a number." |
-| 17 | Website page selections | If [3, 4] in data enrichments: `campaignWebsitePageSelections` has at least 1 enabled page | FAIL | "Website enrichments enabled but no campaignWebsitePageSelections. Default: Home (pageType=1)." |
+| 17 | Website page selections | If [3, 4] in data enrichments: `websitePages` has at least 1 page | FAIL | "Website enrichments enabled but no website pages selected. Default: Home." |
 
 ### Campaign List & Contact Checks
 
@@ -120,7 +120,7 @@ AI Segmentation picks among the campaign's AI segments by their `description` (t
 
 ### AI Qualification Checks (if workflow 1 attached)
 
-The Qualification pipeline breakdown (Qualified / Unqualified / Unprocessed) is the authoritative split. A contact already judged is skipped by later runs.
+The `qualification` pipeline breakdown (`qualified` / `unqualified` / `unprocessed`) is the authoritative split. A contact already judged is skipped by later runs.
 
 | # | Check | Pass Condition | Fail/Warn | Details |
 |---|-------|---------------|-----------|---------|
@@ -141,7 +141,7 @@ Run these per segment, including Default.
 | 33 | Names unique per segment | Variable names are unique (case-insensitive) within a segment | FAIL | "Segment '{name}' has duplicate variable name: '{var}'." |
 | 34 | Orders positive | All variable `order` values are positive integers | FAIL | "Segment '{name}' has variable with invalid order." |
 | 35 | Placeholders covered | Every `{{Variable Name}}` placeholder in the segment's live `subject` and `body` matches a personalization variable by name (ignore lead fields like `{firstName}` and `{{tracking_link:ID}}`). Any square-bracket placeholder (`[First Line]`) FAILs: the copy lint rejects it | FAIL | "Segment '{name}' sequence references variables without matching prompts: {missing}." / "Segment '{name}' Email {N} has a square-bracket placeholder {placeholder}; write it as {{Variable Name}}." |
-| 37 | Company context populated | `workspace(operation="get", workspace_id=<campaign clientId>)` has a non-empty `companyContext` | WARN | "Workspace company context is empty. The platform builds its system prompts from it - without it, personalization will lack company context." |
+| 37 | Company context populated | `workspace(operation="get", workspace_id=<data.workspaceId>)` has a non-empty `companyContext` | WARN | "Workspace company context is empty. The platform builds its system prompts from it - without it, personalization will lack company context." |
 
 ### AI Rewriting Checks (if workflow 3 attached or variables use rewrite)
 
@@ -156,7 +156,7 @@ Scoring is opt-in per campaign: SKIP both when nobody asked for it. Scores run 1
 
 | # | Check | Pass Condition | Fail/Warn | Details |
 |---|-------|---------------|-----------|---------|
-| 57 | Scoring workflow attached | `campaignAiWorkflows` includes 6 when the user asked for scoring | WARN | "Scoring requested but workflow 6 not attached." |
+| 57 | Scoring workflow attached | Attached workflows include 6 when the user asked for scoring | WARN | "Scoring requested but workflow 6 not attached." |
 | 58 | Scoring flag | `campaign_processing(operation="get-scoring", campaign_id=X)` returns `isEnabled=true` when the user asked for scoring | WARN | "Scoring requested but not enabled. Once on, it runs only on a manual trigger, over Qualified contacts." |
 
 ### Tracking Link Checks (live sequences + tracking links, one link per URL per segment)
@@ -183,9 +183,9 @@ Each segment has one tracking link per destination URL, named `{segment-slug} ur
 | # | Check | Pass Condition | Fail/Warn | Details |
 |---|-------|---------------|-----------|---------|
 | 53 | Segment descriptions vs the plan | If the plan was found: live segment descriptions contain or semantically match the plan's segment criteria | WARN | "Segment '{name}' description drifts from the plan." SKIP if no plan. |
-| 55a | A/B weights sum (percentage mode) | If any segment is AbTest / has `abTestPercentage` set (or `segmentationMode` is 3): all arm weights including Default are integers summing to exactly 100 | FAIL | "A/B arm weights sum to {sum}, expected 100." SKIP when not in percentage mode. |
+| 55a | A/B weights sum (percentage mode) | If any segment is AbTest / has `abTestPercentage` set (or `segmentationMode` is `ab_test`): all arm weights including Default are integers summing to exactly 100 | FAIL | "A/B arm weights sum to {sum}, expected 100." SKIP when not in percentage mode. |
 | 55b | Subject Line output prompt exists | Per segment whose live subjects use `{{Subject Line}}`: a personalization variable named "Subject Line" exists with `toOutput`=true and `toRewrite`=0. SKIP when no subject uses it | FAIL | "Segment '{name}' has no Subject Line output variable (toOutput=true, toRewrite=0) - workflow start will fail when the copy uses {{Subject Line}}." |
-| 55c | Rewriting workflow matches usage | If any non-Subject-Line personalization variable has `toRewrite` >= 1 OR a custom `rewriting` prompt exists: `campaignAiWorkflows` includes 3. If nothing uses rewriting, 3 absent is fine | WARN | "Rewriting usage and workflow 3 disagree for segment '{name}'." |
+| 55c | Rewriting workflow matches usage | If any non-Subject-Line personalization variable has `toRewrite` >= 1 OR a custom `rewriting` prompt exists: the attached workflows include 3. If nothing uses rewriting, 3 absent is fine | WARN | "Rewriting usage and workflow 3 disagree for segment '{name}'." |
 
 ### Quality Checks
 
@@ -227,15 +227,15 @@ Report counts and what would be dropped, never the contacts themselves. Counts f
 
 | # | Check | Pass Condition | Fail/Warn | Details |
 |---|-------|---------------|-----------|---------|
-| 70 | Duplicates | INFO: report whether imports drop contacts already in other campaigns of this workspace, from `effectiveDuplicationScope` (`workspace` is on; `campaign`, `segment` and `off` are off). It can differ from `duplicationScope` (0 = workspace, 1 = this campaign only) when a workspace-level setting overrides it. Then report what the imports dropped, from `data.statistics.contactSummary.importSkips` (all imports together): `duplicateInCampaign`, `duplicateInOtherCampaign`, `duplicateInSource` (repeated inside one import), `alreadyContacted` (the recently-emailed window), `blocklist`. One import's counts are `skipped` on `jobs(operation="get", job_id=5501, job_type="contact_import")` | INFO | "Dedup against other campaigns: {on/off}. Imports dropped {duplicateInOtherCampaign} already in other campaigns, {duplicateInCampaign} already in this campaign, {blocklist} blocklisted." Counts are rows, not people. No tool checks a whole list against the workspace before an import; one person is `contacts(operation="list", email=...)`. |
+| 70 | Duplicates | INFO: report whether imports drop contacts already in other campaigns of this workspace, from `effectiveDuplicationScope` (`workspace` is on; `campaign`, `segment` and `off` are off). It can differ from `duplicationScope` (`workspace`, or `campaign` for this campaign only) when a workspace-level setting overrides it. Then report what the imports dropped, from `data.statistics.importSkips` (all imports together): `duplicateInCampaign`, `duplicateInOtherCampaign`, `duplicateInSource` (repeated inside one import), `alreadyContacted` (the recently-emailed window), `blocklist`. One import's counts are `skipped` on `jobs(operation="get", job_id=5501, job_type="contact_import")` | INFO | "Dedup against other campaigns: {on/off}. Imports dropped {duplicateInOtherCampaign} already in other campaigns, {duplicateInCampaign} already in this campaign, {blocklist} blocklisted." Counts are rows, not people. No tool checks a whole list against the workspace before an import; one person is `contacts(operation="list", email=...)`. |
 | 71 | Blocklist | No audited contact's email or email domain is on the blocklist | WARN | "{n} of {audited} contacts match blocklist entries ({sources})." |
 | 72 | Free-mail addresses | With `allowPersonalEmails` false, no audited contact has a free-mail address (gmail.com, yahoo.com, outlook.com, hotmail.com, icloud.com and the like) | WARN | "{n} of {audited} contacts use free-mail addresses." |
 | 73 | Excluded countries | Every country the plan excludes is in the campaign's `excludedCountries` (imports drop those leads and the sequencer never sends to them), and no audited contact's `country` / `countryIso2` is one of them. A contact with no readable country is kept | WARN | "Campaign blocks {excludedCountries}; plan also excludes {missing}." / "{n} contacts in excluded countries: {countries} (skipped at send)." SKIP when the plan excludes none. |
-| 74 | Email validity | Report the Verification breakdown (Safe, Verified, CatchAll, Risky, Invalid, Unknown, NoEmail). Invalid and NoEmail never send. Safe + Verified reaches `contactLimit` | WARN | "{safe+verified} sendable of {contactLimit} target; {risky} risky, {catchAll} catch-all, {unknown} unknown, {invalid} invalid." |
+| 74 | Email validity | Report the `verification` breakdown (`safe`, `verified`, `catch_all`, `risky`, `invalid`, `unknown`, `no_email`). Invalid and no-email never send. Safe + verified reaches `contactLimit` | WARN | "{safe+verified} sendable of {contactLimit} target; {risky} risky, {catchAll} catch-all, {unknown} unknown, {invalid} invalid." |
 
 ### Optional pipeline notes (not numbered core FAILs)
 
-When useful, report from `data.pipeline` (or `analytics_campaign(operation="pipeline", campaign_id=X)`) the stuck and failed counts and `stalledSince` on Qualification, Personalization, Export and Sending, and `sendingError` from `campaigns` get (it clears itself and never pauses the campaign). Informational unless the user asked about post-processing health.
+When useful, report from `data.pipeline` the stuck and failed counts and `stalledSince` on Qualification, Personalization, Export and Sending, and `sendingError` from `campaigns` get (it clears itself and never pauses the campaign). Informational unless the user asked about post-processing health.
 
 ## Output Format
 
@@ -247,7 +247,7 @@ Name sources, enrichments and verifications by number and role ("email finder 8"
 
 0=Draft (`draft`), 1=Building (`building`), 2=Ready (`ready`), 3=Sending (`active`), 4=Paused (`paused`), 5=Completed (`completed`), 6=Error (`error`), 7=Archived (`archived`). Display as `{Name} ({n})`, e.g. "Draft (0)".
 
-> The lifecycle is `campaignStatuses` on the DTO or `status` on `campaigns` get. Do NOT use the DTO's own `status` field or `sourceStatus` (1=InProgress, 2=Scraped, 3=Error, 5=Draft), or the pseudo-state "To Do".
+> The lifecycle is `status` on `campaigns` get and in `data.campaign` of `analytics_campaign` status. Do NOT use `sourceStatus` (`in_progress`, `scraped`, `error`, `draft`), or the pseudo-state "To Do".
 
 ### Workflow Label Map
 

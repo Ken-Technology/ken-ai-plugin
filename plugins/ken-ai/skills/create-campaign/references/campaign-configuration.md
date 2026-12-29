@@ -62,7 +62,7 @@ Writable here with `campaigns(operation="update", ...)`:
 **Schedule of a new campaign.** Created without a schedule, it runs on auto schedule: every day, weekends included, 08:00-17:00 in each lead's time zone. Sending any sending field makes the window custom and keeps the values you did not send, so for a weekday window send days, start, end and timezone together. Trigger campaigns never use auto schedule. Gap-fill picks up a schedule or daily-cap change on its next pass, about every 10 minutes.
 
 **Set in the campaign settings in the app** (not writable through these tools): data sources (`[17]` KenSearch), website enrichments (`[3, 4]`, Home page; off at create), email enrichments (`[3, 8]`, the default), the recently-emailed dedup window, and the campaign A/B (percentage) mode. Email verifications (`[1, 5, 7]`, the default), `duplication_scope` and `block_personal_emails` (on by default) are writable with `campaigns(operation="update", ...)`.
-Read them from `analytics_campaign(operation="status", campaign_id=...)` (`data.campaign`). When an app setting differs from the plan, ask the user to change it there. Do not claim you changed it.
+Read them from `analytics_campaign(operation="status", campaign_id=...)`: `data.configuration`, and `emailVerifiers` and `duplicationScope` in `data.campaign`. When an app setting differs from the plan, ask the user to change it there. Do not claim you changed it.
 
 ## Workflow
 

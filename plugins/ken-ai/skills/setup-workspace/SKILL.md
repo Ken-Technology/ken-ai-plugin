@@ -29,7 +29,7 @@ Use only these calls. Everything else in this flow is a link to a page in the ap
 | Set the logo | `workspace(operation="set-logo-from-url", client_id=<client_id>, logo_url="https://...")` | write |
 | Current members | `members(operation="list", client_id=<client_id>)` | read |
 | Pending invitations | `members(operation="invitations-list", client_id=<client_id>)` | read |
-| Invite a teammate | `members(operation="invite", email=..., client_id=<client_id>)` | write |
+| Invite a teammate | `members(operation="invitations-create", email=..., client_id=<client_id>)` | write |
 
 `workspace_id` is the same number as `client_id`.
 
@@ -116,7 +116,7 @@ Only these four fields belong to this step. An empty string clears a field other
 
 List who is already in with `members(operation="list", client_id=...)` and pending invites with `members(operation="invitations-list", client_id=...)`. Do not re-invite someone who is already a member or has an invite with `status` `pending`; an `expired` invite can be sent again.
 
-Suggest inviting the people who will review campaigns or handle replies. Collect **emails only**; do not ask for roles. Confirm the list, then call `members(operation="invite", email=..., client_id=...)` once per email. Kenso sends the invitation email.
+Suggest inviting the people who will review campaigns or handle replies. Collect **emails only**; do not ask for roles. Confirm the list, then call `members(operation="invitations-create", email=..., client_id=...)` once per email. Kenso sends the invitation email.
 
 - Roles are changed later by an admin in the team settings: https://app.ken.so/<workspace id>/settings/members
 - `code="USER_LIMIT_REACHED"`: relay `error.message` and `error.recovery.summary` as the upgrade path, then continue.

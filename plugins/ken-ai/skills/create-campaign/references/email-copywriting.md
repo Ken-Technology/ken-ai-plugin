@@ -10,7 +10,7 @@ Stage 5 of the `create-campaign` skill, run once per segment, Default included: 
 
 ## Inputs
 
-- **Workspace:** the campaign's `clientId` from `analytics_campaign(operation="status", campaign_id=...)` `data.campaign`, or `workspace(operation="list")` (ask when the user sees more than one).
+- **Workspace:** `data.workspaceId` of `analytics_campaign(operation="status", campaign_id=...)`, or `workspace(operation="list")` (ask when the user sees more than one).
 - **Segment:** name, angle, step purposes and wait days, from the plan or strategy. Resolve ids with `segments(operation="list", campaign_id=...)`.
 - **Offer, ICP, proof, voice:** `knowledge(operation="context", purpose="write cold email copy for <segment>")` returns the company files, instructions and writing style in its `stable` part; the `Company overview` file there says what the company does. When that file is not there, or the call is refused or answers 404 (Knowledge is off), read `companyContext` from `workspace(operation="get", workspace_id=...)` instead. Add any research the caller provides. Every claim must be checkable against it.
 - **Strategy and Voice Card:** with Knowledge on, the campaign's notes file: `knowledge(operation="list", tag="campaign-<campaign id>")`, then `knowledge(operation="get", file_id=...)`, sections `## Strategy - <segment name>` and `## ICP Voice Card - <segment name>`. Without it, they are in this conversation. Older workspaces may hold research or notes as workspace files, which Knowledge view access can read with `files(operation="list")` and `files(operation="content", file_id=...)`: never write notes there.
