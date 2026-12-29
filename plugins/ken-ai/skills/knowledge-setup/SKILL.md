@@ -51,7 +51,7 @@ Tell the person in a few lines what is there, what is missing and what you would
 
 ## Step 2: Company files
 
-The company folder holds the company-wide files. It starts without files, except a `Company overview` when the workspace already had a company context. Aim for:
+The company folder holds the company-wide files. It starts without files, except a `Company overview` when the workspace has a company context. Aim for:
 
 | File | Holds |
 |---|---|
@@ -65,7 +65,7 @@ The company folder holds the company-wide files. It starts without files, except
 2. For each file but `Company overview`, which point 4 covers: when one with that name exists, `get` it and update only the sections that changed. Otherwise `knowledge(operation="create", folder_id=<company folder id>, name="Pricing", body="# Pricing\n...", tags=["pricing"])`.
 3. Proof and Competitors files go in those folders: `knowledge(operation="folders-list", parent_id=<company folder id>)` gives their ids. On a yes, `knowledge(operation="folders-create", parent_id=<company folder id>, name="Battlecards")` adds a missing folder and `folders-update` renames or moves one. `folders-delete` deletes a folder with everything below it: show the person what is inside first, and set its `confirm` argument only on their yes.
 4. `Company overview`: one file is linked to the workspace's company context. Its `systemKey` is `company_overview` in `knowledge(operation="get", file_id=...)` and in the tree. Go by that, not by the name.
-   - **Linked:** saving the file or the company context saves both, so save the text once. Before that, compare the file with `companyContext` from Step 1: when they differ, or one is empty, show the person both and agree on one text, because the save replaces the other one.
+   - **Linked:** this file is the company context, stored once: `companyContext` returns its text. Save the text once, as the file or as the company context. A save replaces what is there, so `get` the file first and keep what still holds.
    - **Plain:** a `Company overview` without that `systemKey` is a file somebody created. Saving it does not change the company context. Show the person its text and ask what of it belongs in the company context.
    - **No linked file:** `workspace(operation="update", workspace_id=..., company_context=...)` makes it, next to a plain one if there is one. Never create a `Company overview` yourself: a file you create is always a plain one.
 
