@@ -71,7 +71,7 @@ Search on what you marked "I can search this", and count.
 - **Certificates:** few profiles list them. Having one is proof, and not having one says nothing. Leave them to the run, unless the person insists.
 - **Leave out the hiring company:** `excludeCompanies`.
 
-Count the full set. Then count again without the tightest must-have, and say what it costs, in one or two lines: "About 1,400 people match. Asking for Salesforce costs the most: without it there are 9,800." Say how old the data is when the count tells you.
+Count the full set. Then count again without the tightest must-have that is in the search, and say what it costs, in one or two lines: "About 1,400 people match. Asking for Salesforce costs the most: without it there are 9,800." When no must-have is in the search, because each one is read in the profile, count once and say so: "About 1,400 people match. Every must-have is read in the profile, so none narrows this count." Say how old the data is when the count tells you.
 
 A very small pool: say which must-have to loosen, and let them choose. Never loosen one in silence.
 
@@ -83,17 +83,17 @@ Start a run for the role with the filters you counted:
 
 It reads 100 people and puts the best first. Everyone they already said yes or no to is left out by itself (`skippedDecided`): never send those people as an exclude list. When they ask what it costs, send the same call with `estimate_only=true`.
 
-- **You are the agent in the Kenso app, and the answer has `type` `candidate_review`:** the app shows the people on a card, with Approve and Reject. Say in one or two sentences who you searched. Do not list the people.
+- **You are the agent in the Kenso app, and the answer has `type` `candidate_review`:** the app shows the people on a card, with Approve and Reject, and that call is the last of your turn. Say in one or two sentences who you searched, and stop. Do not list the people. Do not wait for the run or read it, its rows or the decisions, and start no second run: the card shows the progress, the people and how the run ended, and while your turn stays open the chat stays busy and a reload shows no card. All of that waits until the person writes again.
 - **Everywhere else, and in the app when there is no `type`:** nobody sees a card, so you show the people. Read `qualify_runs(operation="get", run_id=<run id>)` until its `status` is no longer `queued` or `running`, then `qualify_runs(operation="list-rows", run_id=<run id>, order="rank", limit=3)`. For each person give the name, the title and company, the place and the LinkedIn link, then every must-have with yes, no or unclear and its quote. A row with `relationship` is someone the workspace already sorted in sales (`network` or `archived`): say so before they decide. `relationshipsUnread` true: say that you could not check that. Ask for a yes or a no on each.
 
-A run ends in one of four ways. Read its `status`, with or without a card:
+A run ends in one of four ways. Without a card, read its `status` before you show anyone. With a card, the card has told them how it ended, so read it only when the person writes again:
 
 - `completed`: show the people.
 - `stopped`: it read only some of them. `stopReason` `insufficient_credits` or `credit_limit`: the credits ran out. `feature_off`: runs were switched off for the workspace. `fair_use`: the workspace reached its plan's fair use of Kenso's own data. Show who it did read (`processed` of `rows`), and say that it stopped early and why.
 - `failed`: say its `message`. `stopReason` `nothing_to_judge`: every must-have asks about who someone is, and Kenso judges nobody on that, so go back to step 2. `search_rejected`: a filter was refused, so fix it and start again. `service_unavailable`: offer to try again later.
 - `cancelled`: someone stopped it. Say so, and start no other without being asked.
 
-Fewer than three good ones: say so, and say which must-have most of them miss.
+Fewer than three good ones among the people you show: say so, and say which must-have most of them miss.
 
 ## 7. Learn from each answer
 
@@ -103,7 +103,7 @@ A click on the card is saved: never save it again. A yes or no written in the ch
 - `qualify_runs(operation="decide", run_id=<run id>, position=<position>, decision="rejected", reason="must_have", must_have="<the must-have as the run has it>")`. The other reasons are `too_senior`, `too_junior`, `wrong_industry` and `other`.
 - To take one back: `qualify_runs(operation="undo-decision", run_id=<run id>, position=<position>)`.
 
-Before the next three, read `roles(operation="decisions-list", role_id=<role id>)` and what they wrote, and change the search:
+With a card, the next three come when they ask for them, never by yourself after a click on the card. Before the next three, read `roles(operation="decisions-list", role_id=<role id>)` and what they wrote, and change the search:
 
 | What was off | Change |
 |---|---|
@@ -116,7 +116,7 @@ Before the next three, read `roles(operation="decisions-list", role_id=<role id>
 
 Say what you changed and the new count in one line: "Left out people who worked at Oracle: 1,130 match." Then start the next run (step 6).
 
-When nothing changed, start no run: name the next three of the same run from `qualify_runs(operation="list-rows", run_id=<run id>, order="rank")`, the first three with `fit` `yes` or `unclear` and no `decision`. Name nobody they already decided on. In the app they are in the ranked list on the card. Start a new run only when the filters or a must-have changed, or nobody undecided is left.
+When nothing changed, start no run: name the next three of the same run from `qualify_runs(operation="list-rows", run_id=<run id>, order="rank")`, the first three with `fit` `yes` or `unclear` and no `decision`. Name nobody they already decided on. In the app they are in the ranked list on the card. Start a new run only when the filters or a must-have changed, or nobody undecided is left. A run id you no longer have: `qualify_runs(operation="list")` gives the workspace's runs, newest first, each with its `roleId`. It takes no role.
 
 When the reasons point in different directions, ask one question: what do the good ones have that these do not? A LinkedIn link of someone they would hire is the best answer: look for people like them, and send those people to a run with `person_ids`.
 

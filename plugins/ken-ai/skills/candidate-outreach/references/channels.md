@@ -69,7 +69,7 @@ Steps in the sequence of a campaign that has a role. A campaign without a role t
 - `text` and `imessage` steps hold no link, email address, phone number or money amount. The save refuses the whole list for one of them. `whatsapp` and `instagram` steps take all four.
 - Before a `text`, `whatsapp` or `imessage` step goes to someone with no mobile number, one is looked up, and a number that is found costs credits. Say so before you add the first of these steps. Someone with no number, or no Instagram handle, is then skipped on that step, and the rest of the sequence goes on.
 - To someone who has not answered, WhatsApp takes two messages in a row, at least two days apart, and iMessage three. A step after that is skipped for them.
-- A WhatsApp message to a number in the EU, the EEA or the UK is skipped until a workspace admin allows them in the WhatsApp settings.
+- A WhatsApp message to a number in the EU, the EEA or the UK is skipped until a workspace admin allows them in the WhatsApp settings. So is a `whatsapp` step for someone who lives there and has no number: none is looked up for them.
 - An Instagram step waits for someone whose account could not be confirmed as theirs, until the user says whether it is.
 - A person gets one of these messages at a time. When one goes out late, the next keeps the same number of days after it. A step that waits, for an account or a handle, does not hold up the next one. Once the next one went out to someone, the step that waited no longer goes to them.
 - When a step ended with `outcome_unknown` for someone, the message may have arrived: WhatsApp, iMessage or Instagram never confirmed it, and it is not sent again. Say that it may have arrived, not that it was skipped.
@@ -102,7 +102,7 @@ When the save answers `role_required`, the campaign has no role. `not_enabled` n
 When the user asks why nobody, or one person, got a WhatsApp, iMessage or Instagram message, look in this order. The first two explain "nobody":
 
 1. **The steps.** `whatsapp(operation="message-sequences-get", campaign_id=<campaign id>)`, and a segment's own with `whatsapp(operation="segment-message-sequences-get", segment_id=<segment id>)`. A 404 for a campaign you can read: the workspace has no text steps yet. No step on that channel: none was planned, so none was skipped.
-2. **What a step waits for.** `waiting` on a step says who it does not reach now. `noAccount`: the teammate who sends it has no connected account for that channel, so they connect one (Delivery, in the app) or the step gets another sender. `handlesToAccept`: Instagram handles a teammate still has to accept. `numbersInSkippedCountries`: numbers the WhatsApp settings leave out. A step that waits, or whose day has not come, is in nobody's events.
+2. **What a step waits for.** `waiting` on a step says who it does not reach now. `noAccount`: the teammate who sends it has no connected account for that channel, so they connect one (Delivery, in the app) or the step gets another sender. `handlesToAccept`: Instagram handles a teammate still has to accept. `numbersInSkippedCountries`: people the WhatsApp settings leave out, for the country of their number or, with no number, of where they live. A step that waits, or whose day has not come, is in nobody's events.
 3. **One person.** `contacts(operation="events", contact_id=<contact id>, event_type="message_step_skipped")`. Each event has the `channel` and a `reason`; `event_type="message_step_sent"` lists what went out. There is no count for a whole campaign: read the people the user names, or a few of them, and say that it is a sample.
 
 Someone whose day has passed and who has no event at all was stopped or held before the step, and that leaves no event: marked do not contact, on the blocklist, unsubscribed, already answered, rejected for the role, or written to as another record of the same person. `contacts(operation="get", contact_id=<contact id>)` shows `doNotContact` and `sequenceStopReason`.
@@ -117,7 +117,7 @@ Say the reason in plain words, never by its code name:
 | `not_on_whatsapp` | Their number is not on WhatsApp |
 | `opted_out` | They asked not to be messaged |
 | `do_not_call` | Their number is marked do not call |
-| `country_blocked` | Their number is in the EU, the EEA or the UK, and WhatsApp messages there are off in the WhatsApp settings, or the country of their number could not be read |
+| `country_blocked` | Their number is in the EU, the EEA or the UK, or they have no number and live there, and WhatsApp messages there are off in the WhatsApp settings, or the country of their number could not be read |
 | `unanswered_limit` | They already had as many messages in a row without an answer as the channel takes |
 | `first_message_content` | The iMessage holds a link, an email address, a phone number or an amount, which is refused until they have answered |
 | `text_not_filled` | A variable in the text had no value for them and no fallback |
