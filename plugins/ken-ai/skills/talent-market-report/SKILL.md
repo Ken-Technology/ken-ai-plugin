@@ -69,7 +69,7 @@ Rules for the text:
 - Nothing about age, sex, race, origin, religion, health or family.
 - Plain sentences. A table has at most ten rows, unless the user asks for more.
 
-Ask: "Shall I make it a page you can share?" Say that anyone with the link can open it, and that the first link may cost credits, depending on the plan.
+Ask: "Shall I make it a page you can share?" Say that anyone with the link can open it, and that the first link is free on a plan with an AI limit and costs credits on a plan without one.
 
 ## 6. Make the page
 

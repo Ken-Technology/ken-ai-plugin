@@ -14,7 +14,7 @@ Send `client_id`, the workspace id, on every call when the user can see more tha
 - **Nothing here sends.** You fill pages, create links and write drafts. A touch that carries a link follows the `accounts` skill's rule on who approves it.
 - **Never invent.** A field you cannot fill from real data falls back. No invented customers, numbers, prices, dates, times or offers, and every number on a page traces to its source.
 - **Gate before the first link.** A page in review, on its fallbacks or failing the confidentiality check never gets a link.
-- **Costs are said out loud.** Estimate before a `"ken"` run, and say before you create first links on many pages that each one is charged (`billing(operation="credit-rate-card-get")` has the price).
+- **Costs are said out loud.** Estimate before a `"ken"` run, and say before you create first links on many pages that each one is charged on a plan without an AI limit (`billing(operation="credit-rate-card-get")` has the price).
 - **Vendor names never reach a reader**, and prospects never read "demo" or "reverse demo".
 - Changing a template that live client campaigns use, or pinning one to a sending campaign, needs a yes that names that client: that is the `studio-template` skill's job.
 
@@ -172,12 +172,12 @@ When a prospect asks to see the work, build them a real sample: their campaign, 
 
 | What | Cost |
 |---|---|
-| A page, on its first link (shared or person) | charged, at the rate card's price |
+| A page, on its first link (shared or person) | free on a plan with an AI limit; on a plan without one, charged at the rate card's price |
 | More links on the same page | free |
-| Republishing a retired page | charged, at the rate card's price |
-| Kenso writing `prompt` and `grade` steps (executor `"ken"`, refill, update-version) | its AI work, in credits |
+| Republishing a retired page | free on a plan with an AI limit; on a plan without one, charged at the rate card's price |
+| Kenso writing `prompt` and `grade` steps (executor `"ken"`, refill, update-version) | AI work: the plan's AI limit, or credits on a plan without one |
 | Your own agent writing them (executor `"agent"`) | no token charge |
-| A `ken.copy` step, on any path | its AI work, in credits |
+| A `ken.copy` step, on any path | AI work: the plan's AI limit, or credits on a plan without one |
 | An `enrich.email` step (only when Kenso fills the page) | each email found on Kenso's key, at the rate card's price; an email Kenso already holds, or one found on the workspace's own key, is free |
 | Data steps | rate card; today's (`bind`, Kenso Search, `chart.data`, `webhook`, `dataset`) cost nothing |
 | Scraping (`scrape.page`) | charged for each page it reads, once per workspace, at the rate card's price; a saved copy the workspace already paid for is free |

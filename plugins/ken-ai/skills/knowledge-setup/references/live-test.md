@@ -17,7 +17,7 @@ Otherwise skip it, say why, and tell the user to re-test once contacts are impor
 prompts(operation="test", campaign_id=..., flow="personalization", sample_size=5, segment_id=...)
 ```
 
-- `sample_size` 5 per round (1-100 allowed). Maximum 3 rounds. Each call uses model credits on real contacts.
+- `sample_size` 5 per round (1-100 allowed). Maximum 3 rounds. Each call runs the AI on real contacts, which counts toward the plan's AI limit; without one it is free, except on Free past 20 samples a day.
 - The test needs the Ask permission. A refusal for that reason means the user lacks it: say so and stop testing.
 - Without `segment_id` the default segment is tested.
 - Each call draws contacts of the segment at random, the ones ready for personalization first. When the segment has fewer than `sample_size`, it draws from the default segment instead. To keep a contact out of the next round, pass its id in `exclude_contact_ids`.

@@ -246,9 +246,9 @@ Never pass `status` to `campaigns(operation="update")` (rejected). Run a lifecyc
 | Goal | Call |
 |------|------|
 | Check launch readiness (read-only) | `campaigns(operation="get-launch-readiness", campaign_id=...)` |
-| Start enrichment / AI processing (Draft -> Building; spends credits) | `campaigns(operation="resume", campaign_id=...)` on the Draft campaign |
-| Qualify a Draft's leads before its start, keeping it Draft (spends credits) | `models(operation="ai-runs-create", campaign_id=..., flow="qualification", process_all=True)`: needs workflow 1, a qualification brief and no pause; run again while `models(operation="get-eligibility", campaign_id=...)` still counts qualification leads |
-| Start sending when Ready | `campaigns(operation="launch", campaign_id=...)`. On a Draft whose leads were never prepared it starts preparing them, which uses AI credits, and then launches on its own: say so before the yes |
+| Start enrichment / AI processing (Draft -> Building; enrichment on credits, AI on the plan's AI limit, or credits on a plan without one) | `campaigns(operation="resume", campaign_id=...)` on the Draft campaign |
+| Qualify a Draft's leads before its start, keeping it Draft (AI work: the plan's AI limit, or credits on a plan without one) | `models(operation="ai-runs-create", campaign_id=..., flow="qualification", process_all=True)`: needs workflow 1, a qualification brief and no pause; run again while `models(operation="get-eligibility", campaign_id=...)` still counts qualification leads |
+| Start sending when Ready | `campaigns(operation="launch", campaign_id=...)`. On a Draft whose leads were never prepared it starts preparing them (AI work: the plan's AI limit, or credits on a plan without one; each email found costs credits), and then launches on its own: say so before the yes |
 | Pause / resume (sending, processing and AI workflows together) | `campaigns(operation="pause", campaign_id=...)` / `campaigns(operation="resume", campaign_id=...)` |
 | Archive (pause sending first) | `campaigns(operation="archive", campaign_id=...)` |
 

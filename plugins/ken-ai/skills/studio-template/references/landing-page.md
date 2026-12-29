@@ -91,7 +91,7 @@ The CSV, uploaded as the dataset `case-studies` (`create-upload-url`, PUT the by
 - `result_value` under 20 characters, because it prints large.
 - No email addresses, phone numbers, em dashes or en dashes in any cell.
 
-Credits, in plain words: both `dataset` steps are free. The prompt costs credits for its AI work when Studio runs it (`executor="ken"`) and nothing when your agent fills the page. The page is charged at the rate card's price when its first link is published.
+Credits, in plain words: both `dataset` steps are free. The prompt counts toward the plan's AI limit, or costs credits on a plan without one, when Studio runs it (`executor="ken"`), and costs nothing when your agent fills the page. The page's first link is free on a plan with an AI limit; on a plan without one it is charged at the rate card's price.
 
 ## The CTA
 

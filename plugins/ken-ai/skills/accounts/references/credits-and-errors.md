@@ -4,10 +4,12 @@ What each step of the Accounts loop costs, and what to do when a call fails.
 
 ## Credits
 
+AI work counts toward the plan's AI limit, or costs credits on a plan without one. Web pages, web searches and emails found cost credits on every plan.
+
 | What | Cost |
 |---|---|
-| Adding accounts | free; with research on, each new account starts a charged research run |
-| A research run | its AI work, plus each web page or search it reads |
+| Adding accounts | free; with research on, each new account starts a research run |
+| A research run | its AI work, plus credits for each web page or search it reads |
 | A committee mapping run | its AI work |
 | A touch plan | the AI work of the step titles |
 | Drafting or rewriting a touch (`draft`, `rewrite`) | its AI work |
@@ -16,7 +18,7 @@ What each step of the Accounts loop costs, and what to do when a call fails.
 | An email find | each email found, at the rate card's price |
 | A hand-off brief (`handoff-brief`) | free: nothing is sent or charged |
 
-Out of credits, a research or mapping run waits and resumes when credits arrive.
+At the AI limit, or out of credits on a plan without one, a research or mapping run waits and resumes when there is room. On a plan with an AI limit, research goes on without credits and skips the web pages it can't pay for.
 
 ## Errors
 

@@ -144,7 +144,7 @@ This publishes the draft (or `version_id=`). New pages use it, and pages that ha
 | `"all"` | Every live page is refilled on the new version, as a run (`updateRunId`). URLs and links stay. |
 | `[812, 813]` | Only these live pages are refilled. |
 
-Refilling live pages runs Kenso's executor: only the slots the new version added or changed are refilled, and their AI work is charged in credits. The page credit is not charged again. Ask the user before sending `"all"` or a list. One publish refills at most 500 live pages.
+Refilling live pages runs Kenso's executor: only the slots the new version added or changed are refilled, and their AI work counts toward the plan's AI limit, or costs credits on a plan without one. The page itself is not charged again. Ask the user before sending `"all"` or a list. One publish refills at most 500 live pages.
 
 The response has `version`, `followedCount` (pages that moved with it), `liveCount` (live pages still on an older version), `updateRunId` and `skipped`: live pages whose own layout clashes with the new version (`layout_conflict`), which you settle one by one with `update-version` (Step 10).
 
@@ -246,12 +246,12 @@ A recruiting page is for one candidate, not for an account. It needs the workspa
 
 | What | Cost |
 |---|---|
-| A Studio page, on its first link (shared or person) | charged, at the rate card's price |
+| A Studio page, on its first link (shared or person) | free on a plan with an AI limit; on a plan without one, charged at the rate card's price |
 | More person links on the same page | free |
-| Republishing a retired page | charged, at the rate card's price |
-| The platform writing the `prompt` and `grade` steps (executor `"ken"`, refill, `update_live`) | its AI work, in credits |
+| Republishing a retired page | free on a plan with an AI limit; on a plan without one, charged at the rate card's price |
+| The platform writing the `prompt` and `grade` steps (executor `"ken"`, refill, `update_live`) | AI work: the plan's AI limit, or credits on a plan without one |
 | Your own agent writing the `prompt` and `grade` steps over MCP (executor `"agent"`) | no token charge |
-| A `ken.copy` tool step, on any path | its AI work, in credits |
+| A `ken.copy` tool step, on any path | AI work: the plan's AI limit, or credits on a plan without one |
 | Data steps the platform runs | the rate card's prices (`billing(operation="credit-rate-card-get")`). Today's data steps (`bind`, Kenso Search, `chart.data`) cost nothing |
 | Scraping (`scrape.page`) | charged for each page it reads, once per workspace, at the rate card's price; a saved copy the workspace already paid for is free |
 | Emails (`enrich.email`) | charged for each email found on Kenso's key; one Kenso already held, or found on the workspace's own key, is free |

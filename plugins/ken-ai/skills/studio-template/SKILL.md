@@ -187,7 +187,7 @@ Pinning, unpinning or pinning an email template to a sequence step changes what 
 
 ## Credits
 
-Previews, validation, pushes, publishing, hosting and PDFs are free. Pages are charged on their first link, and fills cost credits for their AI work when Kenso writes them: the `studio-asset` skill has the full table.
+Previews, validation, pushes, publishing, hosting and PDFs are free. A page's first link is free on a plan with an AI limit and charged on a plan without one. When Kenso writes a fill, its AI work counts toward the plan's AI limit, or costs credits on a plan without one. The `studio-asset` skill has the full table.
 
 ## References
 
