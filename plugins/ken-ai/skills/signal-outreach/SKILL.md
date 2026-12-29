@@ -39,7 +39,7 @@ Ask what the user sells and what change makes a company need it. Then pick the s
 | "people who used us and changed jobs" | - | `job_change` (needs `audience_filter`, `'{"sourceCampaignIds": [12]}'`: the campaigns whose contacts it watches) |
 | "our target accounts changed" | `account_signals(operation="list-workspace")` (then the `accounts` skill) | - |
 
-The company search filters `hiringSurge` (team growth), `headcountGrew` and `minHeadcountGrowthPct` (company growth) find nobody at the moment, and neither do the `hiring_surge` and `company_headcount_growth` triggers: use the "fast-growing companies" row.
+The company search filter `hiringSurge` (team growth) finds nobody at the moment, and neither do the `hiring_surge` and `company_headcount_growth` triggers. `headcountGrew` and `minHeadcountGrowthPct` (company growth) find who grew in May 2026, the newest month on file. For growth today use the "fast-growing companies" row.
 
 Then name the plan the signal points to, in one line: "They raised to build an EMEA sales team: three AE roles are open." That line drives the gate's titles, the person you write to and the copy.
 

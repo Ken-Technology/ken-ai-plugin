@@ -107,7 +107,7 @@ Supported countries: United Kingdom, United States, Canada, Ireland, New Zealand
 - `newlyFounded` + `newlyFoundedWithinYears`
 - `leadershipChange` - `{ "types": ["GainedLeader", "LostLeader"], "seniorityLevels": ["CLevel", "VP", "Director"], "months": N }`: those are all the values; `months` is at most 24
 - `hiringSurge` - `{ "functions": [...], "windowMonths": N, "minNetAdds": N, "minGrowthPercent": N }`: at least one function, and `minNetAdds` or `minGrowthPercent`; `windowMonths` is 1-12 (default 1)
-- `hiringSurge`, `headcountGrew` and `minHeadcountGrowthPct` find nobody at the moment, and neither do `headcountDeclined`, `crossedSizeBandUp` and `enteredSizeBands`: the company data holds no values for them. For companies that grew, use `search(operation="headcount-changes")`, a stored list whose newest month is May 2026
+- `headcountGrew` and `minHeadcountGrowthPct` find companies that grew in May 2026, the newest month on file; `search(operation="headcount-changes")` lists them with their numbers. `hiringSurge`, `headcountDeclined`, `crossedSizeBandUp` and `enteredSizeBands` find nobody at the moment: the company data holds no values for them
 - `specialties` - Company specialty keywords
 - `keywords`, `booleanSearch`
 - `sortBy` - `"relevance"` (default), `"name"`, `"employees"`, `"founded"`, `"headcount_growth"`
