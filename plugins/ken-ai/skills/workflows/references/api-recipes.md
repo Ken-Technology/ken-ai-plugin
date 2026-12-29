@@ -14,17 +14,13 @@ Each tool changes its API on its own calendar. When a call answers 404 or 422, r
 
 Ids that differ per workspace (a campaign in the other tool, a list) belong in a workspace variable, read as `{{vars.NAME}}`.
 
-To send a record to another tool only once, look it up in a table first and remember it after:
-
-```json
-{ "id": "already_sent", "type": "table.find@1", "with": { "table": "synced_leads", "where": [{ "column": "email", "op": "eq", "value": "{{lead.email}}" }], "limit": 1 } }
-```
+To send a record to another tool only once, save it in a table first and send only when the row is new:
 
 ```json
 { "id": "mark_sent", "type": "table.upsert@1", "with": { "table": "synced_leads", "row": { "email": "{{lead.email}}", "tool": "instantly" } } }
 ```
 
-Put `"when": "{{already_sent.found}} == false"` on the step that sends.
+Put `"when": "{{mark_sent.created}} == true"` on the step that sends, after `mark_sent`. Do not look the record up with `table.find@1` and send when nothing is found: a live run reads only the rows its publisher can read, so a find misses a row that a run the publisher can't open saved (its output then has `hiddenRows`), and the record would be sent again. The upsert fails on such a key with `table_holds_hidden_rows`, and nothing is sent.
 
 ## Apollo
 
