@@ -45,7 +45,7 @@ Retry or dismiss an issue only on the user's yes. Editing the field map and crea
 
 `opportunities(operation="settings-get")`: the currency and `markCustomerOnWon`.
 
-`pipelines(operation="stages-list")`: the stages in order, each with its `key`, `category` (`open`, `won`, `lost`), counts and totals. The weighted open pipeline is the sum of `weightedAmountTotal` over the open stages.
+`pipelines(operation="stages-list")`: the stages in order, each with its `key`, `category` (`open`, `won`, `lost`, `target`), counts and totals. The weighted open pipeline is the sum of `weightedAmountTotal` over the open stages. Leave target stages out of the review: nobody works those deals.
 
 `opportunities(operation="list", stage_category="open", sort="-stageChangedAt", limit=200)`
 
