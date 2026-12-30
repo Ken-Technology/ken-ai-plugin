@@ -81,7 +81,7 @@ Kenso keeps pre-warmed domains ready to claim. These operations are for workspac
 `inboxes(operation="inbox-imports-create", rows=[{"email": "maya@acme-mail.com", "password": "<password>", "smtp_host": "smtp.example.com", "smtp_port": 587, "imap_host": "imap.example.com", "imap_port": 993}])`
 
 - Up to 500 rows. A row can carry `first_name`, `last_name` and `daily_send_limit` (a limit above the provider ceiling is stored at the ceiling, with the warning `daily_limit_clamped`); new mailboxes get the workspace signature default.
-- It returns a job: follow it with `jobs(operation="get", job_id="<job id>", job_type="inbox_import")`. `rowErrors` names the field of each row that was not sent. On the warning `settings_not_applied`, set the mailbox's names and limit with `inbox-configuration`.
+- It returns a job: follow it with `jobs(operation="get", job_id="<the job's ref>")`. `rowErrors` names the field of each row that was not sent. On the warning `settings_not_applied`, set the mailbox's names and limit with `inbox-configuration`.
 
 ## Step 5 - Connect a sending provider
 

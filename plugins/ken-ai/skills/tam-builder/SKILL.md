@@ -122,7 +122,7 @@ Pick the place by what comes next.
 
 - From a company list: `contact_imports(operation="contact-imports-create", source="saved_list", saved_list_id=42, campaign_id=8123, roles=["founder", "ceo", "managing director"])`, up to 5 people per company and 500 companies an import.
 - The people you picked: `contact_imports(operation="import-to-campaign", campaign_id=8123, selected_person_ids=[90011, 90012], await_ready=True)`. People with `kenId` 0 go in with `contact_imports(operation="contact-imports-create", source="search", campaign_id=8123, contacts=[...])`, as `ken-search` says.
-- Follow a queued import with `jobs(operation="get", job_id=5501, job_type="contact_import")`.
+- Follow a queued import with `jobs(operation="get", job_id="<the import's ref>")`. `import-to-campaign` answers a `jobId` and no ref: when it is still running, follow it with `contact_imports(operation="export-status", job_id=<jobId>)`.
 
 ## Step 7 - Report the stats
 
