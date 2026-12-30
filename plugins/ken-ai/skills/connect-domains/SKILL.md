@@ -111,7 +111,7 @@ After they confirm, call `domains(operation="check-nameservers", domain_id=..., 
 
 Kenso checks the nameservers every 15 minutes on its own. After 24 hours without an active zone the status becomes action required (still waiting: nameservers do not expire, so fix them at the registrar and it clears). After 14 more days the import is given up (`failed`).
 
-`waitingForCredits` true: the nameservers already point at Kenso, but setup waits until the first month of the domain's inboxes can be paid. `waitingReason` says how, and setup continues on the next check:
+`waitingForCredits` true: the nameservers already point at Kenso, but setup waits until the first month of the domain's inboxes, and of any inboxes bought but not charged yet, can be paid. `waitingReason` says how, and setup continues on the next check:
 
 - `credits`, or no `waitingReason`: show `requiredMillicredits` and `availableMillicredits` as credits (divide by 1,000) and send them to buy credits at https://app.ken.so/<workspace id>/settings/billing.
 - `card_billing_not_started`: a card pays for their inboxes, and that monthly billing has not started. Give them the `checkoutUrl` from `domains(operation="check-nameservers", domain_id=...)`: it saves the card, and setup then continues by itself. No `checkoutUrl`: someone who manages the workspace's billing has to ask for it. Never offer credits.
