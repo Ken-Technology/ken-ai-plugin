@@ -126,6 +126,8 @@ Touch row `touch_9001` is touch id `9001`. Read it first: `account_touches(opera
 
 `ken_questions(operation="list", client_id=...)` lists the open questions asked to the member, newest first (`status="open,expired"` for more). Read one with `ken_questions(operation="get", client_id=..., question_id="kq_9001")`.
 
+Step 1's `data.items` may already hold some of them as rows of kind `ken_question` (`kenQuestion` holds the question, its options and when it expires), but not all: Today caps these rows and leaves some questions out. Show each question once: a row's `kenQuestion.id` is the list's `id`. Do not repeat those rows in a group of step 2.
+
 Show each question with its options. No tool answers one: the member answers in the app or in Slack, with a button or a reply. Do not pick an option for them, and do not tell an agent the answer before `get` shows `status` `answered`.
 
 ## Step 6 - Hand the approvals back
