@@ -13,16 +13,22 @@ People who applied before or answered about an earlier role are the warmest list
 
 ## 2. People who applied before
 
-Read this first. For "who applied to us before" it is the answer:
+Read this first. For "who applied to us before" it is the answer. Find them by the job they applied for, never by their own title:
 
-`integrations(operation="ats-past-applicants-list", title="<job title>")`
+`integrations(operation="ats-past-applicants-list", q="<the job's name>")`
 
-It lists the people the workspace's own ATS turned down or who withdrew. For each one you keep, say that they come from the ATS, and give the reason saved there with its date in place of a quote. Their title and company are what the ATS holds and can be years old. A past applicant has no contact id, so step 4 has no messages to read for them: leave them out by its blocklist rules all the same.
+The job's name is the role's title. When the role's `ats` names a job, it is that job's name in the ATS, which the role's title in Kenso can differ from: read `integrations(operation="ats-jobs-list", ats_connection_id=<ats.connectionId>, limit=100)`, every page, and take the `title` of the job whose `roleId` is this role. When the job is not there (the list holds open jobs only) or the call fails, search for the role's title. When that finds nobody, never say that nobody applied for this role: say that you searched for the role's title because you could not read the job's name in the ATS, and ask for that name.
+
+Leave `title` out of the call. It reads the person's own title, which is empty or another job's for most of the people who applied for this one. Read every page (`pagination.nextCursor`).
+
+`q` finds its words anywhere on the person: in the jobs they applied for, and in their own title too. So read each person's `applications`: only someone with an application whose `job` is this job applied for it. Someone listed with another job applied for that job: show them only when their record fits the role, and name the job they applied for. Their own title and company count only when you judge the fit.
+
+It lists the people the workspace's own ATS turned down or who withdrew. For each one you keep, say that they come from the ATS, and give the job they applied for, the stage they reached and the reason saved there with its date in place of a quote. Their title and company are what the ATS holds and can be years old. A past applicant has no contact id, so step 4 has no messages to read for them: leave them out by its blocklist rules all the same.
 
 When the list is empty, read `integrations(operation="ats-connections-list")` once and say which of these it is. Never say that nobody applied before unless the copy is on:
 
 - **A connection with `settings.pastApplicantsEnabled` false:** Kenso has not copied the past applicants, so nobody looked at them. Say so, and where to turn it on. For Ashby: the switch "Find people who applied before" on the Ashby page, under Settings, Integrations (`https://app.ken.so/<workspace id>/settings/integrations/ashby`). The first copy takes a while to fill. For another ATS the app has no such switch yet: say only that its past applicants are not copied.
-- **It is on:** nobody who applied before fits that title. Try once with a wider title or with `q`, then say so plainly. When it went on only minutes ago, the copy is still filling: say that, and offer to look again later.
+- **It is on:** nobody applied for a job of that name. `q` needs every one of its words, so try once with fewer of them, then say so plainly. When it went on only minutes ago, the copy is still filling: say that, and offer to look again later.
 - **No connection, or a call that answers 404:** no ATS is connected. Say so in one line when they asked about applicants, and go on.
 
 ## 3. People from other roles
