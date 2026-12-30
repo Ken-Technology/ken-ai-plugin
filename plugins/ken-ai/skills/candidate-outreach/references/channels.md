@@ -52,7 +52,7 @@ For a campaign without email, these steps also reach the people who did not conn
 
 The third goes out as InMail once the request is withdrawn. It uses an InMail credit of a Recruiter or Sales Navigator account, and with none left it is skipped. With email on as well, those people would get both.
 
-LinkedIn first, then email, is a setting of the campaign. Read it with `campaign_senders(operation="get-linkedin-settings", campaign_id=<campaign id>)`. To set it: `campaign_senders(operation="replace-linkedin-settings", campaign_id=<campaign id>, is_enabled=true, channel_policy="linkedin_first_email_fallback", not_accepted_after_days=14, is_withdraw_enabled=true, stop_linkedin_on_email_reply=true, stop_email_on_linkedin_reply=true, stop_sequence_for_company_on_reply=false)`. With it, a reply on one of the two stops the other, and one candidate's reply never stops a colleague's sequence.
+LinkedIn first, then email, is a setting of the campaign. Read it with `campaign_senders(operation="get-linkedin-settings", campaign_id=<campaign id>)`. To set it: `campaign_senders(operation="replace-linkedin-settings", campaign_id=<campaign id>, is_enabled=true, linkedin_start_rule="at_start", email_start_rule="after_linkedin_no_response", not_accepted_after_days=14, is_withdraw_enabled=true, stop_linkedin_on_email_reply=true, stop_email_on_linkedin_reply=true, stop_sequence_for_company_on_reply=false)`. With it, a reply on one of the two stops the other, and one candidate's reply never stops a colleague's sequence.
 
 ## Email
 
