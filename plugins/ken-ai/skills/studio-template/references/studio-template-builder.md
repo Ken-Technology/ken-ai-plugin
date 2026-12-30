@@ -345,12 +345,14 @@ Args: `title` (the iframe title, default "Book a time"), `height` (pixels, 320 t
 | `id` | Form name, `[a-z0-9-]`. Default `form` |
 | `fields` | Comma-separated field names; a trailing `*` makes a field required. Default `'name*, email*'`. Or a variable holding a list of `{name, label, type, required, options, placeholder}` |
 | `submit`, `color` | Button text (default "Submit") and button color |
+| `after` | `'calendar'`: after a submit, the scheduler shows under the thank-you line. Only in a workspace with the flag `form_to_calendar`; leave it out everywhere else |
 
 - At most 12 fields. A field name is lowercase, starts with a letter, at most 40 characters. The type follows the name: `email`; `phone`, `tel` or `mobile` give tel; `website`, `url` or `site` give url; `message`, `note`, `notes`, `comment` or `question` give a textarea; anything else is text. A list item may set `type` to `text`, `email`, `tel`, `url`, `number`, `date`, `textarea`, `select` (needs `options`) or `checkbox`.
 - Password, sign-in code, card and ID-number names never render.
 - Markup: `<form class="ken-form">`, one `<label class="ken-form-field">` per field (a `<span>` with the label, then the `input`, `textarea` or `select`), `<label class="ken-form-field ken-form-check">` for checkboxes, and `<button class="ken-form-submit">` with inline styles.
 - The kit styles only the button. Give the fields a look in your own CSS, or they show as the browser's bare boxes (`form-unstyled`): `.ken-form-field` and its `span`, then `.ken-form input, .ken-form textarea, .ken-form select` with a width, padding, a border and `font: inherit`. A rule for the page's other inputs (`.field input`) does not reach them.
 - A preview shows the fields with the button disabled and "Preview: not saved". After a submit on a live page, the form is replaced by "Thanks, your response was sent."
+- `after: 'calendar'` needs the workspace flag `form_to_calendar`. Without it the validator refuses the template (`liquid-render-arg`: "Showing the calendar after a form is not on for this workspace."), so write it only when the brief asks for the calendar after the form and that workspace has the flag. With it, the sent form shows its thank-you line and under it the scheduler `ken/booking` renders, for the page's Kenso booking link. Write `'calendar'` out, never a variable. On a page that also renders `ken/booking`, the sent form links to that scheduler ("Pick a time below") and no second one renders. A page with no Kenso booking link shows only the thank-you line.
 
 **`ken/video`**: the lead's own video, from `person.video`.
 
