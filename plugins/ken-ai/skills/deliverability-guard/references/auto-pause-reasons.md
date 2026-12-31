@@ -6,6 +6,7 @@ What each `reason` from `analytics(operation="auto-pauses-list")` means, and wha
 |---|---|---|---|
 | `mailbox_hard_bounce_rate` | inbox | The inbox's hard bounces passed the threshold | That inbox's rows in deliverability by inbox, then the campaigns it sends for: a list problem shows in one campaign, an inbox problem in all of them |
 | `campaign_hard_bounce_rate` | campaign | The campaign's hard bounces passed the threshold | The campaign's `bounceBreakdown`. Mostly `invalidRecipient` is the list: clean it before resuming |
+| `campaign_complaint_rate` | campaign | Too many of the campaign's leads marked its emails as spam: more than 0.3% of its sends over 7 days, with at least 200 sends and complaints from 2 different people. Only on a done-for-you workspace | The campaign's copy and targeting, and the list it sends to: fix them before resuming |
 | `domain_complaint_rate` | domain | Too many spam complaints on the domain | Domain health, and the copy and targeting of the campaigns on that domain |
 | `domain_gmail_spam_rate` | domain | Gmail reports too much of the domain's mail as spam | Domain health and a placement test |
 | `domain_placement_spam` | domain | Placement tests found the mail of one sending host in spam: `sendingHost`, the part of the address after `@`. It pauses that host and every subdomain below it, so the root pauses them all and a subdomain pauses only itself | That host's test results, then domain health and blocklists |
