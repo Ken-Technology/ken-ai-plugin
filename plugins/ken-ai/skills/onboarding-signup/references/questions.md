@@ -13,12 +13,16 @@ Answer a question with its `questionId` and the `id` of each chosen choice. Gene
 | `stack_scheduler` | single | `yes`, `other`, `none` | no |
 | `stack_notetaker` | single | `yes`, `other`, `none` | no |
 | `approval_mode` | single | `every_touch`: I approve every touch; `batches`: I approve batches; `auto_after_samples`: Auto-send after I approve samples; `agency_split`: I approve ours, clients approve theirs | no |
+| `hands_on` | single | `everything`: Everything before it goes out; `first_then_flagged`: The first of each kind, then only what Ken flags; `flagged_only`: Only what Ken flags | no |
+| `reach` | single | `app`: In the app; `daily_email`: One daily email; `slack`: Slack | no |
 | `performance_help` | single | `book_call`: Yes, book a call; `not_now`: Not now | no |
 | `recruiting_role` | single | `careers_page`: Read my careers page; `paste_jd`: I'll paste the job description; `describe`: I'll describe the role | yes |
 | `widen_search` | single | `search_wider`: Search more widely (offered once per build); `name_companies`: I'll name a few companies (the names go in `text`, comma separated); `connect_first`: Set up sending first | no |
 | `website` | multi | `try_again`: Try (the domain) again; `no_website`: We don't have a website | yes, the website |
 
 `teammate_role` is asked only of a teammate a workspace invited, never in a sign-up.
+
+`hands_on` and `reach` are asked in place of `approval_mode` in a workspace that sets how much Ken asks before it acts. Answer them only while they are in `openQuestions`: every other workspace is asked `approval_mode`, and an answer to these two is refused there. `reach` lists `slack` only when the workspace can connect Slack. Ask them and send the person's pick as for any other question: the build keeps the answer and the question closes. An answer you send sets no policy, though: only the person's own answer in the app does. Tell the person so, and that they answer both in the app under Settings > Notifications, on the card "How Ken works with you".
 
 `widen_search` is asked when a build found no account or wrote no plan, and the build waits for the answer. `search_wider` and `name_companies` search again; `connect_first` ends the build so the person connects their email first. Offer only the choices the question lists: `connect_first` is left out when the person has no mailbox left to connect. It can be asked again, without `search_wider`, when the second try also finds nobody.
 
