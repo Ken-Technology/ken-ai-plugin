@@ -68,7 +68,7 @@ Load a skill with `kenso skill show <name>`, or with `load_skill` through the Ke
 | Set up a new workspace | `setup-workspace` |
 | Sign up from the agent, with no workspace yet | `onboarding-signup` |
 | Company, offer and voice files in Knowledge | `knowledge-setup` |
-| Edit the skills in Knowledge > Skills | `skill-editor` |
+| Edit the skills in Knowledge > Skills, import one from a link or pasted text, or save what this chat did as a skill | `skill-editor` |
 | Target accounts: add, research, map who buys, plan touches | `accounts` |
 | A one-page brief on an account before a call | `account-brief` |
 | Hiring, funding, job changes, website visits or replies that start outreach | `signals` |
