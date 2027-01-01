@@ -36,7 +36,7 @@ Reference for the reply-handling skill. Ids: threads are `thr_`, messages `msg_`
 ## Thread fields worth reading
 
 - `direction`: `inbound` (the contact wrote last) or `outbound` (you did).
-- `campaignId`, `contactId`, `inboxId` (email: the workspace inbox the contact wrote to, or that sent our message; LinkedIn: the LinkedIn account), `accountId` and `accountName` (when the contact is on a target account).
+- `campaignId`, `contactId`, `inboxId` (email: the workspace inbox the contact wrote to, or that sent our message; LinkedIn or WhatsApp: that channel's account), `accountId` and `accountName` (when the contact is on a target account).
 - `tags`, `subject`, `preview`.
 - On `threads(operation="get", ...)`: `scheduledMessages` (replies not sent yet: `scheduled`, `sending` or `awaiting_approval`; also replies that `failed` in the last 24 hours, with `failure`), and `referral` on a recruiting reply filed `referral`.
 - On `threads(operation="list-messages", ...)`: each message, oldest first. Inbound email messages carry `extractedText` (the contact's words only). Outbound messages carry open counts: never report them.

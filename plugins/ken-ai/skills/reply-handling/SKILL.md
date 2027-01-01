@@ -104,7 +104,7 @@ The person sends from `https://app.ken.so/<workspace id>/inbox`, or approves one
 `threads(operation="create-message", thread_id="thr_...", body="Hi Maya, ...", sender_email_id=88, idempotency_key="reply-thr_123-v1")`
 
 - Use one `idempotency_key` per draft. A retry with the same key never sends twice.
-- LinkedIn threads need no `sender_email_id` (their `inboxId` is the LinkedIn account).
+- LinkedIn and WhatsApp threads take no `sender_email_id` (their `inboxId` is the LinkedIn or WhatsApp account).
 - `sender_email_id` is an email thread's `inboxId`, the inbox the contact wrote to, unless the person picks another. When the thread has no `inboxId`, ask which inbox to send from.
 - `archive_after_send=True` files the thread under Done once it sends, when the user wants that.
 - An email reply waits 5 minutes before it sends. `threads(operation="cancel", scheduled_message_id=...)`, with the result's `scheduledMessageId`, stops it until then.
