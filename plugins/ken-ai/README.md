@@ -41,17 +41,20 @@ The server URL has not changed. Configs that already name the server `ken` keep 
 |---|---|
 | `account-brief` | Get a cited one-page brief on an account before a call: why now, who is in the room, what they care about, what to open with. |
 | `accounts` | Add target accounts, research them, map who buys, scan for signals and plan touches that send under your Ken agent settings. |
+| `bring-in` | Bring in a file, a paste or a link as accounts, people, deals, a list, an event or campaign leads: read it, show it, then add it. |
 | `call-scorecard` | Set up the call scorecard: draft it from won and lost calls, or write it from your own criteria, then check and save it. |
 | `campaign-diagnosis` | Find out why a campaign is up or down, check the numbers are real first, and get one change to try next. |
 | `campaign-improvement` | Fix the email that isn't working in a live campaign: a before and after, graded, saved as a version you can roll back. |
 | `candidate-outreach` | Write to candidates about a role: messages, pay, follow-ups and timing, why a text did not arrive, and how to stop writing to one person. |
 | `connect-domains` | Import your own sending domains and complete the nameserver cutover. |
 | `create-campaign` | Build a campaign from an ICP and offer to launch-ready: plan, segments, copy, review, settings and prelaunch checks. |
+| `deal-room` | Create a deal's room, draft it, and share it with the buyer only after you approve who gets access. |
 | `deal-watch` | See the deals Ken flagged for you, why, and what to do next. Snooze or dismiss the ones that can wait. |
 | `deliverability-guard` | Find out why bounces are up or sends dropped, and what to pause, slow down or rotate before it hurts your domains. |
 | `delivery-setup` | Get your sending ready: inboxes, domains, LinkedIn accounts and the link host, one step at a time. |
 | `domain-selection` | Review sending domains or order new ones on a paid workspace. |
 | `event-outbound` | Plan outreach around a conference: build its list, match it to your accounts, find who is likely there, plan touches for Today. |
+| `guided-setup` | Set up the reply agent's rules or the CRM field map: one proposal in a table, then one save, or the page where an Admin makes the change. |
 | `handoff-to-ae` | Write the handoff to the AE for the call in focus: who, company, pain, what was promised, open questions, next meeting. |
 | `inbox-configuration` | Tune sending inboxes: daily limits, display names, signatures, and reply forwarding. |
 | `individual-email` | One email to one person, no campaign: Kenso picks the inbox and signs it, and a retry never sends it twice. |
@@ -72,9 +75,11 @@ The server URL has not changed. Configs that already name the server `ken` keep 
 | `reply-handling` | Go through your replies: sort them by interest, draft answers from your templates and offer real meeting times. You approve every send. |
 | `report` | Write the weekly or monthly results report for a client or your own team, with a short cover email. |
 | `role-intake` | Turn a job link or a few answers into a saved role, then build a campaign that finds candidates for it. |
+| `run-on-records` | Pull places, qualify a whole search or find emails and phones for many people: the quote first, then one start. |
 | `second-chance` | Find people from earlier roles who fit this one, with what each of them told you last time. |
 | `sending-volume` | Buy or change SMTP sending as emails a month, follow its setup, and plan campaigns from what is ready. |
 | `setup-workspace` | Set up a workspace: company profile, logo, invites, blocklist and integrations links, then your first campaign. |
+| `shape-records` | Add a custom field to accounts, people or deals, or set up a deal pipeline with its stages. Filling a field comes with a quote. |
 | `signal-outreach` | Email companies when a signal fires (hiring, funding, new leaders), gated for free first, with copy about the plan behind it. |
 | `skill-editor` | View, edit, switch on or off and restore the skills in Knowledge > Skills, Kenso's defaults included. |
 | `social-data` | Find someone's social profiles, read their recent posts and job openings, and look up companies on Crunchbase, with the cost shown first. |

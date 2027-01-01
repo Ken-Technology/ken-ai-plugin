@@ -51,6 +51,8 @@ Load a skill with `kenso skill show <name>`, or with `load_skill` through the Ke
 |---|---|
 | Count my market, size it and build the list | `tam-builder` |
 | People-search filters for a campaign | `ken-search` |
+| Bring in a file, pasted rows or a link as accounts, people, opportunities, a list, an event or campaign leads | `bring-in` |
+| A run across many records that costs credits (a Google Maps place pull, qualifying a whole search, finding emails or phones), with the quote first | `run-on-records` |
 | Build a campaign from an ICP and an offer, to launch-ready | `create-campaign` |
 | Why a campaign is up or down; my best and worst campaign | `campaign-diagnosis` |
 | Fix the email that is not working in a live campaign | `campaign-improvement` |
@@ -69,6 +71,8 @@ Load a skill with `kenso skill show <name>`, or with `load_skill` through the Ke
 | Sign up from the agent, with no workspace yet | `onboarding-signup` |
 | Company, offer and voice files in Knowledge | `knowledge-setup` |
 | Edit the skills in Knowledge > Skills, import one from a link or pasted text, or save what this chat did as a skill | `skill-editor` |
+| The reply agent's rules set up, or the CRM field map proposed, in one conversation | `guided-setup` |
+| A new custom field or deal pipeline, and filling a field behind a quote | `shape-records` |
 | Target accounts: add, research, map who buys, plan touches | `accounts` |
 | A one-page brief on an account before a call | `account-brief` |
 | Hiring, funding, job changes, website visits or replies that start outreach | `signals` |
@@ -95,6 +99,7 @@ Load a skill with `kenso skill show <name>`, or with `load_skill` through the Ke
 | A prompt the whole workspace reuses: who qualifies, how to score, what research must answer, how a line is written | `write-prompts` |
 | Open deals by stage, and the stuck ones | `pipeline-review` |
 | The deals Ken flagged for you, and why | `deal-watch` |
+| A deal's room: created, drafted and shared with the buyer's people | `deal-room` |
 | The weekly or monthly results report | `report` |
 | The person asks for the start interview | `kenso-start` |
 
