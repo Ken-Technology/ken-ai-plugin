@@ -68,7 +68,7 @@ Show up to ten people, best first, and more when the user asks. For each:
 - one short quote, word for word, with its date, or that there is no message from them
 - the must-haves you can see are met, and the ones you cannot tell
 
-Below the list, one line for each past applicant whose old reason still counts against this role: `<name>: <stage they reached>, "<reason saved in the ATS>", <date>`. The user may see it another way. Someone on the blocklist or marked do not contact gets no line and no name, here or anywhere in the reply: say only how many they are.
+Nobody you read in step 2 goes unmentioned. Below the list, one line for **each past applicant who is not in it**, whatever keeps them out (the old reason still counts, they are already on this role, their record says too little, the list is full): `<name>: <stage they reached>, "<reason saved in the ATS>", <date>`, and why they are not above. When more than 20 are not in the list, write those lines only for the 20 who come closest to the role, count all the others by the reason saved (`61 "Too Junior", 44 "Withdrew"`) and offer to show them. Someone on the blocklist or marked do not contact gets no line and no name, here or anywhere in the reply: say only how many they are. The people you read are those in the list, those on the lines, those in the counts and that number: count them before you write a total.
 
 Judge only against the role's must-haves. Never use age, sex, race, origin, religion, health or family, or anything that stands in for one.
 
