@@ -23,7 +23,7 @@ Leave `title` out of the call. It reads the person's own title, which is empty o
 
 `q` finds its words anywhere on the person: in the jobs they applied for, and in their own title too. So read each person's `applications`: only someone with an application whose `job` is this job applied for it. Someone listed with another job applied for that job: show them only when their record fits the role, and name the job they applied for. Their own title and company count only when you judge the fit.
 
-It lists the people the workspace's own ATS turned down or who withdrew. For each one you keep, say that they come from the ATS, and give the job they applied for, the stage they reached and the reason saved there with its date in place of a quote. Their title and company are what the ATS holds and can be years old. A past applicant has no contact id, so step 4 has no messages to read for them: leave them out by its blocklist rules all the same.
+It lists the people the workspace's own ATS turned down or who withdrew. For everyone you name, say that they come from the ATS, and give the job they applied for, the stage they reached and the reason saved there with its date in place of a quote. Their title and company are what the ATS holds and can be years old. A past applicant has no contact id, so step 4 has no messages to read for them. Its blocklist rules hold for them all the same.
 
 When the list is empty, read `integrations(operation="ats-connections-list")` once and say which of these it is. Never say that nobody applied before unless the copy is on:
 
@@ -67,6 +67,8 @@ Show up to ten people, best first, and more when the user asks. For each:
 - the earlier role and what happened
 - one short quote, word for word, with its date, or that there is no message from them
 - the must-haves you can see are met, and the ones you cannot tell
+
+Below the list, one line for each past applicant whose old reason still counts against this role: `<name>: <stage they reached>, "<reason saved in the ATS>", <date>`. The user may see it another way. Someone on the blocklist or marked do not contact gets no line and no name, here or anywhere in the reply: say only how many they are.
 
 Judge only against the role's must-haves. Never use age, sex, race, origin, religion, health or family, or anything that stands in for one.
 
