@@ -261,4 +261,4 @@ Never configure a manual segment filter, qualification field or scoring criterio
 
 ## Errors
 
-Tools return `success: false` with `error.category`: `plan_limit` | `billing` | `permission` | `validation` | `not_found` | `transient` | `unknown`. `permission` covers a 401 (reconnect) and a 403 (the user's role): `error.status_code` tells them apart. On `plan_limit` or `billing`, surface `error.message` and `error.recovery.summary` and stop that step; never retry blindly. More: `references/error-recovery.md`.
+Tools return `success: false` with `error.category`: `plan_limit` | `billing` | `permission` | `validation` | `not_found` | `conflict` | `transient` | `unknown`. `permission` covers a 401 (reconnect) and a 403 (the user's role): `error.status_code` tells them apart. With `error.code` `APPROVAL_REQUIRES_HUMAN` the role is fine: a person decides it in the app. On `conflict`, read the state again before any retry. On `plan_limit` or `billing`, surface `error.message` and `error.recovery.summary` and stop that step; never retry blindly. More: `references/error-recovery.md`.
