@@ -50,13 +50,13 @@ Show the `explanation` of the best path as it is, with the person's name where i
 
 ## 4. The fact sheet
 
-Start the reply that holds the drafts with the fact sheet, before any other word: every fact about the candidate you may use, one per line, each followed by its source: `(you)` for what the user typed, else the record's field, as in `<title>, <from> to <until> (experiencesJson)`. Its first line is the pronoun: `they (no pronoun given)`, or the one the user gave. A draft, and a sentence to forward, says about the candidate only what a line of the fact sheet says.
+Start the reply that holds the drafts with the fact sheet, before any other word: every fact about the candidate you may use, one per line, each followed by its source: `(you)` for what the user typed, else the record's field, as in `<title> (experiencesJson)`. Its first line is the pronoun: `they (no pronoun given)`, or the one the user gave. A draft, and a sentence to forward, says about the candidate only what a line of the fact sheet says.
 
 What a contact's record gives:
 
 - `title` and `location`.
-- Each job in `experiencesJson`: its title, its years and, once the candidate agreed to be named, its employer unless that is the current one. What they sold there, to whom or in which field is a fact only when that job's title or description says it: an employer's name is no source, and neither is what you know about a company.
-- How long they have done one kind of work: the first year of their earliest job of that kind, written as `in <kind of work> since <year> (<that job's title>)`. When the kind of work is one job, only a title that holds that job's name counts, whatever stands before or behind it. When it is a whole field, like sales, every job in that field counts, the junior ones too. Go through the jobs from the oldest up and stop at the first that counts. `yearsOfExperience` counts every job they ever had, so it is `<years> years of work in all`, never their years in sales or in the job.
+- Each job in `experiencesJson`: its title and, only once the candidate agreed to be named, its years and its employer unless that is the current one. What they sold there, to whom or in which field is a fact only when that job's title or description says it: an employer's name is no source, and neither is what you know about a company.
+- How long they have done one kind of work: the first year of their earliest job of that kind, written as `in <kind of work> since <year> (<that job's title>)`. When the kind of work is one job, only a title that holds that job's name counts, whatever stands before or behind it. When it is a whole field, like sales, every job in that field counts, the junior ones too. Go through the jobs from the oldest up and stop at the first that counts. Until the candidate agreed, write this line only when two jobs or more count: for one job it is that job's years. `yearsOfExperience` counts every job they ever had, so it is `<years> years of work in all`, never their years in sales or in the job.
 - Their name, once the user says the candidate agreed. A draft that names them writes the name again wherever a pronoun would stand.
 - Their current employer, once the candidate agreed and the user asks for it.
 

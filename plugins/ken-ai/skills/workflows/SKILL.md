@@ -5,6 +5,8 @@ description: Build the workflow the user meant over MCP - ask for the gaps, chec
 
 # Workflows
 
+A wish for new candidates for a role every day or week, with no word of a workflow, is not one: load the `source-candidates` skill. If it loads, follow it and build nothing here. If it does not, say that you cannot run a daily candidate search here, and build a workflow only when they ask for one.
+
 A workflow is automation in Kenso (Workflows, https://app.ken.so/<workspace id>/workflows): one trigger (a signal, a new lead, a webhook, a schedule, or a run on records someone picks), a list of steps (find people, enrich, qualify with AI, branch, promote to Accounts, draft an email, post to Slack) and limits (credits per month and per run, runs per day). A `general` workflow runs on the workspace's accounts, people or leads, a `campaign` workflow on one campaign's leads. A `system` workflow is read-only: Kenso keeps one for each Knowledge skill, so edit the skill instead.
 
 You edit a draft, and nothing runs until you publish it. A published workflow is `live`: its trigger starts runs. `draft` was never published. `off` was unpublished, or paused at a limit (`pausedReason`).

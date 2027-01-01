@@ -22,7 +22,7 @@ From the second, write down the top five cities, the top ten employers (`compani
 
 Kenso's own people data covers the United States, Canada, the United Kingdom, Ireland, Australia and New Zealand only. For a place outside them, say that there is no report to make there.
 
-These are people whose profile says they do this job now. Say that. They are not all looking for a job, and nobody knows how many are.
+These are people whose profile says they do this job now. Say that. They are not all looking for a job, and nobody knows how many are. A title in the call also finds longer ones, such as Enterprise Account Executive: say the total as people with a title like yours, never as people with one of those exact titles.
 
 ## 3. The open jobs
 
