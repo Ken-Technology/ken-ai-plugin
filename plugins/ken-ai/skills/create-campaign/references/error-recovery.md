@@ -5,7 +5,7 @@
 | Error | Action |
 |-------|--------|
 | MCP server not available, or health check fails | Report the error and ask the user to connect or re-authorize it. If it persists, the server may be down. Never fall back to calls outside these tools or to pasted API keys. |
-| Category `permission` | `error.status_code` 401: the connection expired, so re-authorize, then re-run only the failed step. 403: the user's role cannot do it, so say so and stop that step. |
+| Category `permission` | `error.status_code` 401: the connection expired, so re-authorize, then re-run only the failed step. 403: the user's role cannot do it, so say so and stop that step. `error.code` `APPROVAL_REQUIRES_HUMAN`: the role is fine, a person decides it in the app, so tell them what waits there. |
 | Operation not listed, or 404 on every id | The feature is off or staff-only for this caller. Say so in one sentence and send the user to the app for that part. Never retry it as "not found". |
 | `plan_limit` or `billing` | Surface `error.message` and `error.recovery.summary` and stop that step; never retry blindly. |
 | Campaign id unknown / not found | Resolve with `campaigns(operation="list", q=...)` and a user pick. Stop until confirmed. |
