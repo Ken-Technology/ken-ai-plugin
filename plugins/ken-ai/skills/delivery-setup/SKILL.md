@@ -69,6 +69,8 @@ Kenso keeps pre-warmed domains ready to claim. These operations are for workspac
 
 ## Step 3 - Connect Google or Microsoft mailboxes
 
+On a Lifetime (AppSumo) plan with unlimited inboxes, each member connects one Google or Microsoft mailbox with sign-in; reconnecting it is always allowed. More Google Workspace mailboxes connect with an app password on the Email Delivery page (https://app.ken.so/<workspace id>/delivery?tab=inboxes), and other providers' mailboxes over SMTP (Step 4). A member cannot add a second Microsoft mailbox. To sign in with a different mailbox, the member first removes the one they connected.
+
 `inboxes(operation="inboxes-create-connect-session", provider="google", purpose="campaign")` (or `provider="microsoft"`) returns `authorizationUrl` and `expiresAt`.
 
 - The mailbox owner opens `authorizationUrl` before `expiresAt` and signs in. The connect finishes in Kenso, where the member who started the session must be signed in, in this workspace.
