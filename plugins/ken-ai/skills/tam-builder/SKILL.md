@@ -98,7 +98,7 @@ For each `core` and `adjacent` company, find one or two people with the titles f
 
 Keep each person's Kenso Search id. Emails are found and verified after import, by the campaign or the list.
 
-When get-filters' `data.source` is `"extended"`, pass the companies' LinkedIn URLs and the titles as ordered tiers instead, up to 25 companies a call: `search(operation="people-in-accounts", source="extended", company_linkedin_urls=["https://www.linkedin.com/company/acme"], title_tiers=[["founder", "co-founder", "owner"], ["ceo", "managing director"]], per_company=2)`. A person with `kenId` 0 has no Kenso Search id: keep their `linkedInUrl`, `searchToken`, `fullName`, company (`currentCompanyName`, `companyDomain` or `companyLinkedInUrl`), `rowKey` and `rowSource` (their `source`) for the import, which drops a row without a name and a company.
+When get-filters' `data.source` is `"extended"`, pass the companies' LinkedIn URLs and the titles as ordered tiers instead, up to 25 companies a call: `search(operation="people-in-accounts", source="extended", company_linkedin_urls=["https://www.linkedin.com/company/acme"], title_tiers=[["founder", "co-founder", "owner"], ["ceo", "managing director"]], per_company=2)`. Keep each person's `kenId` for the import.
 
 **Companies outside the six countries, or with nobody found**, go through the email finder, which works in any country:
 
@@ -121,7 +121,7 @@ Pick the place by what comes next.
 **A Draft campaign** (to send). Every import dedupes against the campaign and the blocklist:
 
 - From a company list: `contact_imports(operation="contact-imports-create", source="saved_list", saved_list_id=42, campaign_id=8123, roles=["founder", "ceo", "managing director"])`, up to 5 people per company and 500 companies an import.
-- The people you picked: `contact_imports(operation="import-to-campaign", campaign_id=8123, selected_person_ids=[90011, 90012], await_ready=True)`. People with `kenId` 0 go in with `contact_imports(operation="contact-imports-create", source="search", campaign_id=8123, contacts=[...])`, as `ken-search` says.
+- The people you picked: `contact_imports(operation="import-to-campaign", campaign_id=8123, selected_person_ids=[90011, 90012], await_ready=True)`.
 - Follow a queued import with `jobs(operation="get", job_id="<the import's ref>")`. `import-to-campaign` answers a `jobId` and no ref: when it is still running, follow it with `contact_imports(operation="export-status", job_id=<jobId>)`.
 
 ## Step 7 - Report the stats
