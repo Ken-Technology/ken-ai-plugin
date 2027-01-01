@@ -54,7 +54,7 @@ Today and touches are in beta, on per workspace.
 What comes back:
 
 - `data.brief.text` sums up the replies waiting and the next meeting, and `needsYou` counts what needs the member.
-- `data.items` holds the open rows, already in order. When `data.order` is `ranked`, each row's `whyNow.text` says why it is there now. `data.hasMore` says more exist. `data.done` holds the rows the member cleared today, each with `doneAs` (`approved`, `done`, `snoozed`, `skipped`).
+- `data.items` holds the open rows, already in order. When `data.order` is `ranked`, each row's `whyNow.text` says why it is there now. A row whose touch the judge scored can carry `judgeScore` (0 to 100) and `judgeBand` (`keep`, `rewrite`, `start_over`): the judge's read of the stored text, not a decision. `data.hasMore` says more exist. `data.done` holds the rows the member cleared today, each with `doneAs` (`approved`, `done`, `snoozed`, `skipped`).
 - `data.calls` holds call counts while calls are on (`open`, `callableNow`, `dueToday`), else null.
 - `data.batches` holds the campaign batches waiting for approval, oldest first, whatever the scope.
 
