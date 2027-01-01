@@ -111,7 +111,7 @@ Preview renders the stored draft on the workspace's own link host, so push first
 
 `studio_templates(operation="preview", template_id=41, account_ids=[3101, 3102, 3103])`
 
-Pick 3 accounts from the brief with `accounts(operation="list", ...)`. Without `account_ids` it takes the 3 most recently touched accounts, else your `samples/`. A preview writes nothing, charges nothing, and takes up to a minute per account.
+Pick 3 accounts from the brief with `accounts(operation="list", ...)`. Without `account_ids` it takes the 3 most recently touched accounts when one has a page on the template, else your `samples/`. A preview writes nothing, charges nothing, and takes up to a minute per account.
 
 Preview in both modes before you call the build done:
 
