@@ -597,7 +597,7 @@ After a fill, each slot reports a status: `filled` (a value with no errors), `fa
 
 ## Samples for local preview
 
-`samples/<name>.json` holds `{account, person, data}` (the starters add `sender` and `brand` too), shaped like the Kenso variables. A recruiting sample also carries `role` and `roles` and sets `"account": null`, since a recruiting page has no company. Ship at least three:
+`samples/<name>.json` holds `{account, person, data}` (the starters add `sender` and `brand` too), shaped like the Kenso variables. A recruiting sample also carries `role` and `roles` and sets `"account": null`, since a recruiting page has no company. A sample may add `"link": {"booking_url": "https://..."}`, a made-up booking address, so the preview shows the booking button. Ship at least three:
 
 - a full sample (every slot filled),
 - a **partial** sample (some slots missing, so fallbacks and `{% if %}` guards show),
@@ -616,7 +616,7 @@ A partial sample, where only `why_now` is filled:
 }
 ```
 
-The hosted preview (step 5 of the build loop) is the main check. With `sample="samples/<name>.json"`, each account renders that sample's `data` with its own Kenso variables. Without it, an account with no page renders the fallback, and with no `account_ids` and no recently touched accounts these samples render on their own.
+The hosted preview (step 5 of the build loop) is the main check. With `sample="samples/<name>.json"`, each account renders that sample's `data` with its own Kenso variables. Without it, an account with no page renders the fallback, and with no `account_ids` these samples render on their own when no recently touched account has a page (or there is none).
 
 To check before a push, render `template.liquid` yourself with LiquidJS, set up as the page renderer is:
 
