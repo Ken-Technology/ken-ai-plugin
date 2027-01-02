@@ -108,7 +108,7 @@ workspace(
 )
 ```
 
-Only these four fields belong to this step. An empty string clears a field other than name; never send one unless the user asked to clear it. After success, say which of the four are set and which are still empty, and offer edits to the voice and tone.
+Only these four fields belong to this step. Null clears a field other than name; never send one unless the user asked to clear it. After success, say which of the four are set and which are still empty, and offer edits to the voice and tone.
 
 **Logo:** propose the logo candidate from research, or ask the user for a public image URL. On approval call `workspace(operation="set-logo-from-url", client_id=..., logo_url="https://...")`. Kenso downloads the image: never fetch it yourself and never ask for a file upload. On a validation error, relay `error.message` and ask for another URL. Skippable.
 
