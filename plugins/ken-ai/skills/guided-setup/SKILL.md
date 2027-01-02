@@ -5,7 +5,7 @@ description: Set up the reply agent's rules (what Ken answers on his own) or the
 
 # Guided setup
 
-A guided setup is a set of choices a person makes before something is switched on. Here they say what they want in a sentence, you read what is there, propose the whole setup, and save it in one call. Where the CRM mirror is on, an Admin saves the field map in the app instead (section 3). Do one setup at a time.
+A guided setup is a set of choices a person makes before something is switched on. Here they say what they want in a sentence, you read what is there, propose the whole setup, and save it in one call. The CRM field map is the exception: an Admin saves it in the app (section 3). Do one setup at a time.
 
 Every call takes `client_id`, the workspace id. Send it when the person can see more than one workspace.
 
@@ -110,28 +110,16 @@ When the connection's `settings.syncMode` is `one_way`, Kenso reads nothing from
 - Never pair a `ken.*` key with a CRM field whose `isKenField` is false (so `ken.department` never goes to Salesforce's own Department field), an `isKenField` CRM field with any other key, or a read-only CRM field with `ken` or `both`: the save refuses each.
 - A field the CRM does not have yet is created in the app, on the CRM's page under https://app.ken.so/<workspace id>/settings/integrations. You do not create CRM fields.
 
-**Is the CRM mirror on?** It is when the `field-mappings-list` answer has the keys `available` and `onlyInKenso`, also when they are empty lists. Then the map holds every mirrored field, an Admin edits it in the app, and a save from here is refused. **Do not call `field-mappings-replace`, and do not ask for a yes to save.** End the setup with these three things:
+The map holds every mirrored field, an Admin edits it in the app, and a save from here is refused. **Do not call `field-mappings-replace`, and do not ask for a yes to save.** End the setup with these three things:
 
 1. Say that nothing was changed, and that an Admin makes these changes on the CRM's page in the app. Give the page's link: https://app.ken.so/<workspace id>/settings/integrations/hubspot?sheet=fields, with the connection's `provider` in place of `hubspot`.
-2. With the mirror on, the table holds only the rows that change, in the order the page shows them, each with its section on the page, the Kenso field, the CRM's field, the direction today and the new one:
+2. The table holds only the rows that change, in the order the page shows them, each with its section on the page, the Kenso field, the CRM's field, the direction today and the new one:
    - **Synced**: the `mappings` whose `inCrm` is not false, in the order of the answer.
    - **Only in Kenso**: the `mappings` with `inCrm` false, then `onlyInKenso`. The person picks Map to a field on the row.
    - **Available in** the CRM: `available`, CRM fields Kenso does not have yet. Add on the row makes the Kenso field and maps it.
 3. Write directions as the page does, with the CRM's name: "Two-way", "HubSpot to Kenso", "Kenso to HubSpot", "Off". A mapping with `isEnabled` false is Off today, whatever its `direction` says. The page removes no mapping, so a field that should stop syncing goes to Off. A field mapped from Only in Kenso starts as Two-way unless it has a `fixedDirection`: for another direction the person then opens its row under Synced and sets it.
 
-A Kenso field in neither `mappings` nor `onlyInKenso` has no row on that page: say so, and do not list it as a step. The rest of this section is for a workspace with the mirror off.
-
-**Say what changes before the save**: how many mappings are added, how many removed and how many change direction, out of how many, and that the rest stay as they are.
-
-**Save with one call per object:**
-
-`crm(operation="field-mappings-replace", connection_id=7, object_type="contact", mappings=[{"ken_field": "person.title", "crm_field": "jobtitle", "direction": "ken"}])`
-
-It replaces the whole map of that object with the list you send. Send the complete map, never only the rows that changed: a mapping you leave out is removed. Carry `is_enabled: false` over for a mapping that is switched off today, or the save switches it on. Send `[]` only when the person asked to remove every mapping. Save once the person says yes, asked the same way as in section 2.
-
-Only an Admin can save the map, and a workspace API key cannot. To anyone else (the call answers 403, or is not listed for you), show the proposal and say that an Admin saves it. Do not try again.
-
-When the call is refused: 400 `validation_failed` with the detail code `edited_in_app` means the CRM mirror is on, and that answer is final. Nothing was saved and no row is wrong, so correct nothing, do not send it again, and end with the three things above. When your read had no `onlyInKenso`, leave the page's section out of the table. Any other 400 `validation_failed` names each faulty mapping by its place in the list, so fix those and show the person what you changed. 409 `needs_reconnect` means the CRM wants a new sign-in in the app. 429 or 503: the CRM did not answer, nothing changed, try later.
+A Kenso field in neither `mappings` nor `onlyInKenso` has no row on that page: say so, and do not list it as a step.
 
 ## 4. What stays in the app
 
@@ -140,7 +128,7 @@ These are a person's own step. Give the page and say what to do there; never do 
 | Step | Page |
 |---|---|
 | Signing in to a CRM | https://app.ken.so/<workspace id>/settings/integrations |
-| Where the CRM mirror is on: choosing what to bring in, the import, its review and turning on sync | The CRM's page: https://app.ken.so/<workspace id>/settings/integrations/hubspot, with the connection's `provider` in place of `hubspot` |
+| Choosing what to bring in from a CRM, the import, its review and turning on sync | The CRM's page: https://app.ken.so/<workspace id>/settings/integrations/hubspot, with the connection's `provider` in place of `hubspot` |
 | Signing in to a mailbox | https://app.ken.so/<workspace id>/delivery?tab=inboxes |
 | Signing in to LinkedIn | https://app.ken.so/<workspace id>/delivery?tab=linkedin |
 | Making or rotating an API key | https://app.ken.so/<workspace id>/settings/api-keys |

@@ -1,11 +1,11 @@
 # A record linked to a CRM
 
-Where the workspace has the CRM mirror on, `accounts(operation="get", account_id=101)`, `people(operation="get", person_id=41)` and `opportunities(operation="get", opportunity_id=77)` (and the account list and search) carry two more blocks. Both are left out while the mirror is off and when the record links to no CRM record:
+`accounts(operation="get", account_id=101)`, `people(operation="get", person_id=41)` and `opportunities(operation="get", opportunity_id=77)` (and the account list and search) carry two more blocks. Both are left out when the record links to no CRM record:
 
 - `crm`: the CRM record it links to, with `provider`, `connectionId`, `externalUrl`, `lastSyncedAt`, and `crmDeletedAt` once the CRM deleted or merged it away.
 - `crmOwner`: the owner when it is a CRM user with no seat in the workspace. Show it as "Anna Berg (HubSpot)". A member owner always wins, so it is absent when `ownerMemberId` is set.
 
-Use the `connectionId` from `crm` for these calls (they answer 404 `not_found` while the mirror is off):
+Use the `connectionId` from `crm` for these calls:
 
 - Where the record stands: `crm_mirror(operation="records-sync-status", connection_id=3, entity_type="account", entity_id=101)`. Linked or not, when it last synced, whether a write waits, the CRM's last refusal with `reason` and `fix`, and for a record the CRM deleted, `keptBecause`.
 - Its field history: `crm_mirror(operation="field-changes-list", connection_id=3, entity_type="account", entity_id=101, ken_field="custom.seats")`. Each change has before and after, `side` (`crm` or `ken`), `reason` (`sync`, `first_link`, `conflict_lost`, `revert`, `put_back` or `machine_fill`), who and when, and `revertible`.
