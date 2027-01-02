@@ -99,7 +99,7 @@ segments(
     sort_order=<int>,
 )
 ```
-To clear the description pass `clear_description=True` (null alone does not clear). To clear an arm weight pass `clear_ab_test_percentage=True`. Preview a manual filter before you save it: `segments(operation="preview", campaign_id=..., criteria={...}, segment_id=<optional>)`.
+Leave a field out to keep it; null clears it: `description=None` clears the description, `ab_test_percentage=None` an arm weight. Preview a manual filter before you save it: `segments(operation="preview", campaign_id=..., criteria={...}, segment_id=<optional>)`.
 
 **A/B weights**: in percentage mode every active arm, Default included, needs an `ab_test_percentage`, and they must sum to exactly 100 or launch fails. Until the campaign's A/B mode is on, `create` rejects `ab_test`. To turn an existing campaign into a split test, in this order: clear manual filters on every segment, inactive ones included, with `filter_criteria={}` in its own call (deactivating a segment does not clear them); convert every active segment, Default included, with `segmentation_type="ab_test"` and its weight, the weights summing to exactly 100; then ask the user to turn A/B mode on in the app, which is refused before that.
 
