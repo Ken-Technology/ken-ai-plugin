@@ -88,7 +88,7 @@ What each item is charged, in words (quote the plan, never a number from memory)
 | Domain registration | each name's first-year price, as the domain search shows it, upfront. By card, the order starts after the payment |
 | Credit pack, only for what credits pay | the pack the app's Billing page sells; at most 10 packs per checkout (fewer while the new-payer checkout cap applies, see section 5) |
 
-`balance.creditsExempt` true: the inboxes are on the plan. Quote only what the order charges today: `checkoutTotal`, or without it the registrations (`cost.registration`, or `cartCost.registration` once domains are chosen).
+`balance.creditsExempt` true and `limits.buysFor.mode` not `parent`: the inboxes are on the plan, and `cost` carries no monthly or first-month figure: name none. Quote only what the order charges today: `checkoutTotal`, or without it the registrations (`cost.registration`, or `cartCost.registration` once domains are chosen).
 
 ## 5. Limits for new payers
 
