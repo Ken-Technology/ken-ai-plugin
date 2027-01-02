@@ -10,7 +10,7 @@ Assemble and sync a campaign on the platform: settings, schedule, AI workflows, 
 
 ## Read before every sequence push: wait days
 
-`waitDays` on step N (`wait_days` when you write it) is the number of days to wait **before** Email N sends (delta from the previous email). Email 1 is always `0`; follow-ups are 1-30.
+`waitDays` on step N (`wait_days` when you write it) is the number of days to wait **before** Email N sends (delta from the previous email). Email 1 is `0`, or `3` on a new campaign that goes LinkedIn first (email only to people LinkedIn did not reach) unless the user gave another number; follow-ups are 1-30.
 
 | Email | Send day | Store `waitDays` |
 |------:|---------:|-----------------:|

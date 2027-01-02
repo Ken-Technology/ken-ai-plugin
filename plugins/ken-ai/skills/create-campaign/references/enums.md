@@ -88,7 +88,7 @@ The Default segment (`isDefault=true`) has no type in AI mode. In A/B mode it is
 - Dedup inside the same campaign is on either way. A workspace-level duplicate setting overrides both values: `effectiveDuplicationScope` says what dedup actually does (`workspace`, `campaign`, `segment` or `off`).
 
 ## Wait days (confirmed)
-- `waitDays` on Email N = days to wait **before** Email N sends, counted from the previous email. Email 1 is `0`.
+- `waitDays` on Email N = days to wait **before** Email N sends, counted from the previous email. Email 1 is `0`, or `3` on a new campaign that goes LinkedIn first (the days they have to answer on LinkedIn).
 - Follow-ups: 1-30 (a follow-up below 1 is rejected).
 - Send days 0/3/7/11 are stored as **`0, 3, 4, 4`**. The sequencer reads them that way.
 - The app shows each email's own stored wait above it, from Email 2 on: `0, 3, 4, 4` shows as 3, 4, 4. When the stored values are right, never shift them to match what a screen shows.

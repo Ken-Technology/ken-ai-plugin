@@ -81,7 +81,7 @@ Best,
 | `subject` | 1-60 characters; `{{Subject Line}}` on every step |
 | `body` | The serialized HTML above |
 | `bodyFormat` / `body_format` | `plain` for copy written here; `markdown`; `html` only for full HTML emails |
-| `waitDays` / `wait_days` | Days before this step sends; Email 1 is 0 |
+| `waitDays` / `wait_days` | Days before this step sends; Email 1 is 0, or 3 on a campaign that goes LinkedIn first |
 | `isActive` | Carry over, so a paused variant stays paused. New steps send `true` |
 | `handwrittenEnabled`, `handwrittenBackground`, `handwrittenIntro` | Carry all three over; omitting them turns the handwritten letter off |
 | `studioTemplateVersionId` | Carry over when set; omitting it unpins the Studio template and the step sends its stored body |
