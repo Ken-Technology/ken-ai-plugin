@@ -68,7 +68,7 @@ Open with `data.brief.text`, then the groups that have rows, most urgent first:
 |---|---|---|
 | Blocked | touch rows with a `notice`; failed sends | reconnect the inbox or LinkedIn account, or retry the send in Today |
 | To approve | touch rows `awaiting_approval`; `meeting_follow_up`; `weekly_fix`; `data.batches` | approve, edit, snooze or skip |
-| Replies waiting | `reply` rows (`reply_email_<n>`, `reply_linkedin_<n>`, `reply_imessage_<n>`) | answer them (the `reply-handling` skill) |
+| Replies waiting | `reply` rows (`reply_email_<n>`, `reply_linkedin_<n>`, `reply_imessage_<n>`, `reply_sms_<n>`) | answer them (the `reply-handling` skill) |
 | Meetings | `meeting` (today) and `meeting_notes` (ended, no notes) | prep (the `meeting-prep-and-followup` skill), or add notes |
 | Tasks and calls | task rows due today, `call`, `call_disposition` | do them, or log the call outcome |
 | Pipeline | `opportunity_suggestion`, `opportunity_no_show`, `opportunity_quiet`, `opportunity_missing_fields` | create the opportunity, move the deal, check in, or fill in the fields |
