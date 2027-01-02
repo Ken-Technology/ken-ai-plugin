@@ -234,7 +234,7 @@ The account's owner, inbox and plan do not change.
 - A reply pauses the account's plan. Resume it with `account_touches(operation="plan-resume", account_id=101)` or end it with `plan-end`, only when the user says so.
 - The account's timeline: `accounts(operation="activity", account_id=101)`.
 
-Where the workspace has the CRM mirror on, a record linked to a CRM carries `crm` and `crmOwner` blocks. Read `references/crm-records.md` (`load_skill("accounts", reference="references/crm-records.md")`) before you answer about a record's CRM link or change one: sync status, field history, compare, sync now and putting an old value back.
+A record linked to a CRM carries `crm` and `crmOwner` blocks. Read `references/crm-records.md` (`load_skill("accounts", reference="references/crm-records.md")`) before you answer about a record's CRM link or change one: sync status, field history, compare, sync now and putting an old value back.
 
 ## Credits and errors
 

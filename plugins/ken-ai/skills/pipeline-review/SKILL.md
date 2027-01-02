@@ -33,11 +33,9 @@ If `status` is paused, `lastError` is set, `needsAttentionCount` is above 0 or `
 
 Read three more for each live connection:
 
-- `crm_sync_issues(operation="list", connection_id=3)`: the writes the CRM refused, with `reason` and `fix` where the workspace has the CRM mirror on. Name the open ones on deals.
+- `crm_sync_issues(operation="list", connection_id=3)`: the writes the CRM refused, with `reason` and `fix`. Name the open ones on deals.
 - `crm_mirror(operation="feed-list", connection_id=3, errors_only=true)`: the refused writes in the sync feed, newest first. With `entity_type="opportunity", entity_id=77` it is one deal's changes in and out.
 - `crm_mirror(operation="parity-get", connection_id=3)`: the deals the CRM has against the deals Kenso has, with why each difference. A gap means the pipeline you read is not the whole CRM pipeline: say so with the numbers.
-
-The two `crm_mirror` reads answer 404 `not_found` while the CRM mirror is off: skip them then.
 
 Retry or dismiss an issue only on the user's yes. Editing the field map and creating a field in the CRM stay in the app, for admins, on that same page.
 
