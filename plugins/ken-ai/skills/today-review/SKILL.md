@@ -78,6 +78,7 @@ Open with `data.brief.text`, then the groups that have rows, most urgent first:
 
 Put a row of any other kind in the group its `title` and `detail` fit.
 
+- An `invoice_mail` row (`invoice_mail_<mailId>`) is an invoice mail that waits for the member to approve it or to send it, and belongs under To approve: `title` says which mail and invoice, `detail` the buyer and why it waits, and `invoiceMail` carries `mailId`, `invoiceId` (or `paymentLinkId` on a payment link's mail), `opportunityId`, `kind` and `waitingReason`. Open the mail through the invoice mail tools (`deal_invoice_mails`) when your tool list has them, else the member opens the invoice in the app. A payment link's mail (`kind` `payment_link`) has `paymentLinkId` and no `invoiceId`: the member sends it from the deal's Payments tab. Approving or sending it follows the workspace's agent mode like every other invoice mail action, and Today is never a shortcut: `today(operation="update")` only hides the row, and the mail still waits.
 - Give each group a count and its top 3 rows with title, person or account, and due time. Ask which ones to work; do not walk the whole list unasked.
 - A reply row whose `interest` is `out_of_office` is not a reply and nobody is waiting on it: list it apart, and never count it in "replies waiting". Count replies by distinct person.
 - Never report opens.

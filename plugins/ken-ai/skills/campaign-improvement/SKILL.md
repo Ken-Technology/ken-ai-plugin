@@ -63,7 +63,7 @@ The full copy rulebook is `load_skill(name="create-campaign", reference="referen
 
 Take one reading of each live step's body you looked at: `email_copy(operation="detect", subject="<subject>", body="<body>")`.
 
-- Show it with the step in the app's words: "Reads templated" for `reads_generated`, "Near the line" for `borderline`, "Reads natural" for `reads_human`, "Too short to read" for `too_short`, plus "rough reading" when `measured` is false.
+- Show it with the step in the app's words: "Reads templated" for `reads_generated`, "Near the line" for `borderline`, "Reads natural" for `reads_human`, "Too short to read" for `too_short`, plus "rough reading" when `measured` is false. When `generalVerdict` is `reads_ai`, add "Reads like AI writing", never that AI wrote it; `reads_human` and a missing value add nothing.
 - When most steps read templated, name the format habits the sequence repeats (one greeting, one sign-off, a PS line on every email) as the likely reason.
 - The reading only reports: it is never the reason for a change, and the proposed text gets none. When the call answers `unavailable` or a quota error, leave the reading out without a word.
 
